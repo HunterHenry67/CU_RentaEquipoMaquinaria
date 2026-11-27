@@ -84,7 +84,7 @@ public class GestorClientes {
         almacenTemp.actualizarCliente(cliente);
     }
 
-    public ClienteDTO registrar(ClienteDTO cliente) throws NegocioException {
+    public boolean registrar(ClienteDTO cliente) throws NegocioException {
 
         if (!ValidadorCliente.correoValido(cliente.getCorreo())) {
             throw new NegocioException("Favor de colocar un correo válido.");
@@ -98,9 +98,7 @@ public class GestorClientes {
             throw new NegocioException("Favor de colocar un RFC válido.");
         }
 
-        ClienteEmpresaDTO empresa = cliente instanceof ClienteEmpresaDTO e ? e : null;
-
-        if (empresa != null) {
+        if (cliente instanceof ClienteEmpresaDTO empresa) {
             if (!ValidadorCliente.telefonoValido(empresa.getTelefonoEncargadoEmpresa())) {
                 throw new NegocioException("Favor de colocar un teléfono válido.");
             }
@@ -109,12 +107,11 @@ public class GestorClientes {
             }
         }
         ClienteDTO clienteExistente = almacenTemp.buscarClientePorRfc(cliente.getRfc());
-
         if (clienteExistente != null) {
             throw new NegocioException("El cliente con el RFC ingresado ya existe.");
         }
-
-        return almacenTemp.registrarCliente(cliente);
+        almacenTemp.registrarCliente(cliente);
+        return true;
     }
 
     public boolean cumpleRequisitos(List<RequisitoRentaDTO> requisitos) {

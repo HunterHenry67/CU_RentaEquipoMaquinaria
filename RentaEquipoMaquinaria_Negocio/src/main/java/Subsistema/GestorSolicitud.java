@@ -9,7 +9,9 @@ import almacentemporal.IAlmacenTemporal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import objetosdto.AccesorioDTO;
 import objetosdto.EquipoDTO;
@@ -25,74 +27,25 @@ import objetosdto.SolicitudRentaDTO;
 public class GestorSolicitud {
 
     private IAlmacenTemporal almacenTemp;
-
+    private final  Map<String, SolicitudRentaDTO> temporal = new HashMap<>();
+    private int inicioFolio = 89241;
     public GestorSolicitud(IAlmacenTemporal almacenTemp) {
         this.almacenTemp = almacenTemp;
     }
 
-    public SolicitudRentaDTO crear(SolicitudRentaDTO solicitud) {
-        if (solicitud == null || solicitud.getCliente() == null || solicitud.getPeriodo() == null) {
-            return null;
-        }
-        PeriodoSolicitadoDTO periodo = solicitud.getPeriodo();
-        if (periodo.getFechaInicio() == null || periodo.getFechaFin() == null || periodo.getFechaFin().isBefore(periodo.getFechaInicio())) {
-            return null;
-        }
-        if (solicitud.getEquiposSolicitados() == null || solicitud.getEquiposSolicitados().isEmpty()) {
-            return null;
-        }
-        for (EquipoSolicitadoDTO equipo : solicitud.getEquiposSolicitados()) {
-            if (equipo == null || equipo.getDescripcionEquipo() == null || equipo.getDescripcionEquipo().isBlank()) {
-                return null;
-            }
-        }
-
-        periodo.setDiasRenta((int) ChronoUnit.DAYS.between(periodo.getFechaInicio(), periodo.getFechaFin()) + 1);
+    public SolicitudRentaDTO crear(SolicitudRentaDTO solicitud) throws NegocioException{
+        boolean solicitudCommpleto = solicitud != null && solicitud.getCliente() != null && solicitud.getPeriodo() != null && solicitud.getNombreObra() != null
+                && !solicitud.getNombreObra().isBlank() && solicitud.getDireccionObra() != null && solicitud.getDireccionObra().isBlank()
+                && solicitud.getDescripcionActividad() != null && !solicitud.getDescripcionActividad().isBlank();
         
-        SolicitudRentaDTO anterior = null;
-        if (solicitud.getFolio() != null) {
-            anterior = almacenTemp.buscarSolicitudPorFolio(solicitud.getFolio());
+        boolean validarPeriodo = solicitudCommpleto && solicitud.getPeriodo().getFechaInicio() != null && solicitud.getPeriodo().getFechaFin() != null
+                && solicitud.getPeriodo().getFechaFin().isBefore(solicitud.getPeriodo().getFechaInicio());
+        if(!solicitudCommpleto || !validarPeriodo){
+            throw new NegocioException("Datos incompletos o inválidos.");
         }
-        if (anterior != null) {
-            solicitud.setIdSolicitud(anterior.getIdSolicitud());
-
-            if (solicitud.getFechaSolicitud() == null) {
-                solicitud.setFechaSolicitud(anterior.getFechaSolicitud());
-            }
-
-            if (solicitud.getEstadoSolicitud() == null) {
-                solicitud.setEstadoSolicitud(anterior.getEstadoSolicitud());
-            }
-            solicitud.setRequerimientos(anterior.getRequerimientos());
-            solicitud.setRequisitos(anterior.getRequisitos());
-            solicitud.setUnidadSeleccionada(anterior.getUnidadSeleccionada());
-            
-            for (EquipoSolicitadoDTO equipo : solicitud.getEquiposSolicitados()) {
-                for (EquipoSolicitadoDTO equipoAnterior : anterior.getEquiposSolicitados()) {
-                    if (Objects.equals(equipo.getDescripcionEquipo(),
-                            equipoAnterior.getDescripcionEquipo())) {
-                        equipo.setEvaluacion(equipoAnterior.getEvaluacion());
-                        break;
-                    }
-                }
-            }
-            almacenTemp.actualizarSolicitud(solicitud);
-            return solicitud;
-        }
-
-        if (solicitud.getFolio() == null || solicitud.getFolio().isBlank()) {
-            solicitud.setFolio(almacenTemp.siguienteFolio());
-        }
-
-        if (solicitud.getFechaSolicitud() == null) {
-            solicitud.setFechaSolicitud(LocalDate.now());
-        }
-
-        if (solicitud.getEstadoSolicitud() == null) {
-            solicitud.setEstadoSolicitud("Pendiente");
-        }
-
-        return almacenTemp.registrarSolicitud(solicitud);
+        solicitud.setFolio("FOL-"+ inicioFolio++);
+        temporal.put(solicitud.getFolio(), solicitud);
+        return solicitud;
     }
 
     
