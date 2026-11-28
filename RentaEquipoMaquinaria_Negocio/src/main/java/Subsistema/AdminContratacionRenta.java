@@ -49,7 +49,7 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     }
 
     @Override
-    public ClienteDTO registrarClienteNuevo(ClienteDTO cliente) throws NegocioException {
+    public boolean registrarClienteNuevo(ClienteDTO cliente) throws NegocioException {
         return gestorClientes.registrar(cliente);
     }
 
@@ -120,7 +120,7 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
 
     @Override
     public boolean generarOrdenEntrega(SolicitudRentaDTO solicitud, ContratacionRentaDTO contratacion) {
-        return gestorContratacion.construirOrden(contratacion, LocalDate.MIN, , solicitud.getDireccionObra());
+        return gestorContratacion.construirOrden(contratacion, LocalDate.MIN, solicitud.getDireccionObra());
     }
 
     @Override

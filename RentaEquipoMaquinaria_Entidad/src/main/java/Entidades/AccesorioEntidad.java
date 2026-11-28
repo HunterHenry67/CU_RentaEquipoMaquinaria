@@ -1,0 +1,63 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package Entidades;
+
+/**
+ *
+ * @author BALAMRUSH
+ */
+public class AccesorioEntidad {
+    
+    private Long idAccesorio;
+    private String nombre;
+    private String tipo;
+    private Double costoRenta;
+    private Boolean esObligatorio;
+
+    public AccesorioEntidad() {
+    }
+
+    public Long getIdAccesorio() {
+        return idAccesorio;
+    }
+
+    public void setIdAccesorio(Long idAccesorio) {
+        this.idAccesorio = idAccesorio;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public String getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
+    }
+
+    public Double getCostoRenta() {
+        return costoRenta;
+    }
+
+    public void setCostoRenta(Double costoRenta) {
+        this.costoRenta = costoRenta;
+    }
+
+    public Boolean getEsObligatorio() {
+        return esObligatorio;
+    }
+
+    public void setEsObligatorio(Boolean esObligatorio) {
+        this.esObligatorio = esObligatorio;
+    }
+    
+    
+}

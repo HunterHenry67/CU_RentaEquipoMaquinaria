@@ -29,7 +29,7 @@ public interface IAdminContratacionRenta {
 
     public abstract List<ClienteDTO> buscarCliente(String rfc, String nombre, String tipo, String telefono);
 
-    public abstract ClienteDTO registrarClienteNuevo(ClienteDTO cliente) throws NegocioException;
+    public abstract boolean registrarClienteNuevo(ClienteDTO cliente) throws NegocioException;
 
     public abstract SolicitudRentaDTO registrarSolcitud(SolicitudRentaDTO solicitud) throws NegocioException;
     
