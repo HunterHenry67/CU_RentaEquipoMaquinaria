@@ -5,6 +5,7 @@
 package almacentemporal;
 
 import Entidades.ClienteEntidad;
+import Entidades.EquipoEntidad;
 import Entidades.SolicitudRentaEntidad;
 import java.text.Normalizer;
 import java.time.LocalDate;
@@ -40,7 +41,7 @@ import objetosdto.UnidadFisicaDTO;
 public class AlmacenTemporal implements IAlmacenTemporal {
 
     private final List<ClienteEntidad> clientes = new ArrayList<>();
-    private final List<EquipoDTO> catalogoEquipos = new ArrayList<>();
+    private final List<EquipoEntidad> catalogoEquipos = new ArrayList<>();
     private final List<UnidadFisicaDTO> unidades = new ArrayList<>();
     private final List<Long> equipoDeUnidad = new ArrayList<>();
     private final List<RequisitoRentaDTO> requisitos = new ArrayList<>();
@@ -197,12 +198,12 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     }
 
     @Override
-    public List<EquipoDTO> buscarEquipos(String texto) {
+    public List<EquipoEntidad> buscarEquipos(String texto) {
         String buscado = sinAcentos(texto);
-        List<EquipoDTO> encontrados = new ArrayList<>();
-        for (EquipoDTO e : catalogoEquipos) {
+        List<EquipoEntidad> encontrados = new ArrayList<>();
+        for (EquipoEntidad e : catalogoEquipos) {
             if (sinAcentos(e.getMarca() + " " + e.getModelo()).contains(buscado)) {
-                encontrados.add(copia(e));
+                encontrados.add(e);
             }
         }
         return encontrados;

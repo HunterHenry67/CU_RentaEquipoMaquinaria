@@ -5,14 +5,13 @@
 package almacentemporal;
 
 import Entidades.ClienteEntidad;
+import Entidades.EquipoEntidad;
 import Entidades.SolicitudRentaEntidad;
 import java.util.List;
-import objetosdto.ClienteDTO;
 import objetosdto.ContratacionRentaDTO;
 import objetosdto.CotizacionDTO;
 import objetosdto.EquipoDTO;
 import objetosdto.RequisitoRentaDTO;
-import objetosdto.SolicitudRentaDTO;
 import objetosdto.UnidadFisicaDTO;
 
 /**
@@ -39,7 +38,7 @@ public interface IAlmacenTemporal {
     // Equipos y unidades
     public abstract List<EquipoDTO> obtenerCatalogoEquipo();
 
-    public abstract List<EquipoDTO> buscarEquipos(String texto);
+    public abstract List<EquipoEntidad> buscarEquipos(String texto);
 
     public abstract EquipoDTO buscarEquipoPorId(Long idEquipo);
 

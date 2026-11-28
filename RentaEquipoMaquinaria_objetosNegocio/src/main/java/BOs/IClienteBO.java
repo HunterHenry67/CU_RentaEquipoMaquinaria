@@ -4,10 +4,18 @@
  */
 package BOs;
 
+import java.util.List;
+import objetosdto.ClienteDTO;
+
 /**
  *
  * @author BALAMRUSH
  */
 public interface IClienteBO {
-    
+
+    public abstract List<ClienteDTO> obtenerClientes();
+
+    public abstract ClienteDTO buscarPorRFC(String rfc);
+
+    public abstract ClienteDTO registrar(ClienteDTO cliente);
 }

@@ -4,10 +4,14 @@
  */
 package BOs;
 
+import java.util.List;
+import objetosdto.EquipoDTO;
+
 /**
  *
  * @author BALAMRUSH
  */
 public interface IEquipoBO {
     
+    public abstract List<EquipoDTO> buscarEquiposPorNombre(String nombreEquipo);
 }
