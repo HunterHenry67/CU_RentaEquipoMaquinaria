@@ -8,7 +8,7 @@ package Entidades;
  *
  * @author BALAMRUSH
  */
-public class ClienteEmpresaEntidad {
+public class ClienteEmpresaEntidad extends ClienteEntidad{
     private String nombreEncargadoEmpresa;
     private String telefonoEncargadoEmpresa;
     private String puestoEncargadoEmpresa;
