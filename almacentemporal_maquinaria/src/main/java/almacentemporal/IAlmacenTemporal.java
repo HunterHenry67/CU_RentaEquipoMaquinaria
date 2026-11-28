@@ -4,6 +4,8 @@
  */
 package almacentemporal;
 
+import Entidades.ClienteEntidad;
+import Entidades.SolicitudRentaEntidad;
 import java.util.List;
 import objetosdto.ClienteDTO;
 import objetosdto.ContratacionRentaDTO;
@@ -22,17 +24,17 @@ import objetosdto.UnidadFisicaDTO;
 public interface IAlmacenTemporal {
 
     // Clientes
-    public abstract List<ClienteDTO> obtenerClientes();
+    public abstract List<ClienteEntidad> obtenerClientes();
 
-    public abstract List<ClienteDTO> buscarClientes(String filtro, String texto);
+    public abstract List<ClienteEntidad> buscarClientes(String filtro, String texto);
 
-    public abstract ClienteDTO buscarClientePorId(Long idCliente);
+    public abstract ClienteEntidad buscarClientePorId(Long idCliente);
 
-    public abstract ClienteDTO buscarClientePorRfc(String rfc);
+    public abstract ClienteEntidad buscarClientePorRfc(String rfc);
 
-    public abstract ClienteDTO registrarCliente(ClienteDTO cliente);
+    public abstract ClienteEntidad registrarCliente(ClienteEntidad cliente);
 
-    public abstract void actualizarCliente(ClienteDTO cliente);
+    public abstract void actualizarCliente(ClienteEntidad cliente);
 
     // Equipos y unidades
     public abstract List<EquipoDTO> obtenerCatalogoEquipo();
@@ -50,13 +52,13 @@ public interface IAlmacenTemporal {
     // Solicitudes
     public abstract String siguienteFolio();
 
-    public abstract SolicitudRentaDTO registrarSolicitud(SolicitudRentaDTO solicitud);
+    public abstract SolicitudRentaEntidad registrarSolicitud(SolicitudRentaEntidad solicitud);
 
-    public abstract void actualizarSolicitud(SolicitudRentaDTO solicitud);
+    public abstract void actualizarSolicitud(SolicitudRentaEntidad solicitud);
 
-    public abstract SolicitudRentaDTO buscarSolicitudPorFolio(String folio);
+    public abstract SolicitudRentaEntidad buscarSolicitudPorFolio(String folio);
 
-    public abstract List<SolicitudRentaDTO> obtenerSolicitudes();
+    public abstract List<SolicitudRentaEntidad> obtenerSolicitudes();
 
     // Cotizaciones y contrataciones
     public abstract CotizacionDTO registrarCotizacion(CotizacionDTO cotizacion);

@@ -4,6 +4,8 @@
  */
 package almacentemporal;
 
+import Entidades.ClienteEntidad;
+import Entidades.SolicitudRentaEntidad;
 import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -37,12 +39,12 @@ import objetosdto.UnidadFisicaDTO;
  */
 public class AlmacenTemporal implements IAlmacenTemporal {
 
-    private final List<ClienteDTO> clientes = new ArrayList<>();
+    private final List<ClienteEntidad> clientes = new ArrayList<>();
     private final List<EquipoDTO> catalogoEquipos = new ArrayList<>();
     private final List<UnidadFisicaDTO> unidades = new ArrayList<>();
     private final List<Long> equipoDeUnidad = new ArrayList<>();
     private final List<RequisitoRentaDTO> requisitos = new ArrayList<>();
-    private final List<SolicitudRentaDTO> solicitudes = new ArrayList<>();
+    private final List<SolicitudRentaEntidad> solicitudes = new ArrayList<>();
     private final List<CotizacionDTO> cotizaciones = new ArrayList<>();
     private final List<ContratacionRentaDTO> contrataciones = new ArrayList<>();
     private int siguienteNumeroFolio = 89241;
@@ -57,7 +59,7 @@ public class AlmacenTemporal implements IAlmacenTemporal {
 
     // ---------------------------------------------------------------- datos de prueba
     private void cargarClientes() {
-        clientes.add(new ClienteDTO(1L, "Julián Martínez García", "MARJ8503158A1", "6449876543", "julianmar12@gmail.com", "Particular"));
+        clientes.add(new ClienteEntidad(1L, "Julián Martínez García", "MARJ8503158A1", "6449876543", "julianmar12@gmail.com", "Particular"));
         ClienteEmpresaDTO empresa = new ClienteEmpresaDTO();
         empresa.setIdCliente(4L);
         empresa.setNombre("Constructora del Norte S.A. de C.V.");
@@ -124,65 +126,61 @@ public class AlmacenTemporal implements IAlmacenTemporal {
 
     // ---------------------------------------------------------------- clientes
     @Override
-    public List<ClienteDTO> obtenerClientes() {
-        List<ClienteDTO> lista = new ArrayList<>();
-        for (ClienteDTO c : clientes) {
-            lista.add(copia(c));
-        }
-        return lista;
+    public List<ClienteEntidad> obtenerClientes() {
+        return new ArrayList<>(clientes);
     }
 
     // filtro: "Nombre", "Teléfono" o "RFC" (como el combo de Identificación de cliente)
     @Override
-    public List<ClienteDTO> buscarClientes(String filtro, String texto) {
+    public List<ClienteEntidad> buscarClientes(String filtro, String texto) {
         String buscado = sinAcentos(texto);
-        List<ClienteDTO> encontrados = new ArrayList<>();
-        for (ClienteDTO c : clientes) {
+        List<ClienteEntidad> encontrados = new ArrayList<>();
+        for (ClienteEntidad c : clientes) {
             String dato = "Nombre".equals(filtro) ? c.getNombre() : "Teléfono".equals(filtro) ? c.getTelefono() : c.getRfc();
             if (sinAcentos(dato).contains(buscado)) {
-                encontrados.add(copia(c));
+                encontrados.add(c);
             }
         }
         return encontrados;
     }
 
     @Override
-    public ClienteDTO buscarClientePorId(Long idCliente) {
-        for (ClienteDTO c : clientes) {
+    public ClienteEntidad buscarClientePorId(Long idCliente) {
+        for (ClienteEntidad c : clientes) {
             if (Objects.equals(c.getIdCliente(), idCliente)) {
-                return copia(c);
+                return c;
             }
         }
         return null;
     }
 
     @Override
-    public ClienteDTO buscarClientePorRfc(String rfc) {
-        for (ClienteDTO c : clientes) {
+    public ClienteEntidad buscarClientePorRfc(String rfc) {
+        for (ClienteEntidad c : clientes) {
             if (c.getRfc() != null && c.getRfc().equalsIgnoreCase(rfc == null ? "" : rfc.trim())) {
-                return copia(c);
+                return c;
             }
         }
         return null;
     }
 
     @Override
-    public ClienteDTO registrarCliente(ClienteDTO cliente) {
+    public ClienteEntidad registrarCliente(ClienteEntidad cliente) {
         long mayor = 0;
-        for (ClienteDTO c : clientes) {
+        for (ClienteEntidad c : clientes) {
             mayor = Math.max(mayor, c.getIdCliente() == null ? 0 : c.getIdCliente());
         }
-        ClienteDTO nuevo = copia(cliente);
+        ClienteEntidad nuevo = cliente;
         nuevo.setIdCliente(mayor + 1);
         clientes.add(nuevo);
-        return copia(nuevo);
+        return nuevo;
     }
 
     @Override
-    public void actualizarCliente(ClienteDTO cliente) {
+    public void actualizarCliente(ClienteEntidad cliente) {
         for (int i = 0; i < clientes.size(); i++) {
             if (Objects.equals(clientes.get(i).getIdCliente(), cliente.getIdCliente())) {
-                clientes.set(i, copia(cliente));
+                clientes.set(i, cliente);
                 return;
             }
         }
@@ -258,44 +256,37 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     }
 
     @Override
-    public SolicitudRentaDTO registrarSolicitud(SolicitudRentaDTO solicitud) {
-        SolicitudRentaDTO nueva = copia(solicitud);
-        if (nueva.getFolio() == null || buscarSolicitudPorFolio(nueva.getFolio()) != null) {
-            nueva.setFolio(siguienteFolio());
-        }
-        if (nueva.getFolio().equals(siguienteFolio())) {
-            siguienteNumeroFolio++;
-        }
-        nueva.setIdSolicitud((long) solicitudes.size() + 1);
-        solicitudes.add(nueva);
-        return copia(nueva);
+    public SolicitudRentaEntidad registrarSolicitud(SolicitudRentaEntidad solicitud) {
+        solicitud.setIdSolicitud((long) solicitudes.size() + 1);
+        solicitudes.add(solicitud);
+        return solicitud;
     }
 
     @Override
-    public void actualizarSolicitud(SolicitudRentaDTO solicitud) {
+    public void actualizarSolicitud(SolicitudRentaEntidad solicitud) {
         for (int i = 0; i < solicitudes.size(); i++) {
             if (Objects.equals(solicitudes.get(i).getFolio(), solicitud.getFolio())) {
-                solicitudes.set(i, copia(solicitud));
+                solicitudes.set(i, solicitud);
                 return;
             }
         }
     }
 
     @Override
-    public SolicitudRentaDTO buscarSolicitudPorFolio(String folio) {
-        for (SolicitudRentaDTO s : solicitudes) {
+    public SolicitudRentaEntidad buscarSolicitudPorFolio(String folio) {
+        for (SolicitudRentaEntidad s : solicitudes) {
             if (Objects.equals(s.getFolio(), folio)) {
-                return copia(s);
+                return s;
             }
         }
         return null;
     }
 
     @Override
-    public List<SolicitudRentaDTO> obtenerSolicitudes() {
-        List<SolicitudRentaDTO> lista = new ArrayList<>();
-        for (SolicitudRentaDTO s : solicitudes) {
-            lista.add(copia(s));
+    public List<SolicitudRentaEntidad> obtenerSolicitudes() {
+        List<SolicitudRentaEntidad> lista = new ArrayList<>();
+        for (SolicitudRentaEntidad s : solicitudes) {
+            lista.add(s);
         }
         return lista;
     }

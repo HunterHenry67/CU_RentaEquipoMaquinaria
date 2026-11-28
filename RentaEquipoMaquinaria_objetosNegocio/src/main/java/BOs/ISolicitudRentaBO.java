@@ -4,10 +4,16 @@
  */
 package BOs;
 
+import objetosdto.CancelacionSolicitudDTO;
+import objetosdto.SolicitudRentaDTO;
+
 /**
  *
  * @author BALAMRUSH
  */
 public interface ISolicitudRentaBO {
-    
+
+    public abstract SolicitudRentaDTO registrarSolicitud(SolicitudRentaDTO solicitud);
+
+    public abstract boolean cancelarSolicitud(CancelacionSolicitudDTO cancelacion);
 }

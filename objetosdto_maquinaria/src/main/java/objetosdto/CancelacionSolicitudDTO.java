@@ -14,6 +14,7 @@ public class CancelacionSolicitudDTO {
     private String folio;
     private String motivo;
     private LocalDate fechaCancelacion;
+    private SolicitudRentaDTO solicitud;
 
     public CancelacionSolicitudDTO() {
     }
@@ -41,5 +42,15 @@ public class CancelacionSolicitudDTO {
     public void setFechaCancelacion(LocalDate fechaCancelacion){
         this.fechaCancelacion = fechaCancelacion;
     }
+
+    public SolicitudRentaDTO getSolicitud() {
+        return solicitud;
+    }
+
+    public void setSolicitud(SolicitudRentaDTO solicitud) {
+        this.solicitud = solicitud;
+    }
+    
+    
           
 }
