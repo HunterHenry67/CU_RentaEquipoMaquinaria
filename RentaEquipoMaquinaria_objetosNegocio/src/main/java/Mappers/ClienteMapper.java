@@ -4,10 +4,20 @@
  */
 package Mappers;
 
+import Entidades.ClienteEntidad;
+import objetosdto.ClienteDTO;
+
 /**
  *
  * @author BALAMRUSH
  */
 public class ClienteMapper {
     
+    public static ClienteEntidad aEntidad(ClienteDTO dto){
+        
+    }
+    
+    public static ClienteDTO aDTO(ClienteEntidad cliente){
+        
+    }
 }

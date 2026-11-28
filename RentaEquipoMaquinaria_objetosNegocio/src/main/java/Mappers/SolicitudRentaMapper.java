@@ -4,10 +4,20 @@
  */
 package Mappers;
 
+import Entidades.SolicitudRentaEntidad;
+import objetosdto.SolicitudRentaDTO;
+
 /**
  *
  * @author BALAMRUSH
  */
 public class SolicitudRentaMapper {
     
+    public static SolicitudRentaEntidad aEntidad(SolicitudRentaDTO dto){
+        
+    }
+    
+    public static SolicitudRentaDTO aDTO(SolicitudRentaEntidad solicitudRenta){
+        
+    }
 }
