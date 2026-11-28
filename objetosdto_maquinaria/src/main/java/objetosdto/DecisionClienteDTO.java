@@ -48,5 +48,7 @@ public class DecisionClienteDTO {
     public void setObservaciones(String observaciones) {
         this.observaciones = observaciones;
     }
+    
+    
 
 }

@@ -7,16 +7,14 @@ package Subsistema;
 import Excepciones.NegocioException;
 import almacentemporal.IAlmacenTemporal;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import objetosdto.AccesorioDTO;
+import objetosdto.CancelacionSolicitudDTO;
 import objetosdto.EquipoDTO;
 import objetosdto.EquipoSolicitadoDTO;
-import objetosdto.PeriodoSolicitadoDTO;
 import objetosdto.ResultadoCancelacionDTO;
 import objetosdto.SolicitudRentaDTO;
 
@@ -61,22 +59,13 @@ public class GestorSolicitud {
     public boolean agregarUnEQuipo(String folio, EquipoSolicitadoDTO equipo) throws NegocioException {
         SolicitudRentaDTO solicitud = buscarPorId(folio);
 
-        if (solicitud == null || equipo == null || equipo.getDescripcionEquipo() == null || equipo.getDescripcionEquipo().isBlank()) {
-            throw new NegocioException("");
+        if (solicitud == null) {
+            throw new NegocioException("La solcitud no existe.");
         }
-        List<EquipoSolicitadoDTO> equipos = solicitud.getEquiposSolicitados();
-        if (equipos == null) {
-            equipos = new ArrayList<>();
-            solicitud.setEquiposSolicitados(equipos);
+        if(solicitud.getEquiposSolicitados() == null){
+            solicitud.setEquiposSolicitados(new ArrayList<>());
         }
-        for (EquipoSolicitadoDTO existente : equipos) {
-            if (existente != null && existente.getDescripcionEquipo() != null && existente.getDescripcionEquipo().equalsIgnoreCase(equipo.getDescripcionEquipo().trim())) {
-                return false;
-            }
-        }
-        equipo.setDescripcionEquipo(equipo.getDescripcionEquipo().trim());
-        equipos.add(equipo);
-        almacenTemp.actualizarSolicitud(solicitud);
+        solicitud.getEquiposSolicitados().add(equipo);
         return true;
     }
 
@@ -122,19 +111,30 @@ public class GestorSolicitud {
     }
     
     public ResultadoCancelacionDTO cancelar(String folio, String motivo){
+        ResultadoCancelacionDTO resultado = new ResultadoCancelacionDTO();
         if(folio == null || folio.isBlank() || motivo == null || motivo.isBlank()){
             return new ResultadoCancelacionDTO(false , null , "El folio y el motivo son obligatorios.");
         }
         
-        SolicitudRentaDTO solicitud = almacenTemp.buscarSolicitudPorFolio(folio.trim().toUpperCase());
-        
+        SolicitudRentaDTO solicitud = temporal.get(folio);  
         if(solicitud == null){
             return new ResultadoCancelacionDTO(false, null, "No fue posible encontrar la solicitud.");
         }
-        
-        solicitud.setEstadoSolicitud("Canceladad");
-        solicitud.setMotivoCancelacion(motivo.trim());
+        String estado = solicitud.getEstadoSolicitud();
+        if(estado != null && (estado.equalsIgnoreCase("Formalizada") || estado.equalsIgnoreCase("Cancelada") || estado.equalsIgnoreCase("Rechazada"))){
+            return new ResultadoCancelacionDTO(false, null, "La solicitud ya no se puede cancelar.");
+        }
+        CancelacionSolicitudDTO cancelacionSolicitud = new CancelacionSolicitudDTO();
+        cancelacionSolicitud.setFolio(folio);
+        cancelacionSolicitud.setMotivo(motivo);
+        cancelacionSolicitud.setFechaCancelacion(LocalDate.now());     
+        solicitud.setEstadoSolicitud("Cancelada");
+        solicitud.setMotivoCancelacion(cancelacionSolicitud.getMotivo());
         almacenTemp.actualizarSolicitud(solicitud);
-        return new ResultadoCancelacionDTO( true, solicitud.getEstadoSolicitud(), "La solicitud se canceló correctamente.");
+        temporal.remove(folio);
+        resultado.setEstado("Cancelada");
+        resultado.setExitoso(true);
+        resultado.setMensaje("La solicitud se canceló correctamente");
+        return resultado;
     }
 }

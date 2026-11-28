@@ -13,6 +13,9 @@ public class ResultadoCancelacionDTO {
     private String estado;
     private String mensaje;
 
+    public ResultadoCancelacionDTO() {
+    }
+    
     public ResultadoCancelacionDTO(boolean exitoso, String estado, String mensaje) {
         this.exitoso = exitoso;
         this.estado = estado;
