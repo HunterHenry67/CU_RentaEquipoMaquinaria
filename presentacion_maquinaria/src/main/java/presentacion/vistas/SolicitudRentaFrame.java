@@ -136,6 +136,35 @@ public class SolicitudRentaFrame extends javax.swing.JFrame {
             modelo.addRow(fila);
         }
     }
+    
+    private SolicitudRentaDTO armarSolicitud(){
+        SolicitudRentaDTO solicitudDTO = new SolicitudRentaDTO();
+        solicitudDTO.setFolio(folio);
+        solicitudDTO.setNombreObra(txtFieldNombreObra.getText().trim());
+        solicitudDTO.setDireccionObra(txtFieldDireccion.getText().trim());
+        String terreno = comboTipoTerreno.getSelectedItem().toString();
+        if (!terreno.equals("Sin especificar")) {
+            ValidadorPresentacion.capturar(solicitudDTO.getRequerimientos(), ValidadorPresentacion.TERRENO, terreno);
+        }
+        String tipoTrabajo = comboTipoTrabajo.getSelectedItem().toString();
+        String actividad = txtAreaActividadRealizar.getText().trim();
+        if (!tipoTrabajo.equals("Sin especificar")) {
+            actividad = actividad.isEmpty() ? tipoTrabajo : tipoTrabajo + ". " + actividad;
+        }
+        solicitudDTO.setDescripcionActividad(actividad);
+        solicitudDTO.setCondicionesEspeciales(txtAreaCondicionExtra.getText());
+        PeriodoSolicitadoDTO periodo = new PeriodoSolicitadoDTO();
+        periodo.setFechaInicio(datePickerInicio.getDate());
+        periodo.setFechaFin(datePickerFinal.getDate());
+        solicitudDTO.setPeriodo(periodo);
+        for (int i = 0; i < tableEquipoSoli.getRowCount(); i++) {
+            EquipoSolicitadoDTO equipo = new EquipoSolicitadoDTO();
+            equipo.setDescripcionEquipo(tableEquipoSoli.getValueAt(i, 0).toString());
+            equipo.setCantidad(Integer.parseInt(tableEquipoSoli.getValueAt(i, 1).toString()));
+            solicitudDTO.getEquiposSolicitados().add(equipo);
+        }
+        return solicitudDTO;
+    }
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -680,38 +709,11 @@ public class SolicitudRentaFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCancelarSoliActionPerformed
 
     private void btnRegistrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarActionPerformed
-        // se manda lo capturado; el control revisa los campos obligatorios, las fechas y el equipo
-        SolicitudRentaDTO solicitudDTO = new SolicitudRentaDTO();
-        solicitudDTO.setFolio(folio);
-        solicitudDTO.setNombreObra(txtFieldNombreObra.getText().trim());
-        solicitudDTO.setDireccionObra(txtFieldDireccion.getText().trim());
-        String terreno = comboTipoTerreno.getSelectedItem().toString();
-        if (!terreno.equals("Sin especificar")) {
-            ValidadorPresentacion.capturar(solicitudDTO.getRequerimientos(), ValidadorPresentacion.TERRENO, terreno);
-        }
-        String tipoTrabajo = comboTipoTrabajo.getSelectedItem().toString();
-        String actividad = txtAreaActividadRealizar.getText().trim();
-        if (!tipoTrabajo.equals("Sin especificar")) {
-            actividad = actividad.isEmpty() ? tipoTrabajo : tipoTrabajo + ". " + actividad;
-        }
-        solicitudDTO.setDescripcionActividad(actividad);
-        solicitudDTO.setCondicionesEspeciales(txtAreaCondicionExtra.getText());
-        PeriodoSolicitadoDTO periodo = new PeriodoSolicitadoDTO();
-        periodo.setFechaInicio(datePickerInicio.getDate());
-        periodo.setFechaFin(datePickerFinal.getDate());
-        solicitudDTO.setPeriodo(periodo);
-        for (int i = 0; i < tableEquipoSoli.getRowCount(); i++) {
-            EquipoSolicitadoDTO equipo = new EquipoSolicitadoDTO();
-            equipo.setDescripcionEquipo(tableEquipoSoli.getValueAt(i, 0).toString());
-            equipo.setCantidad(Integer.parseInt(tableEquipoSoli.getValueAt(i, 1).toString()));
-            solicitudDTO.getEquiposSolicitados().add(equipo);
-        }
-        this.contratacionRenta.registrarSolicitud(solicitudDTO);
+        this.contratacionRenta.registrarSolicitud(armarSolicitud());     
     }//GEN-LAST:event_btnRegistrarActionPerformed
 
     private void btnRegistrarCancelacionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarCancelacionActionPerformed
         SolicitudRentaDTO solicitudDTO = new SolicitudRentaDTO();
-        solicitudDTO.setFolio(folio);
         solicitudDTO.setMotivoCancelacion(txtAreaRazonCancelacion.getText().trim());
         contratacionRenta.pasarDatosCancelacion(solicitudDTO);
     }//GEN-LAST:event_btnRegistrarCancelacionActionPerformed
