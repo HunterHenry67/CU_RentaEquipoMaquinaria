@@ -448,8 +448,8 @@ public class ContratacionRenta implements IContratacionRenta {
         if (!coordinador.confirmar(Mensaje.CONFIRMAR_REGISTRAR_CANCELACION)) {
             return;
         }
-        String folio = solicitudActual.getFolio();
-        String motivo = solicitudActual.getMotivoCancelacion();
+        String motivo = solicitud.getMotivoCancelacion();
+        String folio = solicitud.getFolio();      
         if (ValidadorPresentacion.textoVacio(folio) && solicitudActual != null) {
             folio = solicitudActual.getFolio();
         }
@@ -463,7 +463,6 @@ public class ContratacionRenta implements IContratacionRenta {
             return;
         }
         ResultadoCancelacionDTO resultado = subsistemaAdminCon.cancelarSolicitudRenta(folio, motivo);
-
         if (resultado == null || !resultado.isExitoso()) {
             coordinador.mostrarMensaje(Mensaje.FOLIO_NO_ENCONTRADO, folio);
             return;
