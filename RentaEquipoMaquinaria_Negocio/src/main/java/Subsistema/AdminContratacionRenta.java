@@ -26,6 +26,8 @@ import objetosdto.RequisitoRentaDTO;
 import objetosdto.ResultadoCancelacionDTO;
 import objetosdto.SolicitudRentaDTO;
 import objetosdto.UnidadFisicaDTO;
+import BOs.IUnidadFisicaBO;
+import BOs.UnidadFisicaBO;
 
 /**
  *
@@ -42,10 +44,11 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     public AdminContratacionRenta(IAlmacenTemporal almacenTemp) {
         ClienteBO clienteBO = new ClienteBO(almacenTemp);
         SolicitudRentaBO solcitudBO = new SolicitudRentaBO(almacenTemp);
-        EquipoBO equipoBO = new EquipoBO(almacenTemp);      
+        EquipoBO equipoBO = new EquipoBO(almacenTemp);
+        IUnidadFisicaBO unidadFisicaBO = new UnidadFisicaBO(almacenTemp);
         this.gestorClientes = new GestorClientes(clienteBO);
         this.gestorSolicitud = new GestorSolicitud(solcitudBO, equipoBO);
-        this.gestorDisponibilidad = new GestorDisponibilidad(almacenTemp, equipoBO);
+        this.gestorDisponibilidad = new GestorDisponibilidad(equipoBO, unidadFisicaBO);
         this.gestorCotizacion = new GestorCotizacion(almacenTemp, solcitudBO);
         this.gestorContratacion = new GestorContratacion(almacenTemp, solcitudBO);
     }
@@ -60,23 +63,23 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
         return gestorClientes.registrar(cliente);
     }
 
-     @Override
+    @Override
     public List<EquipoDTO> buscarEquipo(String nombreEquipo) {
         return gestorDisponibilidad.buscarPorNombre(nombreEquipo);
     }
-    
+
     @Override
     public SolicitudRentaDTO registrarSolcitud(SolicitudRentaDTO solicitud) throws NegocioException {
         return gestorSolicitud.registrar(solicitud);
     }
-    
+
     @Override
     public SolicitudRentaDTO validarSolicitudRenta(String idSolicitud) throws NegocioException {
         return gestorSolicitud.buscarPorId(idSolicitud);
     }
 
     @Override
-    public ResultadoCancelacionDTO cancelarSolicitudRenta(String folio, String motivo) throws NegocioException{
+    public ResultadoCancelacionDTO cancelarSolicitudRenta(String folio, String motivo) throws NegocioException {
         return gestorSolicitud.cancelar(folio, motivo);
     }
 
@@ -132,7 +135,7 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     }
 
     @Override
-    public boolean generarOrdenEntrega(SolicitudRentaDTO solicitud, ContratacionRentaDTO contratacion) throws NegocioException{
+    public boolean generarOrdenEntrega(SolicitudRentaDTO solicitud, ContratacionRentaDTO contratacion) throws NegocioException {
         return gestorContratacion.construirOrden(contratacion, LocalDate.MIN, "", solicitud.getDireccionObra()) != null;
     }
 
@@ -142,7 +145,7 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     }
 
     @Override
-    public ContratacionRentaDTO registrarContratacion(ContratacionRentaDTO contratacion) throws NegocioException{
+    public ContratacionRentaDTO registrarContratacion(ContratacionRentaDTO contratacion) throws NegocioException {
         return gestorContratacion.registarContratacion(contratacion);
     }
 
