@@ -7,6 +7,7 @@ package Subsistema;
 import BOs.IClienteBO;
 import Excepciones.NegocioException;
 import Utilidades.ValidadorCliente;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import objetosdto.ClienteDTO;
@@ -30,11 +31,15 @@ public class GestorClientes {
         List<ClienteDTO> clientes = clienteBO.obtenerClientes();
         for (ClienteDTO cliente : clientes) {
             boolean clienteEncontrado = true;
-            if (rfc != null && !rfc.isBlank() && !cliente.getRfc().equalsIgnoreCase(rfc)) {
+            if (rfc != null && !rfc.isBlank() && !cliente.getRfc().toLowerCase().contains(rfc.trim().toLowerCase())) {
                 clienteEncontrado = false;
             }
-            if (nombre != null && !nombre.isEmpty() && !cliente.getNombre().equalsIgnoreCase(nombre)) {
-                clienteEncontrado = false;
+            if (nombre != null && !nombre.isBlank()) {
+                String buscado = Normalizer.normalize(nombre.trim(), Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase();
+                String actual = Normalizer.normalize(cliente.getNombre(), Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase();
+                if (!actual.contains(buscado)) {
+                    clienteEncontrado = false;
+                }
             }
             if (telefono != null && !telefono.isEmpty() && !cliente.getTelefono().equalsIgnoreCase(telefono)) {
                 clienteEncontrado = false;
