@@ -90,7 +90,7 @@ public interface IContratacionRenta {
 
     public abstract void registrarSolicitud(SolicitudRentaDTO solicitud);
 
-    public abstract void pasarDatosCancelacion(SolicitudRentaDTO solicitud) throws NegocioException;
+    public abstract void pasarDatosCancelacion(SolicitudRentaDTO solicitud);
 
     // Equipo adecuado
     public abstract void pasarDatosAnalisisRequerimientos(List<RequerimientoTecnicoDTO> requerimientos);
@@ -123,11 +123,11 @@ public interface IContratacionRenta {
 
     public abstract void pasarDatosPropuestaRenta(List<RequisitoRentaDTO> requisitos);
 
-    public abstract void pasarDatosDecisionCliente(DecisionClienteDTO decision) throws NegocioException;
+    public abstract void pasarDatosDecisionCliente(DecisionClienteDTO decision);
 
-    public abstract void pasarDatosOrdenEntrega(ContratacionRentaDTO revisada) throws NegocioException;
+    public abstract void pasarDatosOrdenEntrega(ContratacionRentaDTO revisada);
 
-    public abstract void pasarDatosSolicitudPendiente(ContratacionRentaDTO contratacion) throws NegocioException;
+    public abstract void pasarDatosSolicitudPendiente(ContratacionRentaDTO contratacion);
 
     public abstract void consultarOrdenPorFolio(String folio);
 }

@@ -347,7 +347,7 @@ public class ContratacionRenta implements IContratacionRenta {
             return;
         }
         cliente.setRfc(cliente.getRfc().trim().toUpperCase());
-        Mensaje mensaje;
+
         if (cliente.getIdCliente() == null) {
             try {
                 subsistemaAdminCon.registrarClienteNuevo(cliente);
@@ -355,14 +355,13 @@ public class ContratacionRenta implements IContratacionRenta {
                 if (!registrados.isEmpty()) {
                     cliente = registrados.get(0);
                 }
-                mensaje = empresa != null ? Mensaje.EMPRESA_REGISTRADA : Mensaje.CLIENTE_REGISTRADO;
             } catch (NegocioException ex) {
-                coordinador.mostrarAviso(Mensaje.RFC_REPETIDO);
+                coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
                 return;
             }
         }
+        coordinador.mostrarMensaje(empresa != null ? Mensaje.EMPRESA_REGISTRADA : Mensaje.CLIENTE_REGISTRADO);
         this.clienteActual = cliente;
-        coordinador.mostrarSolicitudNueva(cliente, "");
         pasarDatosSolicitudRenta(cliente);
     }
 
@@ -385,11 +384,18 @@ public class ContratacionRenta implements IContratacionRenta {
             this.solicitudActual = new SolicitudRentaDTO();
         }
         boolean yaEsta = false;
+        EquipoSolicitadoDTO existente = null;
         for (EquipoSolicitadoDTO ya : this.solicitudActual.getEquiposSolicitados()) {
-            yaEsta = yaEsta || Objects.equals(ya.getDescripcionEquipo(), equipo.getDescripcionEquipo());
+           if (Objects.equals(ya.getDescripcionEquipo(), equipo.getDescripcionEquipo())) {
+                existente = ya;
+            }
         }
-        if (!yaEsta) {
+        if (existente == null) {
             this.solicitudActual.getEquiposSolicitados().add(equipo);
+        }else{
+            int actual = existente.getCantidad() == null ? 1 : existente.getCantidad();
+            int nueva = equipo.getCantidad() == null ? 1 : equipo.getCantidad();
+            existente.setCantidad(actual + nueva);
         }
         coordinador.mostrarEquiposSolicitados(this.solicitudActual.getEquiposSolicitados());
         coordinador.mostrarSolicitudRenta();
@@ -425,7 +431,7 @@ public class ContratacionRenta implements IContratacionRenta {
     }
 
     @Override
-    public void pasarDatosCancelacion(SolicitudRentaDTO solicitud) throws NegocioException {
+    public void pasarDatosCancelacion(SolicitudRentaDTO solicitud){
         try{
             procesarDatosCancelacion(solicitud);
         }catch(NegocioException ex){
@@ -442,28 +448,30 @@ public class ContratacionRenta implements IContratacionRenta {
         if (!coordinador.confirmar(Mensaje.CONFIRMAR_REGISTRAR_CANCELACION)) {
             return;
         }
-        if (solicitudActual == null) {
-            solicitudActual = solicitud;
-        }
-        if (solicitudActual.getCliente() == null) {
-            solicitudActual.setCliente(clienteActual);
-        }
-        if (solicitudActual.getFolio() == null) {
-            solicitudActual.setFolio(solicitud.getFolio());
-        }
         String folio = solicitudActual.getFolio();
         String motivo = solicitudActual.getMotivoCancelacion();
+        if (ValidadorPresentacion.textoVacio(folio) && solicitudActual != null) {
+            folio = solicitudActual.getFolio();
+        }
 
         if (ValidadorPresentacion.textoVacio(folio)) {
-            coordinador.mostrarAviso(Mensaje.FALTA_FOLIO);
+            solicitudActual = null;
+            cotizacionActual = null;
+            contratacionActual = null;
+            coordinador.mostrarAviso(Mensaje.CANCELACION_REGISTRADA);
+            abrirMenuPrincipal();
+            return;
         }
         ResultadoCancelacionDTO resultado = subsistemaAdminCon.cancelarSolicitudRenta(folio, motivo);
 
         if (resultado == null || !resultado.isExitoso()) {
             coordinador.mostrarMensaje(Mensaje.FOLIO_NO_ENCONTRADO, folio);
+            return;
         }
-        solicitudActual.setEstadoSolicitud(resultado.getEstado());
-        solicitudActual.setMotivoCancelacion(motivo);
+        if(solicitudActual != null){
+            solicitudActual.setEstadoSolicitud(resultado.getEstado());
+            solicitudActual.setMotivoCancelacion(motivo);
+        }
         coordinador.mostrarMensaje(Mensaje.CANCELACION_REGISTRADA);
         abrirMenuPrincipal();
     }
@@ -706,7 +714,7 @@ public class ContratacionRenta implements IContratacionRenta {
         abrirPropuestaRenta();
     }
     @Override
-    public void pasarDatosDecisionCliente(DecisionClienteDTO decision) throws NegocioException {
+    public void pasarDatosDecisionCliente(DecisionClienteDTO decision) {
         try{
             procesarDatosDecisionCliente(decision);
         }catch(NegocioException ex){
@@ -746,7 +754,7 @@ public class ContratacionRenta implements IContratacionRenta {
     }
 
     @Override
-    public void pasarDatosOrdenEntrega(ContratacionRentaDTO revisada) throws NegocioException {
+    public void pasarDatosOrdenEntrega(ContratacionRentaDTO revisada) {
         try{
             procesarDatosOrdenEntrega(revisada);
         }catch(NegocioException ex){
@@ -791,7 +799,7 @@ public class ContratacionRenta implements IContratacionRenta {
     }
 
     @Override
-    public void pasarDatosSolicitudPendiente(ContratacionRentaDTO contratacion) throws NegocioException {
+    public void pasarDatosSolicitudPendiente(ContratacionRentaDTO contratacion){
         try{
             procesarDatosSolicitudPendiente(contratacion);
         }catch(NegocioException ex){

@@ -31,7 +31,7 @@ public class GestorCotizacion {
         this.almacenTemporal = almacenTemporal;
         this.solicitudBO = solicitudBO;
     }
-
+    // Este método está pendiente para quien lo vaya a hacer: TODO
     public CotizacionDTO generarCotizacion(SolicitudRentaDTO solicitud, List<AccesorioDTO> accesorios) throws NegocioException {
         if (solicitud == null || solicitud.getPeriodo() == null || solicitud.getPeriodo().getDiasRenta() == null || solicitud.getEquiposSolicitados() == null || solicitud.getEquiposSolicitados().isEmpty()) {
             throw new NegocioException("La solcitud no tiene los datos suficientes para generar la cotizacion.");
@@ -42,6 +42,7 @@ public class GestorCotizacion {
         if (solicitado == null || solicitado.getEvaluacion() == null || solicitado.getEvaluacion().getRecomendado() == null) {
             throw new NegocioException("No hay un equipo recomendado para cotizar.");
         }
+        return null;
         
     }
 
@@ -150,7 +151,7 @@ public class GestorCotizacion {
             throw new NegocioException("La solicitud no existe.");
         }
 
-        CotizacionDTO existente = almacenTemp.buscarCotizacionPorFolio(folio);
+        CotizacionDTO existente = almacenTemporal.buscarCotizacionPorFolio(folio);
 
         if (existente != null) {
             throw new NegocioException("La solicitud ya tiene una cotizacion.");
@@ -162,7 +163,7 @@ public class GestorCotizacion {
             cotizacion.setFechaEmision(LocalDate.now());
         }
 
-        return almacenTemp.registrarCotizacion(cotizacion);
+        return almacenTemporal.registrarCotizacion(cotizacion);
     }
 
     public CotizacionDTO determinarCondiciones(EquipoDTO equipo, int diasRenta, String tipoSuelo) throws NegocioException {

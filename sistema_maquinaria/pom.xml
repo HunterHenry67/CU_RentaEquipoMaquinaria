@@ -12,7 +12,7 @@
         <module>../objetosdto_maquinaria</module>
         <module>../almacentemporal_maquinaria</module>
         <module>../RentaEquipoMaquinaria_objetosNegocio</module>
-        <module>../subsistemaAdminContratacionRenta</module>
+        <module>../RentaEquipoMaquinaria_Negocio</module>
     </modules>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
