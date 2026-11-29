@@ -4,6 +4,8 @@
  */
 package Subsistema;
 
+import BOs.IEquipoBO;
+import BOs.ISolicitudRentaBO;
 import Excepciones.NegocioException;
 import almacentemporal.IAlmacenTemporal;
 import java.time.LocalDate;
@@ -24,20 +26,23 @@ import objetosdto.SolicitudRentaDTO;
  */
 public class GestorSolicitud {
 
-    private IAlmacenTemporal almacenTemp;
+    private ISolicitudRentaBO solicitudBO;
+    private IEquipoBO equipoBO;
     private final  Map<String, SolicitudRentaDTO> temporal = new HashMap<>();
     private int inicioFolio = 89241;
-    public GestorSolicitud(IAlmacenTemporal almacenTemp) {
-        this.almacenTemp = almacenTemp;
+    
+    public GestorSolicitud(ISolicitudRentaBO solicitudBO, IEquipoBO equipoBO) {
+        this.solicitudBO = solicitudBO;
+        this.equipoBO = equipoBO;
     }
 
     public SolicitudRentaDTO crear(SolicitudRentaDTO solicitud) throws NegocioException{
         boolean solicitudCommpleto = solicitud != null && solicitud.getCliente() != null && solicitud.getPeriodo() != null && solicitud.getNombreObra() != null
-                && !solicitud.getNombreObra().isBlank() && solicitud.getDireccionObra() != null && solicitud.getDireccionObra().isBlank()
+                && !solicitud.getNombreObra().isBlank() && solicitud.getDireccionObra() != null && !solicitud.getDireccionObra().isBlank()
                 && solicitud.getDescripcionActividad() != null && !solicitud.getDescripcionActividad().isBlank();
         
         boolean validarPeriodo = solicitudCommpleto && solicitud.getPeriodo().getFechaInicio() != null && solicitud.getPeriodo().getFechaFin() != null
-                && solicitud.getPeriodo().getFechaFin().isBefore(solicitud.getPeriodo().getFechaInicio());
+                && !solicitud.getPeriodo().getFechaFin().isBefore(solicitud.getPeriodo().getFechaInicio());
         if(!solicitudCommpleto || !validarPeriodo){
             throw new NegocioException("Datos incompletos o inválidos.");
         }
@@ -51,8 +56,7 @@ public class GestorSolicitud {
         if (folio == null || folio.isBlank()) {
             throw new NegocioException("El folio que se encuentra buscando no existe.");
         }
-
-        return almacenTemp.buscarSolicitudPorFolio(folio.trim().toUpperCase());
+        return solicitudBO.buscarPorFolio(folio.trim().toUpperCase());
     }
     
 
@@ -80,7 +84,7 @@ public class GestorSolicitud {
         }
         EquipoDTO recomendado = solicitado.getEvaluacion().getRecomendado();
 
-        EquipoDTO equipoCatalogo = almacenTemp.buscarEquipoPorId(recomendado.getIdEquipo());
+        EquipoDTO equipoCatalogo = equipoBO.buscarEquipoPorId(recomendado.getIdEquipo());
 
         if (equipoCatalogo == null) {
             throw new NegocioException("");
@@ -95,7 +99,7 @@ public class GestorSolicitud {
             }
         }
         recomendado.setAccesorios(asignados);
-        almacenTemp.actualizarSolicitud(solicitud);
+        solicitudBO.actualizar(solicitud);
         return true;
     }
 
@@ -105,7 +109,7 @@ public class GestorSolicitud {
             return false;
         }
         solicitud.setEstadoSolicitud(estado.trim());
-        almacenTemp.actualizarSolicitud(solicitud);
+        solicitudBO.actualizar(solicitud);
 
         return true;
     }
@@ -130,7 +134,7 @@ public class GestorSolicitud {
         cancelacionSolicitud.setFechaCancelacion(LocalDate.now());     
         solicitud.setEstadoSolicitud("Cancelada");
         solicitud.setMotivoCancelacion(cancelacionSolicitud.getMotivo());
-        almacenTemp.actualizarSolicitud(solicitud);
+        solicitudBO.actualizar(solicitud);
         temporal.remove(folio);
         resultado.setEstado("Cancelada");
         resultado.setExitoso(true);

@@ -16,4 +16,8 @@ public interface ISolicitudRentaBO {
     public abstract SolicitudRentaDTO registrarSolicitud(SolicitudRentaDTO solicitud);
 
     public abstract boolean cancelarSolicitud(CancelacionSolicitudDTO cancelacion);
+    
+    public abstract SolicitudRentaDTO buscarPorFolio(String folio);
+    
+    public abstract void actualizar(SolicitudRentaDTO solicitud);
 }

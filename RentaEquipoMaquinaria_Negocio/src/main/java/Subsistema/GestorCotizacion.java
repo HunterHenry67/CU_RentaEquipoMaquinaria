@@ -8,6 +8,7 @@ package Subsistema;
  *
  * @author BALAMRUSH
  */
+import BOs.ISolicitudRentaBO;
 import Excepciones.NegocioException;
 import almacentemporal.IAlmacenTemporal;
 import java.time.LocalDate;
@@ -23,10 +24,10 @@ import objetosdto.SolicitudRentaDTO;
 
 public class GestorCotizacion {
 
-    private IAlmacenTemporal almacenTemp;
+    private ISolicitudRentaBO solicitudBO;
 
-    public GestorCotizacion(IAlmacenTemporal almacenTemp) {
-        this.almacenTemp = almacenTemp;
+    public GestorCotizacion(ISolicitudRentaBO solicitudBO) {
+        this.solicitudBO = solicitudBO;
     }
 
     public CotizacionDTO generarCotizacion(SolicitudRentaDTO solicitud, List<AccesorioDTO> accesorios) throws NegocioException {
@@ -142,7 +143,7 @@ public class GestorCotizacion {
             throw new NegocioException("La cotizacion no es valida.");
         }
 
-        SolicitudRentaDTO solicitud = almacenTemp.buscarSolicitudPorFolio(folio);
+        SolicitudRentaDTO solicitud = solicitudBO.buscarPorFolio(folio);
 
         if (solicitud == null) {
             throw new NegocioException("La solicitud no existe.");

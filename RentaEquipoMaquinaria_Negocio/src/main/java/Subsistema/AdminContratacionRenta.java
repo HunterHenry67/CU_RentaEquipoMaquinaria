@@ -4,6 +4,9 @@
  */
 package Subsistema;
 
+import BOs.ClienteBO;
+import BOs.EquipoBO;
+import BOs.SolicitudRentaBO;
 import Excepciones.NegocioException;
 import almacentemporal.IAlmacenTemporal;
 import java.time.LocalDate;
@@ -36,11 +39,14 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     private GestorSolicitud gestorSolicitud;
 
     public AdminContratacionRenta(IAlmacenTemporal almacenTemp) {
-        this.gestorClientes = new GestorClientes(almacenTemp);
-        this.gestorSolicitud = new GestorSolicitud(almacenTemp);
-        this.gestorDisponibilidad = new GestorDisponibilidad(almacenTemp);
-        this.gestorCotizacion = new GestorCotizacion(almacenTemp);
-        this.gestorContratacion = new GestorContratacion(almacenTemp);
+        ClienteBO clienteBO = new ClienteBO(almacenTemp);
+        SolicitudRentaBO solcitudBO = new SolicitudRentaBO(almacenTemp);
+        EquipoBO equipoBO = new EquipoBO(almacenTemp);      
+        this.gestorClientes = new GestorClientes(clienteBO);
+        this.gestorSolicitud = new GestorSolicitud(solcitudBO, equipoBO);
+        this.gestorDisponibilidad = new GestorDisponibilidad(equipoBO);
+        this.gestorCotizacion = new GestorCotizacion(solcitudBO);
+        this.gestorContratacion = new GestorContratacion(solcitudBO);
     }
 
     @Override

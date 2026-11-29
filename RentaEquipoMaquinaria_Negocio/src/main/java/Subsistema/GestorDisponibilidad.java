@@ -9,6 +9,7 @@ package Subsistema;
  * @author BALAMRUSH
  */
 
+import BOs.IEquipoBO;
 import almacentemporal.IAlmacenTemporal;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,13 +22,14 @@ import objetosdto.OcupacionUnidadDTO;
 public class GestorDisponibilidad {
 
     private IAlmacenTemporal almacenTemp;
+    private IEquipoBO equipoBO;
 
-    public GestorDisponibilidad(IAlmacenTemporal almacenTemp) {
-        this.almacenTemp = almacenTemp;
+    public GestorDisponibilidad(IEquipoBO equipoBO) {
+        this.equipoBO = equipoBO;
     }
 
     public List<EquipoDTO> buscarPorNombre(String nombreEquipo) {
-        return almacenTemp.buscarEquipos(nombreEquipo);
+        return equipoBO.buscarEquiposPorNombre(nombreEquipo);
     }
 
     public List<AccesorioDTO> listarAccesorios(EquipoDTO equipo) {

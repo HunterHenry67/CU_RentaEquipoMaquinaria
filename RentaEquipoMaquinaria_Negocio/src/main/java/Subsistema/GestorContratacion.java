@@ -4,6 +4,7 @@
  */
 package Subsistema;
 
+import BOs.ISolicitudRentaBO;
 import Excepciones.NegocioException;
 import almacentemporal.IAlmacenTemporal;
 import java.time.LocalDate;
@@ -27,9 +28,10 @@ import objetosdto.UnidadFisicaDTO;
 public class GestorContratacion {
     
     private IAlmacenTemporal almacenTemp;
+    private ISolicitudRentaBO solicitudBO;
     
-    public GestorContratacion(IAlmacenTemporal almacenTemp){
-        this.almacenTemp = almacenTemp;
+    public GestorContratacion(ISolicitudRentaBO solicitudBO){
+        this.solicitudBO = solicitudBO;
     }
     
     public boolean registrarDecision(String folio, DecisionClienteDTO decision) throws NegocioException{
@@ -62,7 +64,7 @@ public class GestorContratacion {
             return false;
         }
         String folioValidar = folio.trim();
-        SolicitudRentaDTO solicitud = almacenTemp.buscarSolicitudPorFolio(folioValidar);
+        SolicitudRentaDTO solicitud = solicitudBO.buscarPorFolio(folioValidar);
 
         if (solicitud == null || solicitud.getCliente() == null || solicitud.getPeriodo() == null) {
             return false;
@@ -130,7 +132,7 @@ public class GestorContratacion {
         if (existente != null) {
             return existente;
         }
-        SolicitudRentaDTO solicitud = almacenTemp.buscarSolicitudPorFolio(folio);
+        SolicitudRentaDTO solicitud = solicitudBO.buscarPorFolio(folio);
         CotizacionDTO cotizacion = almacenTemp.buscarCotizacionPorFolio(folio);
         ContratacionRentaDTO contratacion = new ContratacionRentaDTO();
         contratacion.setFolioSolicitud(folio);

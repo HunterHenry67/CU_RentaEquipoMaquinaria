@@ -34,5 +34,15 @@ public class SolicitudRentaBO implements ISolicitudRentaBO{
         almacenTemporal.registrarSolicitud(entidad);
         return true;
     }
+
+    @Override
+    public SolicitudRentaDTO buscarPorFolio(String folio) {
+        return SolicitudRentaMapper.aDTO(almacenTemporal.buscarSolicitudPorFolio(folio));
+    }
+
+    @Override
+    public void actualizar(SolicitudRentaDTO solicitud) {
+        almacenTemporal.actualizarSolicitud(SolicitudRentaMapper.aEntidad(solicitud));
+    }
     
 }
