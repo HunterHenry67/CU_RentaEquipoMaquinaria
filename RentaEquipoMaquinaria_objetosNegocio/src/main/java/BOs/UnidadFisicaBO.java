@@ -12,14 +12,14 @@ import objetosdto.UnidadFisicaDTO;
  *
  * @author BALAMRUSH
  */
-public class UnidadFisicaBO implements IUnidadFisicaBO{
+public class UnidadFisicaBO implements IUnidadFisicaBO {
 
     private IAlmacenTemporal almacenTemporal;
-    
-    public UnidadFisicaBO(IAlmacenTemporal almacenTemporal){
+
+    public UnidadFisicaBO(IAlmacenTemporal almacenTemporal) {
         this.almacenTemporal = almacenTemporal;
     }
-    
+
     @Override
     public List<UnidadFisicaDTO> obtenerUnidadesDeEquipo(Long idEquipo) {
         return almacenTemporal.obtenerUnidadesDeEquipo(idEquipo);
@@ -27,13 +27,12 @@ public class UnidadFisicaBO implements IUnidadFisicaBO{
 
     @Override
     public UnidadFisicaDTO buscarPorId(Long idUnidad) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        return almacenTemporal.buscarUnidadPorId(idUnidad);
     }
 
     @Override
     public void actualizar(UnidadFisicaDTO unidad) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        almacenTemporal.actualizarUnidad(unidad);
     }
-    
-    
+
 }

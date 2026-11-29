@@ -16,10 +16,9 @@ import objetosdto.EquipoDTO;
  * @author BALAMRUSH
  */
 public class EquipoMapper {
-    
-    
-    public static EquipoEntidad aEntidad(EquipoDTO dto){
-        if(dto == null){
+
+    public static EquipoEntidad aEntidad(EquipoDTO dto) {
+        if (dto == null) {
             return null;
         }
         EquipoEntidad entidad = new EquipoEntidad();
@@ -34,9 +33,9 @@ public class EquipoMapper {
         entidad.setAccesorios(accesoriosAEntidad(dto.getAccesorios()));
         return entidad;
     }
-    
-    public static EquipoDTO aDTO(EquipoEntidad equipo){
-        if(equipo == null){
+
+    public static EquipoDTO aDTO(EquipoEntidad equipo) {
+        if (equipo == null) {
             return null;
         }
         EquipoDTO dto = new EquipoDTO();
@@ -50,51 +49,58 @@ public class EquipoMapper {
         dto.setCostoDiario(equipo.getCostoDiario());
         dto.setAccesorios(accesoriosADTO(equipo.getAccesorios()));
         return dto;
-        
+
     }
-    public static List<AccesorioEntidad> accesoriosAEntidad(List<AccesorioDTO> dtos){
+
+    public static List<AccesorioEntidad> accesoriosAEntidad(List<AccesorioDTO> dtos) {
         List<AccesorioEntidad> accesorios = new ArrayList<>();
-        if(dtos != null){
-            for(AccesorioDTO accesorio : dtos){
+        if (dtos != null) {
+            for (AccesorioDTO accesorio : dtos) {
                 accesorios.add(accesorioEntidad(accesorio));
             }
         }
         return accesorios;
     }
-    
-    public static List<AccesorioDTO> accesoriosADTO(List<AccesorioEntidad> entidades){
+
+    public static List<AccesorioDTO> accesoriosADTO(List<AccesorioEntidad> entidades) {
         List<AccesorioDTO> accesorios = new ArrayList<>();
-        if(entidades != null){
-            for(AccesorioEntidad accesorio : entidades){
+        if (entidades != null) {
+            for (AccesorioEntidad accesorio : entidades) {
                 accesorios.add(accesorioDTO(accesorio));
             }
         }
         return accesorios;
     }
-    
-    public static AccesorioEntidad accesorioEntidad(AccesorioDTO dto){
-        if(dto == null){
+
+    public static AccesorioEntidad accesorioEntidad(AccesorioDTO dto) {
+        if (dto == null) {
             return null;
         }
+
         AccesorioEntidad entidad = new AccesorioEntidad();
-        dto.setIdAccesorio(entidad.getIdAccesorio());
-        dto.setNombre(entidad.getNombre());
-        dto.setTipo(entidad.getTipo());
-        dto.setCostoRenta(entidad.getCostoRenta());
-        dto.setEsObligatorio(entidad.getEsObligatorio());
+
+        entidad.setIdAccesorio(dto.getIdAccesorio());
+        entidad.setNombre(dto.getNombre());
+        entidad.setTipo(dto.getTipo());
+        entidad.setCostoRenta(dto.getCostoRenta());
+        entidad.setEsObligatorio(dto.getEsObligatorio());
+
         return entidad;
     }
-    
-    public static AccesorioDTO accesorioDTO(AccesorioEntidad accesorio){
-        if(accesorio == null){
+
+    public static AccesorioDTO accesorioDTO(AccesorioEntidad accesorio) {
+        if (accesorio == null) {
             return null;
         }
+
         AccesorioDTO dto = new AccesorioDTO();
-        accesorio.setIdAccesorio(dto.getIdAccesorio());
-        accesorio.setNombre(dto.getNombre());
-        accesorio.setTipo(dto.getTipo());
-        accesorio.setCostoRenta(dto.getCostoRenta());
-        accesorio.setEsObligatorio(dto.getEsObligatorio());
+
+        dto.setIdAccesorio(accesorio.getIdAccesorio());
+        dto.setNombre(accesorio.getNombre());
+        dto.setTipo(accesorio.getTipo());
+        dto.setCostoRenta(accesorio.getCostoRenta());
+        dto.setEsObligatorio(accesorio.getEsObligatorio());
+
         return dto;
     }
 }
