@@ -45,9 +45,9 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
         EquipoBO equipoBO = new EquipoBO(almacenTemp);      
         this.gestorClientes = new GestorClientes(clienteBO);
         this.gestorSolicitud = new GestorSolicitud(solcitudBO, equipoBO);
-        this.gestorDisponibilidad = new GestorDisponibilidad(equipoBO);
-        this.gestorCotizacion = new GestorCotizacion(solcitudBO);
-        this.gestorContratacion = new GestorContratacion(solcitudBO);
+        this.gestorDisponibilidad = new GestorDisponibilidad(almacenTemp, equipoBO);
+        this.gestorCotizacion = new GestorCotizacion(almacenTemp, solcitudBO);
+        this.gestorContratacion = new GestorContratacion(almacenTemp, solcitudBO);
     }
 
     @Override
@@ -81,8 +81,8 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     }
 
     @Override
-    public boolean agregarEquipoSolicitud(SolicitudRentaDTO solicitud, EquipoSolicitadoDTO equipo) throws NegocioException {
-        return gestorSolicitud.agregarUnEQuipo(solicitud.getFolio(), equipo);
+    public boolean agregarEquipoSolicitud(String folio, EquipoSolicitadoDTO equipo) throws NegocioException {
+        return gestorSolicitud.agregarEquipo(folio, equipo);
     }
 
     @Override
@@ -132,8 +132,8 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     }
 
     @Override
-    public boolean generarOrdenEntrega(SolicitudRentaDTO solicitud, ContratacionRentaDTO contratacion) {
-        return gestorContratacion.construirOrden(contratacion, LocalDate.MIN, solicitud.getDireccionObra());
+    public boolean generarOrdenEntrega(SolicitudRentaDTO solicitud, ContratacionRentaDTO contratacion) throws NegocioException{
+        return gestorContratacion.construirOrden(contratacion, LocalDate.MIN, "", solicitud.getDireccionObra()) != null;
     }
 
     @Override

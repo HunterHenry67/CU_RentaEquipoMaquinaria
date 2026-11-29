@@ -24,7 +24,8 @@ public class GestorDisponibilidad {
     private IAlmacenTemporal almacenTemp;
     private IEquipoBO equipoBO;
 
-    public GestorDisponibilidad(IEquipoBO equipoBO) {
+    public GestorDisponibilidad(IAlmacenTemporal almacenTemp, IEquipoBO equipoBO) {
+        this.almacenTemp = almacenTemp;
         this.equipoBO = equipoBO;
     }
 

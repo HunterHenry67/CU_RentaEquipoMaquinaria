@@ -10,6 +10,7 @@ package Subsistema;
  */
 import BOs.ISolicitudRentaBO;
 import Excepciones.NegocioException;
+import almacentemporal.IAlmacenTemporal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -24,8 +25,10 @@ import objetosdto.SolicitudRentaDTO;
 public class GestorCotizacion {
 
     private ISolicitudRentaBO solicitudBO;
+    private IAlmacenTemporal almacenTemporal;
 
-    public GestorCotizacion(ISolicitudRentaBO solicitudBO) {
+    public GestorCotizacion(IAlmacenTemporal almacenTemporal, ISolicitudRentaBO solicitudBO) {
+        this.almacenTemporal = almacenTemporal;
         this.solicitudBO = solicitudBO;
     }
 

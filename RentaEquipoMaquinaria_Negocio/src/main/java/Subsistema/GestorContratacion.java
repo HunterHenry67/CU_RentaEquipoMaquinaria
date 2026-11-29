@@ -30,7 +30,8 @@ public class GestorContratacion {
     private IAlmacenTemporal almacenTemp;
     private ISolicitudRentaBO solicitudBO;
     
-    public GestorContratacion(ISolicitudRentaBO solicitudBO){
+    public GestorContratacion(IAlmacenTemporal almacenTemp, ISolicitudRentaBO solicitudBO){
+        this.almacenTemp = almacenTemp;
         this.solicitudBO = solicitudBO;
     }
     
