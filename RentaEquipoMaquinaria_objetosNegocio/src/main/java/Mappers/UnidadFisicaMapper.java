@@ -28,7 +28,7 @@ public class UnidadFisicaMapper {
         dto.setUbicacion(unidadFisica.getUbicacion());
         dto.setHorasUso(unidadFisica.getHorasUso());
         List<OcupacionUnidadDTO> ocupaciones = new ArrayList<>();
-        if(dto.getOcupaciones() != null){
+        if(unidadFisica.getOcupaciones() != null){
             for(OcupacionUnidadEntidad entidad : unidadFisica.getOcupaciones()){
                 OcupacionUnidadDTO oe = new OcupacionUnidadDTO();
                 oe.setFechaInicio(entidad.getFechaInicio());
@@ -53,7 +53,7 @@ public class UnidadFisicaMapper {
         entidad.setUbicacion(dto.getUbicacion());
         entidad.setHorasUso(dto.getHorasUso());
         List<OcupacionUnidadEntidad> ocupaciones = new ArrayList<>();
-        if(entidad.getOcupaciones() !=  null){
+        if(dto.getOcupaciones() !=  null){
             for(OcupacionUnidadDTO oDTO : dto.getOcupaciones()){
                 OcupacionUnidadEntidad oe = new OcupacionUnidadEntidad();
                 oe.setFechaInicio(oDTO.getFechaInicio());

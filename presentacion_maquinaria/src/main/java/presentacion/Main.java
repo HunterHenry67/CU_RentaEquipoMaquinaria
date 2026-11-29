@@ -4,7 +4,10 @@
  */
 package presentacion;
 
+import Subsistema.AdminContratacionRenta;
+import Subsistema.IAdminContratacionRenta;
 import almacentemporal.AlmacenTemporal;
+import almacentemporal.IAlmacenTemporal;
 import java.util.Locale;
 import javax.swing.UIManager;
 import presentacion.control.ContratacionRenta;
@@ -72,7 +75,9 @@ public class Main {
      * Aplicación recibe las ventanas para mostrarlas. El control le pide al coordinador cada cambio.
      */
     public static IContratacionRenta iniciar() {
-        ContratacionRenta control = new ContratacionRenta(new AlmacenTemporal(), new NegocioSimulado());
+        IAlmacenTemporal almacen = new AlmacenTemporal();
+        IAdminContratacionRenta subsistema = new AdminContratacionRenta(almacen);
+        ContratacionRenta control = new ContratacionRenta(almacen, new NegocioSimulado(), subsistema);
         CoordinadorAplicacion coordinador = new CoordinadorAplicacion(
                 new InicioSesionFrame(control),
                 new MenuPrincipalFrame(control),

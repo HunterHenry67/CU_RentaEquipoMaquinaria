@@ -31,13 +31,7 @@ public class EquipoMapper {
         entidad.setAnchoOperacion(dto.getAnchoOperacion());
         entidad.setProfundidadExcavacion(dto.getProfundidadExcavacion());
         entidad.setCostoDiario(dto.getCostoDiario());
-        List<AccesorioEntidad> accesorios = new ArrayList<>();
-        if(entidad.getAccesorios() != null){
-            for(AccesorioDTO accesorio : dto.getAccesorios()){
-                accesorios.add(accesorioEntidad(accesorio));
-            }
-        }
-        entidad.setAccesorios(accesorios);
+        entidad.setAccesorios(accesoriosAEntidad(dto.getAccesorios()));
         return entidad;
     }
     
@@ -54,18 +48,34 @@ public class EquipoMapper {
         dto.setAnchoOperacion(equipo.getAnchoOperacion());
         dto.setProfundidadExcavacion(equipo.getProfundidadExcavacion());
         dto.setCostoDiario(equipo.getCostoDiario());
-        List<AccesorioDTO> accesorios = new ArrayList<>();
-        if(dto.getAccesorios() != null){
-            for(AccesorioEntidad accesorio : equipo.getAccesorios()){
-                accesorios.add(accesorioDTO(accesorio));
-            }
-        }
-        dto.setAccesorios(accesorios);
+        dto.setAccesorios(accesoriosADTO(equipo.getAccesorios()));
         return dto;
         
     }
+    public static List<AccesorioEntidad> accesoriosAEntidad(List<AccesorioDTO> dtos){
+        List<AccesorioEntidad> accesorios = new ArrayList<>();
+        if(dtos != null){
+            for(AccesorioDTO accesorio : dtos){
+                accesorios.add(accesorioEntidad(accesorio));
+            }
+        }
+        return accesorios;
+    }
+    
+    public static List<AccesorioDTO> accesoriosADTO(List<AccesorioEntidad> entidades){
+        List<AccesorioDTO> accesorios = new ArrayList<>();
+        if(entidades != null){
+            for(AccesorioEntidad accesorio : entidades){
+                accesorios.add(accesorioDTO(accesorio));
+            }
+        }
+        return accesorios;
+    }
     
     public static AccesorioEntidad accesorioEntidad(AccesorioDTO dto){
+        if(dto == null){
+            return null;
+        }
         AccesorioEntidad entidad = new AccesorioEntidad();
         dto.setIdAccesorio(entidad.getIdAccesorio());
         dto.setNombre(entidad.getNombre());
@@ -76,6 +86,9 @@ public class EquipoMapper {
     }
     
     public static AccesorioDTO accesorioDTO(AccesorioEntidad accesorio){
+        if(accesorio == null){
+            return null;
+        }
         AccesorioDTO dto = new AccesorioDTO();
         accesorio.setIdAccesorio(dto.getIdAccesorio());
         accesorio.setNombre(dto.getNombre());
