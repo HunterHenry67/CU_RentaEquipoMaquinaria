@@ -426,6 +426,15 @@ public class ContratacionRenta implements IContratacionRenta {
 
     @Override
     public void pasarDatosCancelacion(SolicitudRentaDTO solicitud) throws NegocioException {
+        try{
+            procesarDatosCancelacion(solicitud);
+        }catch(NegocioException ex){
+            coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
+        }
+    }
+    
+    
+    public void procesarDatosCancelacion(SolicitudRentaDTO solicitud) throws NegocioException {
         if (ValidadorPresentacion.textoVacio(solicitud.getMotivoCancelacion())) {
             coordinador.mostrarAviso(Mensaje.FALTA_RAZON_CANCELACION);
             return;
@@ -696,9 +705,16 @@ public class ContratacionRenta implements IContratacionRenta {
         coordinador.mostrarMensaje(Mensaje.REQUISITOS_VALIDADOS);
         abrirPropuestaRenta();
     }
-
     @Override
     public void pasarDatosDecisionCliente(DecisionClienteDTO decision) throws NegocioException {
+        try{
+            procesarDatosDecisionCliente(decision);
+        }catch(NegocioException ex){
+            coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
+        }
+    }
+    
+    public void procesarDatosDecisionCliente(DecisionClienteDTO decision) throws NegocioException {
         if ("RECHAZA".equals(decision.getTipoDecision()) && ValidadorPresentacion.textoVacio(decision.getObservaciones())) {
             coordinador.mostrarAviso(Mensaje.FALTA_MOTIVO_RECHAZO);
             return;
@@ -729,9 +745,16 @@ public class ContratacionRenta implements IContratacionRenta {
         }
     }
 
-    // Generar orden: el asesor marcó las condiciones que revisó con el cliente
     @Override
     public void pasarDatosOrdenEntrega(ContratacionRentaDTO revisada) throws NegocioException {
+        try{
+            procesarDatosOrdenEntrega(revisada);
+        }catch(NegocioException ex){
+            coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
+        }
+    }
+
+    public void procesarDatosOrdenEntrega(ContratacionRentaDTO revisada) throws NegocioException {
         List<String> revisadas = revisada.getCondicionesAcordadas() == null ? new ArrayList<>()
                 : Arrays.asList(revisada.getCondicionesAcordadas().split(", "));
         for (String condicion : CONDICIONES) {
@@ -767,9 +790,17 @@ public class ContratacionRenta implements IContratacionRenta {
         coordinador.mostrarMensaje(Mensaje.ORDEN_REGISTRADA, solicitudActual.getFolio());
     }
 
-    // No generar orden: la solicitud queda pendiente y la unidad no se aparta
     @Override
     public void pasarDatosSolicitudPendiente(ContratacionRentaDTO contratacion) throws NegocioException {
+        try{
+            procesarDatosSolicitudPendiente(contratacion);
+        }catch(NegocioException ex){
+            coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
+        }
+    }
+    
+    
+    public void procesarDatosSolicitudPendiente(ContratacionRentaDTO contratacion) throws NegocioException {
         if (!haySolicitud() || !hayCotizacion()) {
             return;
         }

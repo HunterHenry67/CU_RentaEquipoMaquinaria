@@ -32,6 +32,7 @@ public enum Mensaje {
     // Solicitud
     EQUIPO_NO_ENCONTRADO("Búsqueda", "No hay equipos en el catálogo con ese nombre."),
     EQUIPO_SIN_SELECCIONAR("Advertencia", "Por favor, seleccione un equipo de la tabla."),
+    ERROR_NEGOCIO("Error", "%s"),
     FALTAN_DATOS_SOLICITUD("Error de Solicitud", "Falta capturar: %s."),
     FECHAS_SOLICITUD_INVALIDAS("Error de Solicitud", "La fecha final no puede ser anterior a la de inicio."),
     FALTA_EQUIPO_SOLICITUD("Error de Solicitud", "Favor de agregar el equipo que solicita el cliente."),
