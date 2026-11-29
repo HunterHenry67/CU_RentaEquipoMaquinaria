@@ -81,7 +81,7 @@ public class ContratacionRenta implements IContratacionRenta {
 
     @Override
     public void abrirIdentificacionCliente() {
-        coordinador.mostrarIdentificacionCliente(almacen.obtenerClientes());
+        coordinador.mostrarIdentificacionCliente(subsistemaAdminCon.buscarCliente(null, null, null, null));
     }
 
     @Override
@@ -252,7 +252,7 @@ public class ContratacionRenta implements IContratacionRenta {
     @Override
     public void buscarClientes(String filtro, String texto) {
         if (ValidadorPresentacion.textoVacio(texto)) {
-            coordinador.mostrarClientesEncontrados(almacen.obtenerClientes());
+            coordinador.mostrarClientesEncontrados(subsistemaAdminCon.buscarCliente(null, null, null, null));
             return;
         }
         if ("Teléfono".equals(filtro) && !ValidadorPresentacion.numeroEntero(texto.trim())) {
