@@ -114,7 +114,7 @@ public class ContratacionRenta implements IContratacionRenta {
         if (!haySolicitud()) {
             return;
         }
-        equiposEvaluados = negocio.compararEquipos(almacen.obtenerCatalogoEquipo(), solicitudActual.getRequerimientos());
+        equiposEvaluados = negocio.compararEquipos(subsistemaAdminCon.buscarEquipo(""), solicitudActual.getRequerimientos());
         coordinador.mostrarEquiposCompatibles(solicitudActual, equiposEvaluados, equipoPedido());
     }
 

@@ -61,8 +61,8 @@ public class GestorSolicitud {
     }
     
 
-    public boolean agregarUnEQuipo(String folio, EquipoSolicitadoDTO equipo) throws NegocioException {
-        SolicitudRentaDTO solicitud = buscarPorId(folio);
+    public boolean agregarEquipo(String folio, EquipoSolicitadoDTO equipo) throws NegocioException {
+        SolicitudRentaDTO solicitud = temporal.get(folio);
 
         if (solicitud == null) {
             throw new NegocioException("La solcitud no existe.");
@@ -134,10 +134,11 @@ public class GestorSolicitud {
         CancelacionSolicitudDTO cancelacionSolicitud = new CancelacionSolicitudDTO();
         cancelacionSolicitud.setFolio(folio);
         cancelacionSolicitud.setMotivo(motivo);
-        cancelacionSolicitud.setFechaCancelacion(LocalDate.now());     
+        cancelacionSolicitud.setFechaCancelacion(LocalDate.now());   
+        cancelacionSolicitud.setSolicitud(solicitud);
         solicitud.setEstadoSolicitud("Cancelada");
         solicitud.setMotivoCancelacion(cancelacionSolicitud.getMotivo());
-        solicitudBO.actualizar(solicitud);
+        solicitudBO.cancelarSolicitud(cancelacionSolicitud);
         temporal.remove(folio);
         resultado.setEstado("Cancelada");
         resultado.setExitoso(true);
