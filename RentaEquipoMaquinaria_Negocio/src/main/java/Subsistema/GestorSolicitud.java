@@ -7,7 +7,6 @@ package Subsistema;
 import BOs.IEquipoBO;
 import BOs.ISolicitudRentaBO;
 import Excepciones.NegocioException;
-import almacentemporal.IAlmacenTemporal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,7 +35,7 @@ public class GestorSolicitud {
         this.equipoBO = equipoBO;
     }
 
-    public SolicitudRentaDTO crear(SolicitudRentaDTO solicitud) throws NegocioException{
+    public SolicitudRentaDTO registar(SolicitudRentaDTO solicitud) throws NegocioException{
         boolean solicitudCommpleto = solicitud != null && solicitud.getCliente() != null && solicitud.getPeriodo() != null && solicitud.getNombreObra() != null
                 && !solicitud.getNombreObra().isBlank() && solicitud.getDireccionObra() != null && !solicitud.getDireccionObra().isBlank()
                 && solicitud.getDescripcionActividad() != null && !solicitud.getDescripcionActividad().isBlank();
@@ -114,20 +113,22 @@ public class GestorSolicitud {
         return true;
     }
     
-    public ResultadoCancelacionDTO cancelar(String folio, String motivo){
+    public ResultadoCancelacionDTO cancelar(String folio, String motivo) throws NegocioException{
         ResultadoCancelacionDTO resultado = new ResultadoCancelacionDTO();
         if(folio == null || folio.isBlank() || motivo == null || motivo.isBlank()){
-            return new ResultadoCancelacionDTO(false , null , "El folio y el motivo son obligatorios.");
+            throw new NegocioException("El folio y el motivo son obligatorios.");
         }
         
         SolicitudRentaDTO solicitud = temporal.get(folio);  
         if(solicitud == null){
-            return new ResultadoCancelacionDTO(false, null, "No fue posible encontrar la solicitud.");
+            throw new NegocioException("La solicitud que quiere cancelar no existe.");
         }
         String estado = solicitud.getEstadoSolicitud();
         if(estado != null && (estado.equalsIgnoreCase("Formalizada") || estado.equalsIgnoreCase("Cancelada") || estado.equalsIgnoreCase("Rechazada"))){
-            return new ResultadoCancelacionDTO(false, null, "La solicitud ya no se puede cancelar.");
+            throw new NegocioException("La solicitud ya no se puede cancelar.");
         }
+        solicitud.setEstadoSolicitud("Cancelada");
+        solicitud.setMotivoCancelacion(motivo);
         CancelacionSolicitudDTO cancelacionSolicitud = new CancelacionSolicitudDTO();
         cancelacionSolicitud.setFolio(folio);
         cancelacionSolicitud.setMotivo(motivo);

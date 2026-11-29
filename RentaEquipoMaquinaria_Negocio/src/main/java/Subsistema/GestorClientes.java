@@ -39,7 +39,7 @@ public class GestorClientes {
             if (telefono != null && !telefono.isEmpty() && !cliente.getTelefono().equalsIgnoreCase(telefono)) {
                 clienteEncontrado = false;
             }
-            if (tipo != null && tipo.isBlank()) {
+            if (tipo != null && !tipo.isBlank()) {
                 if (tipo.equalsIgnoreCase("Empresa") && !(cliente instanceof ClienteEmpresaDTO)) {
                     clienteEncontrado = false;
                 }

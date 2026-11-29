@@ -40,7 +40,6 @@ public class ContratacionRenta implements IContratacionRenta {
 
     // Las condiciones que el asesor revisa antes de generar la orden (las casillas de la pantalla)
     private static final List<String> CONDICIONES = Arrays.asList("Cliente", "Equipo y Unidad", "Accesorios aceptados", "Periodo", "Tarifa");
-
     private final IAdminContratacionRenta subsistemaAdminCon;
     private final IAlmacenTemporal almacen;
     private final INegocioSimulado negocio;

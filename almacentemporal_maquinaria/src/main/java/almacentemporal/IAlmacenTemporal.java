@@ -36,11 +36,11 @@ public interface IAlmacenTemporal {
     public abstract void actualizarCliente(ClienteEntidad cliente);
 
     // Equipos y unidades
-    public abstract List<EquipoDTO> obtenerCatalogoEquipo();
+    public abstract List<EquipoEntidad> obtenerCatalogoEquipo();
 
     public abstract List<EquipoEntidad> buscarEquipos(String texto);
 
-    public abstract EquipoDTO buscarEquipoPorId(Long idEquipo);
+    public abstract EquipoEntidad buscarEquipoPorId(Long idEquipo);
 
     public abstract List<UnidadFisicaDTO> obtenerUnidadesDeEquipo(Long idEquipo);
 

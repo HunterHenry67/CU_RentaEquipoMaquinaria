@@ -189,12 +189,8 @@ public class AlmacenTemporal implements IAlmacenTemporal {
 
     // ---------------------------------------------------------------- equipos y unidades
     @Override
-    public List<EquipoDTO> obtenerCatalogoEquipo() {
-        List<EquipoDTO> lista = new ArrayList<>();
-        for (EquipoDTO e : catalogoEquipos) {
-            lista.add(copia(e));
-        }
-        return lista;
+    public List<EquipoEntidad> obtenerCatalogoEquipo() {
+        return new ArrayList<>(catalogoEquipos);
     }
 
     @Override
@@ -210,10 +206,10 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     }
 
     @Override
-    public EquipoDTO buscarEquipoPorId(Long idEquipo) {
-        for (EquipoDTO e : catalogoEquipos) {
-            if (Objects.equals(e.getIdEquipo(), idEquipo)) {
-                return copia(e);
+    public EquipoEntidad buscarEquipoPorId(Long idEquipo) {
+        for (EquipoEntidad e : catalogoEquipos) {
+            if (e.getIdEquipo().equals(idEquipo)) {
+                return e;
             }
         }
         return null;

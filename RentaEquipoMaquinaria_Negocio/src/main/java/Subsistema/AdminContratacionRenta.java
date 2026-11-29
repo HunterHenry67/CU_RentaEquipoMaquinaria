@@ -61,7 +61,7 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
 
     @Override
     public SolicitudRentaDTO registrarSolcitud(SolicitudRentaDTO solicitud) throws NegocioException {
-        return gestorSolicitud.crear(solicitud);
+        return gestorSolicitud.registar(solicitud);
     }
     
     @Override
