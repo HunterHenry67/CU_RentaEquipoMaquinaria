@@ -1,5 +1,6 @@
 package presentacion.controles;
 
+import Utilidades.ValidadorCliente;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -19,8 +20,6 @@ import objetosdto.UsuarioDTO;
  */
 public class ValidadorPresentacion {
 
-    private static final String CORREO = "^[\\w.-]+@([\\w-]+\\.)+[\\w-]{2,}$";
-    private static final String RFC = "^[A-ZÑ&]{3,4}\\d{6}[A-Z0-9]{3}$";
     private static final String NUMERO = "^\\d+(\\.\\d+|,\\d{1,2})?$";
     public static final String PROFUNDIDAD = "Profundidad de trabajo";
     public static final String POTENCIA = "Potencia mínima";
@@ -36,7 +35,7 @@ public class ValidadorPresentacion {
     }
 
     public static boolean textoVacio(String texto) {
-        return texto == null || texto.isBlank();
+        return ValidadorCliente.textoVacio(texto);
     }
 
     // Unidad de cada característica con número
@@ -56,14 +55,7 @@ public class ValidadorPresentacion {
 
     // Recibe pares de nombre y valor y regresa los nombres de los que vienen vacíos ("Nombre, RFC")
     public static String camposVacios(Object... nombreYValor) {
-        StringBuilder faltan = new StringBuilder();
-        for (int i = 0; i < nombreYValor.length; i += 2) {
-            Object valor = nombreYValor[i + 1];
-            if (valor == null || (valor instanceof String texto && textoVacio(texto))) {
-                faltan.append(faltan.length() > 0 ? ", " : "").append(nombreYValor[i]);
-            }
-        }
-        return faltan.toString();
+        return ValidadorCliente.camposVacios(nombreYValor);
     }
 
     public static String faltantesUsuario(UsuarioDTO usuario) {
@@ -71,13 +63,11 @@ public class ValidadorPresentacion {
     }
 
     public static String faltantesCliente(ClienteDTO cliente) {
-        return camposVacios("Nombre", cliente.getNombre(), "Correo electrónico", cliente.getCorreo(),
-                "Teléfono", cliente.getTelefono(), "RFC", cliente.getRfc());
+        return ValidadorCliente.faltantesCliente(cliente);
     }
 
     public static String faltantesEncargado(ClienteEmpresaDTO empresa) {
-        return camposVacios("Nombre del encargado", empresa.getNombreEncargadoEmpresa(),
-                "Teléfono del encargado", empresa.getTelefonoEncargadoEmpresa(), "Puesto del encargado", empresa.getPuestoEncargadoEmpresa());
+        return ValidadorCliente.faltantesEncargado(empresa);
     }
 
     public static String faltantesSolicitud(SolicitudRentaDTO solicitud) {
@@ -89,7 +79,7 @@ public class ValidadorPresentacion {
     }
 
     public static boolean correoValido(String correo) {
-        return correo != null && correo.trim().matches(CORREO);
+        return ValidadorCliente.correoValido(correo);
     }
 
     public static boolean tieneLongitudMinima(String texto, int minimo) {
@@ -116,11 +106,11 @@ public class ValidadorPresentacion {
     }
 
     public static boolean telefonoValido(String telefono) {
-        return telefono != null && telefono.trim().matches("^\\d{10}$");
+        return ValidadorCliente.telefonoValido(telefono);
     }
 
     public static boolean rfcValido(String rfc) {
-        return rfc != null && rfc.trim().toUpperCase().matches(RFC);
+        return ValidadorCliente.rfcValido(rfc);
     }
 
     public static boolean fechaValida(LocalDate fecha) {

@@ -57,6 +57,7 @@ class GestorContratacion {
 
     public OrdenEntregaDTO construirOrden(SolicitudRentaDTO solicitud) {
         OrdenEntregaDTO orden = new OrdenEntregaDTO();
+        orden.setFolioSolicitud(solicitud.getFolio());
         orden.setFechaGeneracion(LocalDate.now());
         orden.setFechaEntrega(solicitud.getPeriodo().getFechaInicio());
         orden.setDireccionEntrega(solicitud.getDireccionObra());

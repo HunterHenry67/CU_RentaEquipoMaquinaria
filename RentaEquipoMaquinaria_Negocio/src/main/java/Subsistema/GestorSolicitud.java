@@ -1,6 +1,9 @@
 package Subsistema;
 
+import Excepciones.NegocioException;
+import Utilidades.ValidadorCliente;
 import java.time.temporal.ChronoUnit;
+import java.util.Locale;
 import java.util.List;
 import objetosdto.PeriodoSolicitadoDTO;
 import objetosdto.RequisitoRentaDTO;
@@ -21,13 +24,22 @@ class GestorSolicitud {
     }
 
     public SolicitudRentaDTO crear(SolicitudRentaDTO solicitud) {
+        if (solicitud == null || solicitud.getCliente() == null || solicitud.getPeriodo() == null
+                || !ValidadorCliente.camposVacios("Obra", solicitud.getNombreObra(), "Dirección", solicitud.getDireccionObra(),
+                        "Actividad", solicitud.getDescripcionActividad()).isEmpty()) {
+            throw new NegocioException("La solicitud tiene datos incompletos.");
+        }
+        PeriodoSolicitadoDTO periodo = solicitud.getPeriodo();
+        if (periodo.getFechaInicio() == null || periodo.getFechaFin() == null || periodo.getFechaFin().isBefore(periodo.getFechaInicio())) {
+            throw new NegocioException("El periodo de la solicitud no es válido.");
+        }
         return solicitudRentaBO.guardarSolicitud(solicitud);
     }
 
     public SolicitudRentaDTO obtenerPorFolio(String folio) {
-        SolicitudRentaDTO solicitud = solicitudRentaBO.consultarSolicitud(folio);
+        SolicitudRentaDTO solicitud = solicitudRentaBO.consultarSolicitud(folio == null ? null : folio.trim().toUpperCase(Locale.ROOT));
         if (solicitud == null) {
-            throw new IllegalArgumentException("No hay ninguna solicitud con el folio " + folio + ".");
+            throw new NegocioException("No hay ninguna solicitud con el folio " + folio + ".");
         }
         return solicitud;
     }
@@ -36,20 +48,28 @@ class GestorSolicitud {
         solicitudRentaBO.actualizarSolicitud(solicitud);
     }
 
-    // Solo se cancela si no hay contratación formalizada. La solicitud puede no estar registrada
-    // todavía (se cancela mientras se captura); en ese caso se registra ya cancelada.
+    // También se puede cancelar la solicitud que se está capturando.
     public ResultadoCancelacionDTO cancelar(SolicitudRentaDTO solicitud) {
+        if (solicitud == null || ValidadorCliente.textoVacio(solicitud.getMotivoCancelacion())) {
+            return new ResultadoCancelacionDTO(false, null, "falta el motivo de cancelación");
+        }
         SolicitudRentaDTO registrada = solicitudRentaBO.consultarSolicitud(solicitud.getFolio());
-        if (registrada != null && "Formalizada".equals(registrada.getEstadoSolicitud())) {
-            return new ResultadoCancelacionDTO(false, registrada.getEstadoSolicitud(), "ya tiene una contratación formalizada");
+        String estado = registrada == null ? solicitud.getEstadoSolicitud() : registrada.getEstadoSolicitud();
+        if ("Formalizada".equalsIgnoreCase(estado)) {
+            return new ResultadoCancelacionDTO(false, estado, "ya tiene una contratación formalizada");
         }
-        solicitud.setEstadoSolicitud("Cancelada");
+        if ("Cancelada".equalsIgnoreCase(estado) || "Rechazada".equalsIgnoreCase(estado)) {
+            return new ResultadoCancelacionDTO(false, estado, "la solicitud ya está cerrada");
+        }
+        SolicitudRentaDTO cancelada = registrada == null ? solicitud : registrada;
+        cancelada.setEstadoSolicitud("Cancelada");
+        cancelada.setMotivoCancelacion(solicitud.getMotivoCancelacion().trim());
         if (registrada == null) {
-            solicitudRentaBO.guardarSolicitud(solicitud);
+            solicitudRentaBO.guardarSolicitud(cancelada);
         } else {
-            solicitudRentaBO.actualizarSolicitud(solicitud);
+            solicitudRentaBO.actualizarSolicitud(cancelada);
         }
-        return new ResultadoCancelacionDTO(true, solicitud.getEstadoSolicitud(), null);
+        return new ResultadoCancelacionDTO(true, cancelada.getEstadoSolicitud(), null);
     }
 
     public List<RequisitoRentaDTO> listarRequisitos() {

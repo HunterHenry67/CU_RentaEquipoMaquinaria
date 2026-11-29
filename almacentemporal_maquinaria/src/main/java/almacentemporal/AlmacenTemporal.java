@@ -1,10 +1,23 @@
 package almacentemporal;
 
+import Entidades.AccesorioEntidad;
+import Entidades.ClienteEntidad;
+import Entidades.ClienteEmpresaEntidad;
+import Entidades.EquipoEntidad;
+import Entidades.EquipoSolicitadoEntidad;
+import Entidades.EvaluacionTecnica;
+import Entidades.OcupacionUnidad;
+import Entidades.PeriodoSolicitado;
+import Entidades.RequerimientoTecnico;
+import Entidades.RequisitoRenta;
+import Entidades.SolicitudRentaEntidad;
+import Entidades.UnidadFisica;
 import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.UnaryOperator;
 import objetosdto.AccesorioDTO;
 import objetosdto.ClienteDTO;
 import objetosdto.ClienteEmpresaDTO;
@@ -13,14 +26,9 @@ import objetosdto.CotizacionDTO;
 import objetosdto.DecisionClienteDTO;
 import objetosdto.DetalleCotizacionDTO;
 import objetosdto.EquipoDTO;
-import objetosdto.EquipoSolicitadoDTO;
-import objetosdto.EvaluacionTecnicaDTO;
 import objetosdto.OcupacionUnidadDTO;
 import objetosdto.OrdenEntregaDTO;
-import objetosdto.PeriodoSolicitadoDTO;
-import objetosdto.RequerimientoTecnicoDTO;
 import objetosdto.RequisitoRentaDTO;
-import objetosdto.SolicitudRentaDTO;
 import objetosdto.UnidadFisicaDTO;
 
 /**
@@ -34,12 +42,12 @@ public class AlmacenTemporal implements IAlmacenTemporal {
 
     private static AlmacenTemporal instance;
 
-    private final List<ClienteDTO> clientes = new ArrayList<>();
-    private final List<EquipoDTO> catalogoEquipos = new ArrayList<>();
+    private final List<ClienteEntidad> clientes = new ArrayList<>();
+    private final List<EquipoEntidad> catalogoEquipos = new ArrayList<>();
     private final List<UnidadFisicaDTO> unidades = new ArrayList<>();
     private final List<Long> equipoDeUnidad = new ArrayList<>();
     private final List<RequisitoRentaDTO> requisitos = new ArrayList<>();
-    private final List<SolicitudRentaDTO> solicitudes = new ArrayList<>();
+    private final List<SolicitudRentaEntidad> solicitudes = new ArrayList<>();
     private final List<CotizacionDTO> cotizaciones = new ArrayList<>();
     private final List<ContratacionRentaDTO> contrataciones = new ArrayList<>();
     private final List<OrdenEntregaDTO> ordenes = new ArrayList<>();
@@ -63,8 +71,8 @@ public class AlmacenTemporal implements IAlmacenTemporal {
 
     // ---------------------------------------------------------------- datos de prueba
     private void cargarClientes() {
-        clientes.add(new ClienteDTO(1L, "Julián Martínez García", "MARJ8503158A1", "6449876543", "julianmar12@gmail.com", "Particular"));
-        ClienteEmpresaDTO empresa = new ClienteEmpresaDTO();
+        clientes.add(new ClienteEntidad(1L, "Julián Martínez García", "MARJ8503158A1", "6449876543", "julianmar12@gmail.com", "Particular"));
+        ClienteEmpresaEntidad empresa = new ClienteEmpresaEntidad();
         empresa.setIdCliente(4L);
         empresa.setNombre("Constructora del Norte S.A. de C.V.");
         empresa.setRfc("CNO081015H99");
@@ -75,21 +83,16 @@ public class AlmacenTemporal implements IAlmacenTemporal {
         empresa.setPuestoEncargadoEmpresa("Gerente de Operaciones");
         empresa.setTelefonoEncargadoEmpresa("6445559876");
         clientes.add(empresa);
-        clientes.add(new ClienteDTO(3L, "María Fernanda López", "LOMF920410H12", "6447654321", "mafe@correo.com", "Particular"));
+        clientes.add(new ClienteEntidad(3L, "María Fernanda López", "LOMF920410H12", "6447654321", "mafe@correo.com", "Particular"));
     }
 
     private void cargarCatalogo() {
-        EquipoDTO jcb = equipo(1L, "JCB", "Retroexcavadora JCB");
-        jcb.setPotencia(109.0);
-        EquipoDTO cat320 = equipo(2L, "CAT", "Excavadora CAT 320");
-        cat320.setCostoDiario(1500.0);
-        cat320.setAccesorios(accesoriosExcavadora());
-        EquipoDTO cat336 = equipo(3L, "CAT", "Excavadora CAT 336");
-        cat336.setCostoDiario(1500.0);
-        cat336.setAccesorios(accesoriosExcavadora());
-        catalogoEquipos.add(jcb);
-        catalogoEquipos.add(cat320);
-        catalogoEquipos.add(cat336);
+        catalogoEquipos.add(new EquipoEntidad(1L, "JCB", "Retroexcavadora JCB",
+                109.0, null, null, null, null, new ArrayList<>()));
+        catalogoEquipos.add(new EquipoEntidad(2L, "CAT", "Excavadora CAT 320",
+                null, null, null, null, 1500.0, accesoriosExcavadora()));
+        catalogoEquipos.add(new EquipoEntidad(3L, "CAT", "Excavadora CAT 336",
+                null, null, null, null, 1500.0, accesoriosExcavadora()));
     }
 
     // Tres unidades por equipo, como en el escenario: la 1 libre, la 2 en mantenimiento y la 3 rentada del 13 al 15
@@ -113,39 +116,35 @@ public class AlmacenTemporal implements IAlmacenTemporal {
         equipoDeUnidad.add(idEquipo);
     }
 
-    private List<AccesorioDTO> accesoriosExcavadora() {
-        List<AccesorioDTO> accesorios = new ArrayList<>();
-        accesorios.add(new AccesorioDTO(1L, "Kit de señalización", null, 300.0, true));
-        accesorios.add(new AccesorioDTO(2L, "Cucharón adicional 1.20 m", null, 200.0, false));
+    private List<AccesorioEntidad> accesoriosExcavadora() {
+        List<AccesorioEntidad> accesorios = new ArrayList<>();
+        accesorios.add(new AccesorioEntidad(1L, "Kit de señalización", null, 300.0, true));
+        accesorios.add(new AccesorioEntidad(2L, "Cucharón adicional 1.20 m", null, 200.0, false));
         return accesorios;
-    }
-
-    private EquipoDTO equipo(Long id, String marca, String modelo) {
-        EquipoDTO equipo = new EquipoDTO();
-        equipo.setIdEquipo(id);
-        equipo.setMarca(marca);
-        equipo.setModelo(modelo);
-        equipo.setAccesorios(new ArrayList<>());
-        return equipo;
     }
 
     // ---------------------------------------------------------------- clientes
     @Override
-    public List<ClienteDTO> obtenerClientes() {
-        List<ClienteDTO> lista = new ArrayList<>();
-        for (ClienteDTO c : clientes) {
+    public List<ClienteEntidad> obtenerClientes() {
+        List<ClienteEntidad> lista = new ArrayList<>();
+        for (ClienteEntidad c : clientes) {
             lista.add(copia(c));
         }
         return lista;
     }
 
-    // filtro: "Nombre", "Teléfono" o "RFC" (como el combo de Identificación de cliente)
+    // Los filtros de identificación también permiten buscar por tipo de cliente.
     @Override
-    public List<ClienteDTO> buscarClientes(String filtro, String texto) {
+    public List<ClienteEntidad> buscarClientes(String filtro, String texto) {
         String buscado = sinAcentos(texto);
-        List<ClienteDTO> encontrados = new ArrayList<>();
-        for (ClienteDTO c : clientes) {
-            String dato = "Nombre".equals(filtro) ? c.getNombre() : "Teléfono".equals(filtro) ? c.getTelefono() : c.getRfc();
+        List<ClienteEntidad> encontrados = new ArrayList<>();
+        for (ClienteEntidad c : clientes) {
+            String dato = switch (filtro == null ? "" : filtro) {
+                case "Nombre" -> c.getNombre();
+                case "Teléfono" -> c.getTelefono();
+                case "Tipo" -> c.getTipoCliente();
+                default -> c.getRfc();
+            };
             if (sinAcentos(dato).contains(buscado)) {
                 encontrados.add(copia(c));
             }
@@ -154,8 +153,8 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     }
 
     @Override
-    public ClienteDTO buscarClientePorRfc(String rfc) {
-        for (ClienteDTO c : clientes) {
+    public ClienteEntidad buscarClientePorRfc(String rfc) {
+        for (ClienteEntidad c : clientes) {
             if (c.getRfc() != null && c.getRfc().equalsIgnoreCase(rfc == null ? "" : rfc.trim())) {
                 return copia(c);
             }
@@ -164,19 +163,19 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     }
 
     @Override
-    public ClienteDTO registrarCliente(ClienteDTO cliente) {
+    public ClienteEntidad registrarCliente(ClienteEntidad cliente) {
         long mayor = 0;
-        for (ClienteDTO c : clientes) {
+        for (ClienteEntidad c : clientes) {
             mayor = Math.max(mayor, c.getIdCliente() == null ? 0 : c.getIdCliente());
         }
-        ClienteDTO nuevo = copia(cliente);
+        ClienteEntidad nuevo = copia(cliente);
         nuevo.setIdCliente(mayor + 1);
         clientes.add(nuevo);
         return copia(nuevo);
     }
 
     @Override
-    public void actualizarCliente(ClienteDTO cliente) {
+    public void actualizarCliente(ClienteEntidad cliente) {
         for (int i = 0; i < clientes.size(); i++) {
             if (Objects.equals(clientes.get(i).getIdCliente(), cliente.getIdCliente())) {
                 clientes.set(i, copia(cliente));
@@ -187,19 +186,19 @@ public class AlmacenTemporal implements IAlmacenTemporal {
 
     // ---------------------------------------------------------------- equipos y unidades
     @Override
-    public List<EquipoDTO> obtenerCatalogoEquipo() {
-        List<EquipoDTO> lista = new ArrayList<>();
-        for (EquipoDTO e : catalogoEquipos) {
+    public List<EquipoEntidad> obtenerCatalogoEquipo() {
+        List<EquipoEntidad> lista = new ArrayList<>();
+        for (EquipoEntidad e : catalogoEquipos) {
             lista.add(copia(e));
         }
         return lista;
     }
 
     @Override
-    public List<EquipoDTO> buscarEquipos(String texto) {
+    public List<EquipoEntidad> buscarEquipos(String texto) {
         String buscado = sinAcentos(texto);
-        List<EquipoDTO> encontrados = new ArrayList<>();
-        for (EquipoDTO e : catalogoEquipos) {
+        List<EquipoEntidad> encontrados = new ArrayList<>();
+        for (EquipoEntidad e : catalogoEquipos) {
             if (sinAcentos(e.getMarca() + " " + e.getModelo()).contains(buscado)) {
                 encontrados.add(copia(e));
             }
@@ -208,8 +207,8 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     }
 
     @Override
-    public EquipoDTO buscarEquipoPorId(Long idEquipo) {
-        for (EquipoDTO e : catalogoEquipos) {
+    public EquipoEntidad buscarEquipoPorId(Long idEquipo) {
+        for (EquipoEntidad e : catalogoEquipos) {
             if (Objects.equals(e.getIdEquipo(), idEquipo)) {
                 return copia(e);
             }
@@ -255,8 +254,8 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     }
 
     @Override
-    public SolicitudRentaDTO registrarSolicitud(SolicitudRentaDTO solicitud) {
-        SolicitudRentaDTO nueva = copia(solicitud);
+    public SolicitudRentaEntidad registrarSolicitud(SolicitudRentaEntidad solicitud) {
+        SolicitudRentaEntidad nueva = copia(solicitud);
         if (nueva.getFolio() == null || buscarSolicitudPorFolio(nueva.getFolio()) != null) {
             nueva.setFolio(siguienteFolio());
         }
@@ -269,7 +268,7 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     }
 
     @Override
-    public void actualizarSolicitud(SolicitudRentaDTO solicitud) {
+    public void actualizarSolicitud(SolicitudRentaEntidad solicitud) {
         for (int i = 0; i < solicitudes.size(); i++) {
             if (Objects.equals(solicitudes.get(i).getFolio(), solicitud.getFolio())) {
                 solicitudes.set(i, copia(solicitud));
@@ -279,8 +278,8 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     }
 
     @Override
-    public SolicitudRentaDTO buscarSolicitudPorFolio(String folio) {
-        for (SolicitudRentaDTO s : solicitudes) {
+    public SolicitudRentaEntidad buscarSolicitudPorFolio(String folio) {
+        for (SolicitudRentaEntidad s : solicitudes) {
             if (Objects.equals(s.getFolio(), folio)) {
                 return copia(s);
             }
@@ -289,9 +288,9 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     }
 
     @Override
-    public List<SolicitudRentaDTO> obtenerSolicitudes() {
-        List<SolicitudRentaDTO> lista = new ArrayList<>();
-        for (SolicitudRentaDTO s : solicitudes) {
+    public List<SolicitudRentaEntidad> obtenerSolicitudes() {
+        List<SolicitudRentaEntidad> lista = new ArrayList<>();
+        for (SolicitudRentaEntidad s : solicitudes) {
             lista.add(copia(s));
         }
         return lista;
@@ -331,12 +330,22 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     @Override
     public ContratacionRentaDTO registrarContratacion(ContratacionRentaDTO contratacion) {
         ContratacionRentaDTO nueva = copia(contratacion);
+        String folio = nueva.getFolioSolicitud();
+        if (folio != null) {
+            for (int i = 0; i < contrataciones.size(); i++) {
+                ContratacionRentaDTO anterior = contrataciones.get(i);
+                if (folio.equals(anterior.getFolioSolicitud())) {
+                    nueva.setIdContratacion(anterior.getIdContratacion());
+                    contrataciones.set(i, nueva);
+                    return copia(nueva);
+                }
+            }
+        }
         nueva.setIdContratacion((long) contrataciones.size() + 1);
         contrataciones.add(nueva);
         return copia(nueva);
     }
 
-    // La contratación de una solicitud (si hubo más de una, la última)
     @Override
     public ContratacionRentaDTO buscarContratacionPorFolio(String folio) {
         ContratacionRentaDTO encontrada = null;
@@ -376,6 +385,89 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     }
 
     // ---------------------------------------------------------------- copias
+    private ClienteEntidad copia(ClienteEntidad c) {
+        ClienteEntidad nuevo;
+        if (c instanceof ClienteEmpresaEntidad e) {
+            ClienteEmpresaEntidad empresa = new ClienteEmpresaEntidad();
+            empresa.setNombreEncargadoEmpresa(e.getNombreEncargadoEmpresa());
+            empresa.setPuestoEncargadoEmpresa(e.getPuestoEncargadoEmpresa());
+            empresa.setTelefonoEncargadoEmpresa(e.getTelefonoEncargadoEmpresa());
+            empresa.setArchivoIdentificacionEncargado(e.getArchivoIdentificacionEncargado());
+            nuevo = empresa;
+        } else {
+            nuevo = new ClienteEntidad();
+        }
+        nuevo.setIdCliente(c.getIdCliente());
+        nuevo.setNombre(c.getNombre());
+        nuevo.setRfc(c.getRfc());
+        nuevo.setTelefono(c.getTelefono());
+        nuevo.setCorreo(c.getCorreo());
+        nuevo.setTipoCliente(c.getTipoCliente());
+        return nuevo;
+    }
+
+    private EquipoEntidad copia(EquipoEntidad equipo) {
+        if (equipo == null) {
+            return null;
+        }
+        List<AccesorioEntidad> accesorios = copiarLista(equipo.getAccesorios(), accesorio -> new AccesorioEntidad(
+                accesorio.getIdAccesorio(), accesorio.getNombre(), accesorio.getTipo(), accesorio.getCostoRenta(), accesorio.getEsObligatorio()));
+        return new EquipoEntidad(equipo.getIdEquipo(), equipo.getMarca(), equipo.getModelo(), equipo.getPotencia(), equipo.getPeso(),
+                equipo.getAnchoOperacion(), equipo.getProfundidadExcavacion(), equipo.getCostoDiario(), accesorios);
+    }
+
+    private EquipoSolicitadoEntidad copia(EquipoSolicitadoEntidad equipo) {
+        return new EquipoSolicitadoEntidad(equipo.getDescripcionEquipo(), equipo.getCantidad(), copia(equipo.getEvaluacion()));
+    }
+
+    private EvaluacionTecnica copia(EvaluacionTecnica evaluacion) {
+        return evaluacion == null ? null : new EvaluacionTecnica(evaluacion.getResultado(), evaluacion.getMotivoIncumplimiento(),
+                evaluacion.getFechaEvaluacion(), copia(evaluacion.getRecomendado()), copia(evaluacion.getAlternativo()));
+    }
+
+    private UnidadFisica copia(UnidadFisica unidadSeleccionada) {
+        if (unidadSeleccionada == null) {
+            return null;
+        }
+        List<OcupacionUnidad> ocupaciones = copiarLista(unidadSeleccionada.getOcupaciones(), ocupacion -> new OcupacionUnidad(
+                ocupacion.getFechaInicio(), ocupacion.getFechaFin(), ocupacion.getMotivoOcupacion(), ocupacion.getEstadoOcupacion()));
+        return new UnidadFisica(unidadSeleccionada.getIdUnidad(), unidadSeleccionada.getNumeroEconomico(), unidadSeleccionada.getEstadoUnidad(),
+                unidadSeleccionada.getUbicacion(), unidadSeleccionada.getHorasUso(), ocupaciones);
+    }
+
+    private <T> List<T> copiarLista(List<T> originales, UnaryOperator<T> copiar) {
+        List<T> copias = new ArrayList<>();
+        if (originales != null) {
+            for (T original : originales) {
+                copias.add(original == null ? null : copiar.apply(original));
+            }
+        }
+        return copias;
+    }
+
+    private SolicitudRentaEntidad copia(SolicitudRentaEntidad s) {
+        SolicitudRentaEntidad nueva = new SolicitudRentaEntidad();
+        nueva.setIdSolicitud(s.getIdSolicitud());
+        nueva.setFolio(s.getFolio());
+        nueva.setFechaSolicitud(s.getFechaSolicitud());
+        nueva.setNombreObra(s.getNombreObra());
+        nueva.setDireccionObra(s.getDireccionObra());
+        nueva.setDescripcionActividad(s.getDescripcionActividad());
+        nueva.setCondicionesEspeciales(s.getCondicionesEspeciales());
+        nueva.setEstadoSolicitud(s.getEstadoSolicitud());
+        nueva.setMotivoCancelacion(s.getMotivoCancelacion());
+        nueva.setCliente(s.getCliente() == null ? null : copia(s.getCliente()));
+        PeriodoSolicitado p = s.getPeriodo();
+        nueva.setPeriodo(p == null ? null : new PeriodoSolicitado(p.getFechaInicio(), p.getFechaFin(), p.getDiasRenta()));
+        nueva.setEquiposSolicitados(copiarLista(s.getEquiposSolicitados(), this::copia));
+        nueva.setRequerimientos(copiarLista(s.getRequerimientos(), r -> new RequerimientoTecnico(
+                r.getCaracteristica(), r.getValorRequerido(), r.getUnidadMedida(), r.getTipoLimite())));
+        nueva.setRequisitos(copiarLista(s.getRequisitos(), r -> new RequisitoRenta(
+                r.getDescripcion(), r.getEsObligatorio(), r.getEstadoRequisito(), r.getMonto())));
+        nueva.setUnidadSeleccionada(copia(s.getUnidadSeleccionada()));
+        return nueva;
+    }
+
     private ClienteDTO copia(ClienteDTO c) {
         ClienteDTO nuevo;
         if (c instanceof ClienteEmpresaDTO e) {
@@ -424,49 +516,6 @@ public class AlmacenTemporal implements IAlmacenTemporal {
         return lista;
     }
 
-    private SolicitudRentaDTO copia(SolicitudRentaDTO s) {
-        SolicitudRentaDTO nueva = new SolicitudRentaDTO();
-        nueva.setIdSolicitud(s.getIdSolicitud());
-        nueva.setFolio(s.getFolio());
-        nueva.setFechaSolicitud(s.getFechaSolicitud());
-        nueva.setNombreObra(s.getNombreObra());
-        nueva.setDireccionObra(s.getDireccionObra());
-        nueva.setDescripcionActividad(s.getDescripcionActividad());
-        nueva.setCondicionesEspeciales(s.getCondicionesEspeciales());
-        nueva.setEstadoSolicitud(s.getEstadoSolicitud());
-        nueva.setMotivoCancelacion(s.getMotivoCancelacion());
-        nueva.setCliente(s.getCliente() == null ? null : copia(s.getCliente()));
-        PeriodoSolicitadoDTO p = s.getPeriodo();
-        nueva.setPeriodo(p == null ? null : new PeriodoSolicitadoDTO(p.getFechaInicio(), p.getFechaFin(), p.getDiasRenta()));
-        List<EquipoSolicitadoDTO> equipos = new ArrayList<>();
-        if (s.getEquiposSolicitados() != null) {
-            for (EquipoSolicitadoDTO e : s.getEquiposSolicitados()) {
-                EvaluacionTecnicaDTO ev = e.getEvaluacion();
-                EvaluacionTecnicaDTO evaluacion = ev == null ? null : new EvaluacionTecnicaDTO(ev.getResultado(), ev.getMotivoIncumplimiento(),
-                        ev.getFechaEvaluacion(), ev.getRecomendado() == null ? null : copia(ev.getRecomendado()),
-                        ev.getAlternativo() == null ? null : copia(ev.getAlternativo()));
-                equipos.add(new EquipoSolicitadoDTO(e.getDescripcionEquipo(), e.getCantidad(), evaluacion));
-            }
-        }
-        nueva.setEquiposSolicitados(equipos);
-        List<RequerimientoTecnicoDTO> requerimientos = new ArrayList<>();
-        if (s.getRequerimientos() != null) {
-            for (RequerimientoTecnicoDTO r : s.getRequerimientos()) {
-                requerimientos.add(new RequerimientoTecnicoDTO(r.getCaracteristica(), r.getValorRequerido(), r.getUnidadMedida(), r.getTipoLimite()));
-            }
-        }
-        nueva.setRequerimientos(requerimientos);
-        List<RequisitoRentaDTO> requisitosSolicitud = new ArrayList<>();
-        if (s.getRequisitos() != null) {
-            for (RequisitoRentaDTO r : s.getRequisitos()) {
-                requisitosSolicitud.add(new RequisitoRentaDTO(r.getDescripcion(), r.getEsObligatorio(), r.getEstadoRequisito(), r.getMonto()));
-            }
-        }
-        nueva.setRequisitos(requisitosSolicitud);
-        nueva.setUnidadSeleccionada(s.getUnidadSeleccionada() == null ? null : copia(s.getUnidadSeleccionada()));
-        return nueva;
-    }
-
     private CotizacionDTO copia(CotizacionDTO c) {
         List<DetalleCotizacionDTO> detalles = new ArrayList<>();
         if (c.getDetalles() != null) {
@@ -503,7 +552,7 @@ public class AlmacenTemporal implements IAlmacenTemporal {
 
     private OrdenEntregaDTO copia(OrdenEntregaDTO o) {
         return new OrdenEntregaDTO(o.getIdOrdenEntrega(), o.getFechaGeneracion(), o.getFechaEntrega(),
-                o.getDireccionEntrega(), o.getHorario(), o.getEstadoOrden());
+                o.getDireccionEntrega(), o.getHorario(), o.getEstadoOrden(), o.getFolioSolicitud());
     }
 
     private String sinAcentos(String texto) {

@@ -1,8 +1,11 @@
 package Subsistema;
 
+import Excepciones.NegocioException;
+import Utilidades.ValidadorCliente;
 import java.util.List;
 import java.util.Objects;
 import objetosdto.ClienteDTO;
+import objetosdto.ClienteEmpresaDTO;
 import objetosdto.RequisitoRentaDTO;
 import objetosnegocio.bo.ClienteBO;
 import objetosnegocio.bo.IClienteBO;
@@ -27,14 +30,34 @@ class GestorClientes {
     }
 
     public ClienteDTO registrar(ClienteDTO cliente) {
+        validarCliente(cliente);
         if (clienteBO.consultarPorRfc(cliente.getRfc()) != null) {
-            throw new IllegalArgumentException("Ya hay un cliente registrado con el RFC " + cliente.getRfc() + ".");
+            throw new NegocioException("Ya hay un cliente registrado con el RFC " + cliente.getRfc() + ".");
         }
         return clienteBO.guardarCliente(cliente);
     }
 
     public void actualizar(ClienteDTO cliente) {
+        validarCliente(cliente);
+        if (rfcEnUso(cliente, clienteBO.consultarPorRfc(cliente.getRfc()))) {
+            throw new NegocioException("Ya hay un cliente registrado con el RFC " + cliente.getRfc() + ".");
+        }
         clienteBO.actualizarCliente(cliente);
+    }
+
+    private void validarCliente(ClienteDTO cliente) {
+        if (cliente == null || !ValidadorCliente.faltantesCliente(cliente).isEmpty()) {
+            throw new NegocioException("Faltan datos del cliente.");
+        }
+        if (!ValidadorCliente.correoValido(cliente.getCorreo()) || !ValidadorCliente.telefonoValido(cliente.getTelefono())
+                || !ValidadorCliente.rfcValido(cliente.getRfc())) {
+            throw new NegocioException("Revisa el correo, el teléfono y el RFC del cliente.");
+        }
+        if (cliente instanceof ClienteEmpresaDTO empresa && (!ValidadorCliente.faltantesEncargado(empresa).isEmpty()
+                || !ValidadorCliente.telefonoValido(empresa.getTelefonoEncargadoEmpresa())
+                || ValidadorCliente.textoVacio(empresa.getArchivoIdentificacionEncargado()))) {
+            throw new NegocioException("Revisa los datos y la identificación del encargado.");
+        }
     }
 
     public boolean rfcEnUso(ClienteDTO cliente, ClienteDTO registrado) {
