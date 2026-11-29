@@ -264,9 +264,9 @@ public class ContratacionRenta implements IContratacionRenta {
         String rfc = null;
         String tipo = null;
         String telefono = null;
-        
-        if(valor != null){
-            switch(filtro){
+
+        if (valor != null) {
+            switch (filtro) {
                 case "RFC":
                     rfc = valor;
                     break;
@@ -282,7 +282,7 @@ public class ContratacionRenta implements IContratacionRenta {
                 default:
                     return;
             }
-                                    
+
         }
         List<ClienteDTO> encontrados = subsistemaAdminCon.buscarCliente(rfc, nombre, tipo, telefono);
         coordinador.mostrarClientesEncontrados(encontrados);
@@ -349,25 +349,26 @@ public class ContratacionRenta implements IContratacionRenta {
         cliente.setRfc(cliente.getRfc().trim().toUpperCase());
         Mensaje mensaje;
         if (cliente.getIdCliente() == null) {
-            try{
+            try {
                 subsistemaAdminCon.registrarClienteNuevo(cliente);
                 List<ClienteDTO> registrados = subsistemaAdminCon.buscarCliente(cliente.getRfc(), null, null, null);
-                if(!registrados.isEmpty()){
+                if (!registrados.isEmpty()) {
                     cliente = registrados.get(0);
                 }
                 mensaje = empresa != null ? Mensaje.EMPRESA_REGISTRADA : Mensaje.CLIENTE_REGISTRADO;
-            }catch(NegocioException ex){
+            } catch (NegocioException ex) {
                 coordinador.mostrarAviso(Mensaje.RFC_REPETIDO);
                 return;
-            }              
-        } 
-        coordinador.mostrarMensaje(mensaje);
+            }
+        }
+        this.clienteActual = cliente;
+        coordinador.mostrarSolicitudNueva(cliente, "");
         pasarDatosSolicitudRenta(cliente);
     }
 
     @Override
     public void buscarEquipos(String texto) {
-        List<EquipoDTO> encontrados = ValidadorPresentacion.textoVacio(texto) ? almacen.obtenerCatalogoEquipo() : subsistemaAdminCon.buscarEquipos(texto);
+        List<EquipoDTO> encontrados = subsistemaAdminCon.buscarEquipo(ValidadorPresentacion.textoVacio(texto) ? "" : texto.trim());
         coordinador.mostrarEquiposEncontrados(encontrados);
         if (encontrados.isEmpty()) {
             coordinador.mostrarMensaje(Mensaje.EQUIPO_NO_ENCONTRADO);
@@ -424,7 +425,7 @@ public class ContratacionRenta implements IContratacionRenta {
     }
 
     @Override
-    public void pasarDatosCancelacion(SolicitudRentaDTO solicitud) throws NegocioException{
+    public void pasarDatosCancelacion(SolicitudRentaDTO solicitud) throws NegocioException {
         if (ValidadorPresentacion.textoVacio(solicitud.getMotivoCancelacion())) {
             coordinador.mostrarAviso(Mensaje.FALTA_RAZON_CANCELACION);
             return;
@@ -443,13 +444,13 @@ public class ContratacionRenta implements IContratacionRenta {
         }
         String folio = solicitudActual.getFolio();
         String motivo = solicitudActual.getMotivoCancelacion();
-        
-        if(ValidadorPresentacion.textoVacio(folio)){
+
+        if (ValidadorPresentacion.textoVacio(folio)) {
             coordinador.mostrarAviso(Mensaje.FALTA_FOLIO);
         }
         ResultadoCancelacionDTO resultado = subsistemaAdminCon.cancelarSolicitudRenta(folio, motivo);
-        
-        if(resultado == null || !resultado.isExitoso()){
+
+        if (resultado == null || !resultado.isExitoso()) {
             coordinador.mostrarMensaje(Mensaje.FOLIO_NO_ENCONTRADO, folio);
         }
         solicitudActual.setEstadoSolicitud(resultado.getEstado());
@@ -567,17 +568,17 @@ public class ContratacionRenta implements IContratacionRenta {
             return;
         }
         evaluacion.getRecomendado().setAccesorios(negocio.accesoriosPropuestos(accesoriosDelRecomendado(), opcionalesElegidos));
-        try{
+        try {
             boolean registrado = subsistemaAdminCon.registrarSeleccionAccesorios(solicitudActual, evaluacion.getRecomendado().getAccesorios());
-            if(!registrado){
+            if (!registrado) {
                 return;
             }
             cotizacionActual = null;
             abrirEvaluacionTecnica();
-        }catch(NegocioException ex){
+        } catch (NegocioException ex) {
             coordinador.mostrarAviso(Mensaje.ERROR_REGISTRAR_ACCESORIOS);
             return;
-        }    
+        }
     }
 
     @Override
@@ -643,7 +644,7 @@ public class ContratacionRenta implements IContratacionRenta {
         EquipoDTO recomendado = evaluacion.getRecomendado();
         EquipoDTO alternativo = evaluacion.getAlternativo();
         // al alternativo se le proponen los mismos accesorios que se eligieron para el recomendado
-        EquipoDTO delCatalogo = almacen.buscarEquipoPorId(alternativo.getIdEquipo());
+        EquipoDTO delCatalogo = equipoDelCatalogo(alternativo.getIdEquipo());
         alternativo.setAccesorios(negocio.accesoriosPropuestos(delCatalogo == null ? null : delCatalogo.getAccesorios(),
                 recomendado == null ? null : recomendado.getAccesorios()));
         evaluacion.setRecomendado(alternativo);
@@ -697,7 +698,7 @@ public class ContratacionRenta implements IContratacionRenta {
     }
 
     @Override
-    public void pasarDatosDecisionCliente(DecisionClienteDTO decision) throws NegocioException{
+    public void pasarDatosDecisionCliente(DecisionClienteDTO decision) throws NegocioException {
         if ("RECHAZA".equals(decision.getTipoDecision()) && ValidadorPresentacion.textoVacio(decision.getObservaciones())) {
             coordinador.mostrarAviso(Mensaje.FALTA_MOTIVO_RECHAZO);
             return;
@@ -730,7 +731,7 @@ public class ContratacionRenta implements IContratacionRenta {
 
     // Generar orden: el asesor marcó las condiciones que revisó con el cliente
     @Override
-    public void pasarDatosOrdenEntrega(ContratacionRentaDTO revisada) throws NegocioException{
+    public void pasarDatosOrdenEntrega(ContratacionRentaDTO revisada) throws NegocioException {
         List<String> revisadas = revisada.getCondicionesAcordadas() == null ? new ArrayList<>()
                 : Arrays.asList(revisada.getCondicionesAcordadas().split(", "));
         for (String condicion : CONDICIONES) {
@@ -768,7 +769,7 @@ public class ContratacionRenta implements IContratacionRenta {
 
     // No generar orden: la solicitud queda pendiente y la unidad no se aparta
     @Override
-    public void pasarDatosSolicitudPendiente(ContratacionRentaDTO contratacion) throws NegocioException{
+    public void pasarDatosSolicitudPendiente(ContratacionRentaDTO contratacion) throws NegocioException {
         if (!haySolicitud() || !hayCotizacion()) {
             return;
         }
@@ -811,9 +812,9 @@ public class ContratacionRenta implements IContratacionRenta {
         }
         String buscado = folio.trim().toUpperCase();
         SolicitudRentaDTO solicitud;
-        try{
+        try {
             solicitud = subsistemaAdminCon.validarSolicitudRenta(buscado);
-        }catch(NegocioException ex){
+        } catch (NegocioException ex) {
             coordinador.mostrarMensaje(Mensaje.RFC_INVALIDO, buscado);
             return;
         }
@@ -942,7 +943,7 @@ public class ContratacionRenta implements IContratacionRenta {
         if (anterior != null && Objects.equals(anterior.getIdEquipo(), elegido.getIdEquipo())) {
             return anterior;
         }
-        EquipoDTO delCatalogo = almacen.buscarEquipoPorId(elegido.getIdEquipo());
+        EquipoDTO delCatalogo = equipoDelCatalogo(elegido.getIdEquipo());
         return delCatalogo == null ? elegido : delCatalogo;
     }
 
@@ -1003,10 +1004,12 @@ public class ContratacionRenta implements IContratacionRenta {
         if (solicitudActual == null) {
             return;
         }
-        if (almacen.buscarSolicitudPorFolio(solicitudActual.getFolio()) != null) {
-            almacen.actualizarSolicitud(solicitudActual);
-        } else {
-            solicitudActual = subsistemaAdminCon.registrarSolcitud(solicitudActual);
+        if (ValidadorPresentacion.textoVacio(solicitudActual.getFolio())) {
+            try{
+                solicitudActual = subsistemaAdminCon.registrarSolcitud(solicitudActual);
+            }catch(NegocioException ex){
+                coordinador.mostrarAviso(Mensaje.FALTAN_DATOS_SOLICITUD);
+            }           
         }
     }
 
@@ -1022,8 +1025,17 @@ public class ContratacionRenta implements IContratacionRenta {
 
     private List<AccesorioDTO> accesoriosDelRecomendado() {
         EquipoDTO recomendado = equipoRecomendado();
-        EquipoDTO delCatalogo = recomendado == null ? null : almacen.buscarEquipoPorId(recomendado.getIdEquipo());
+        EquipoDTO delCatalogo = recomendado == null ? null : equipoDelCatalogo(recomendado.getIdEquipo());
         return delCatalogo == null ? new ArrayList<>() : delCatalogo.getAccesorios();
+    }
+
+    private EquipoDTO equipoDelCatalogo(Long id) {
+        for (EquipoDTO e : subsistemaAdminCon.buscarEquipo("")) {
+            if (Objects.equals(e.getIdEquipo(), id)) {
+                return e;
+            }
+        }
+        return null;
     }
 
     private List<UnidadFisicaDTO> unidadesDelRecomendado() {

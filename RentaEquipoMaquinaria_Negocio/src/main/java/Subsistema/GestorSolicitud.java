@@ -35,7 +35,7 @@ public class GestorSolicitud {
         this.equipoBO = equipoBO;
     }
 
-    public SolicitudRentaDTO registar(SolicitudRentaDTO solicitud) throws NegocioException{
+    public SolicitudRentaDTO registrar(SolicitudRentaDTO solicitud) throws NegocioException{
         boolean solicitudCommpleto = solicitud != null && solicitud.getCliente() != null && solicitud.getPeriodo() != null && solicitud.getNombreObra() != null
                 && !solicitud.getNombreObra().isBlank() && solicitud.getDireccionObra() != null && !solicitud.getDireccionObra().isBlank()
                 && solicitud.getDescripcionActividad() != null && !solicitud.getDescripcionActividad().isBlank();
