@@ -31,7 +31,7 @@ public class GestorClientes {
         List<ClienteDTO> clientes = clienteBO.obtenerClientes();
         for (ClienteDTO cliente : clientes) {
             boolean clienteEncontrado = true;
-            if (rfc != null && !rfc.isBlank() && !cliente.getRfc().toLowerCase().contains(rfc.trim().toLowerCase())) {
+            if (rfc != null && !rfc.isBlank() && !cliente.getRfc().toLowerCase().contains(rfc.trim().toLowerCase())){
                 clienteEncontrado = false;
             }
             if (nombre != null && !nombre.isBlank()) {
@@ -41,7 +41,7 @@ public class GestorClientes {
                     clienteEncontrado = false;
                 }
             }
-            if (telefono != null && !telefono.isEmpty() && !cliente.getTelefono().equalsIgnoreCase(telefono)) {
+            if (telefono != null && !telefono.isEmpty() && !cliente.getTelefono().contains(telefono.trim())) {
                 clienteEncontrado = false;
             }
             if (tipo != null && !tipo.isBlank()) {
