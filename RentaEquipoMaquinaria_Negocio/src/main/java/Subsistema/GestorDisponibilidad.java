@@ -8,9 +8,8 @@ package Subsistema;
  *
  * @author BALAMRUSH
  */
-
 import BOs.IEquipoBO;
-import almacentemporal.IAlmacenTemporal;
+import BOs.IUnidadFisicaBO;
 import java.util.ArrayList;
 import java.util.List;
 import objetosdto.EquipoDTO;
@@ -21,12 +20,12 @@ import objetosdto.OcupacionUnidadDTO;
 
 public class GestorDisponibilidad {
 
-    private IAlmacenTemporal almacenTemp;
+    private IUnidadFisicaBO unidadFisicaBO;
     private IEquipoBO equipoBO;
 
-    public GestorDisponibilidad(IAlmacenTemporal almacenTemp, IEquipoBO equipoBO) {
-        this.almacenTemp = almacenTemp;
+    public GestorDisponibilidad(IEquipoBO equipoBO, IUnidadFisicaBO unidadFisicaBO) {
         this.equipoBO = equipoBO;
+        this.unidadFisicaBO = unidadFisicaBO;
     }
 
     public List<EquipoDTO> buscarPorNombre(String nombreEquipo) {
@@ -47,7 +46,7 @@ public class GestorDisponibilidad {
             return new ArrayList<>();
         }
 
-        List<UnidadFisicaDTO> unidades = almacenTemp.obtenerUnidadesDeEquipo(equipo.getIdEquipo());
+        List<UnidadFisicaDTO> unidades = unidadFisicaBO.obtenerUnidadesDeEquipo(equipo.getIdEquipo());
 
         List<UnidadFisicaDTO> disponibles = new ArrayList<>();
 
