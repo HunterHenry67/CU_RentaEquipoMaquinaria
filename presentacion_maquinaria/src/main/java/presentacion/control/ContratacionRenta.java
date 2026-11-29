@@ -86,7 +86,7 @@ public class ContratacionRenta implements IContratacionRenta {
 
     @Override
     public void abrirBusquedaEquipo() {
-        coordinador.mostrarBusquedaEquipo(almacen.obtenerCatalogoEquipo());
+        coordinador.mostrarBusquedaEquipo(subsistemaAdminCon.buscarEquipo(""));
     }
 
     @Override
@@ -346,33 +346,28 @@ public class ContratacionRenta implements IContratacionRenta {
             coordinador.mostrarAviso(Mensaje.TELEFONO_ENCARGADO_INVALIDO);
             return;
         }
-        if (negocio.rfcEnUso(cliente, almacen.buscarClientePorRfc(cliente.getRfc()))) {
-            coordinador.mostrarAviso(Mensaje.RFC_REPETIDO);
-            return;
-        }
         cliente.setRfc(cliente.getRfc().trim().toUpperCase());
         Mensaje mensaje;
         if (cliente.getIdCliente() == null) {
             try{
-                cliente = subsistemaAdminCon.registrarClienteNuevo(cliente);
+                subsistemaAdminCon.registrarClienteNuevo(cliente);
+                List<ClienteDTO> registrados = subsistemaAdminCon.buscarCliente(cliente.getRfc(), null, null, null);
+                if(!registrados.isEmpty()){
+                    cliente = registrados.get(0);
+                }
                 mensaje = empresa != null ? Mensaje.EMPRESA_REGISTRADA : Mensaje.CLIENTE_REGISTRADO;
             }catch(NegocioException ex){
                 coordinador.mostrarAviso(Mensaje.RFC_REPETIDO);
                 return;
-            }
-                
-        } else {
-            // Tdoavia esta pendinete el checar este método, aún no lo he implementado dentro del subsistema
-            almacen.actualizarCliente(cliente);
-            mensaje = empresa != null ? Mensaje.EMPRESA_ACTUALIZADA : Mensaje.CLIENTE_ACTUALIZADO;
-        }
+            }              
+        } 
         coordinador.mostrarMensaje(mensaje);
         pasarDatosSolicitudRenta(cliente);
     }
 
     @Override
     public void buscarEquipos(String texto) {
-        List<EquipoDTO> encontrados = ValidadorPresentacion.textoVacio(texto) ? almacen.obtenerCatalogoEquipo() : almacen.buscarEquipos(texto);
+        List<EquipoDTO> encontrados = ValidadorPresentacion.textoVacio(texto) ? almacen.obtenerCatalogoEquipo() : subsistemaAdminCon.buscarEquipos(texto);
         coordinador.mostrarEquiposEncontrados(encontrados);
         if (encontrados.isEmpty()) {
             coordinador.mostrarMensaje(Mensaje.EQUIPO_NO_ENCONTRADO);
@@ -413,7 +408,6 @@ public class ContratacionRenta implements IContratacionRenta {
             coordinador.mostrarAviso(Mensaje.FALTA_EQUIPO_SOLICITUD);
             return;
         }
-        periodo.setDiasRenta(negocio.diasRenta(periodo));
         ValidadorPresentacion.normalizar(solicitud.getRequerimientos());
         if (solicitud.getCliente() == null) {
             solicitud.setCliente(clienteActual);
@@ -430,7 +424,7 @@ public class ContratacionRenta implements IContratacionRenta {
     }
 
     @Override
-    public void pasarDatosCancelacion(SolicitudRentaDTO solicitud) {
+    public void pasarDatosCancelacion(SolicitudRentaDTO solicitud) throws NegocioException{
         if (ValidadorPresentacion.textoVacio(solicitud.getMotivoCancelacion())) {
             coordinador.mostrarAviso(Mensaje.FALTA_RAZON_CANCELACION);
             return;
@@ -673,7 +667,6 @@ public class ContratacionRenta implements IContratacionRenta {
         if (!haySolicitud()) {
             return;
         }
-        periodo.setDiasRenta(negocio.diasRenta(periodo));
         solicitudActual.setPeriodo(periodo);
         solicitudActual.setUnidadSeleccionada(null);
         cotizacionActual = null;
@@ -704,7 +697,7 @@ public class ContratacionRenta implements IContratacionRenta {
     }
 
     @Override
-    public void pasarDatosDecisionCliente(DecisionClienteDTO decision) {
+    public void pasarDatosDecisionCliente(DecisionClienteDTO decision) throws NegocioException{
         if ("RECHAZA".equals(decision.getTipoDecision()) && ValidadorPresentacion.textoVacio(decision.getObservaciones())) {
             coordinador.mostrarAviso(Mensaje.FALTA_MOTIVO_RECHAZO);
             return;
@@ -737,7 +730,7 @@ public class ContratacionRenta implements IContratacionRenta {
 
     // Generar orden: el asesor marcó las condiciones que revisó con el cliente
     @Override
-    public void pasarDatosOrdenEntrega(ContratacionRentaDTO revisada) {
+    public void pasarDatosOrdenEntrega(ContratacionRentaDTO revisada) throws NegocioException{
         List<String> revisadas = revisada.getCondicionesAcordadas() == null ? new ArrayList<>()
                 : Arrays.asList(revisada.getCondicionesAcordadas().split(", "));
         for (String condicion : CONDICIONES) {
@@ -775,7 +768,7 @@ public class ContratacionRenta implements IContratacionRenta {
 
     // No generar orden: la solicitud queda pendiente y la unidad no se aparta
     @Override
-    public void pasarDatosSolicitudPendiente(ContratacionRentaDTO contratacion){
+    public void pasarDatosSolicitudPendiente(ContratacionRentaDTO contratacion) throws NegocioException{
         if (!haySolicitud() || !hayCotizacion()) {
             return;
         }
@@ -925,7 +918,7 @@ public class ContratacionRenta implements IContratacionRenta {
         if (pedidos == null || pedidos.isEmpty() || ValidadorPresentacion.textoVacio(pedidos.get(0).getDescripcionEquipo())) {
             return null;
         }
-        List<EquipoDTO> encontrados = almacen.buscarEquipos(pedidos.get(0).getDescripcionEquipo());
+        List<EquipoDTO> encontrados = subsistemaAdminCon.buscarEquipo(pedidos.get(0).getDescripcionEquipo());
         return encontrados.isEmpty() ? null : encontrados.get(0);
     }
 
@@ -1013,7 +1006,7 @@ public class ContratacionRenta implements IContratacionRenta {
         if (almacen.buscarSolicitudPorFolio(solicitudActual.getFolio()) != null) {
             almacen.actualizarSolicitud(solicitudActual);
         } else {
-            solicitudActual = almacen.registrarSolicitud(solicitudActual);
+            solicitudActual = subsistemaAdminCon.registrarSolcitud(solicitudActual);
         }
     }
 

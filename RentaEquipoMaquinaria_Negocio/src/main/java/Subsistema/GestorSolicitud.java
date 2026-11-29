@@ -45,6 +45,8 @@ public class GestorSolicitud {
         if(!solicitudCommpleto || !validarPeriodo){
             throw new NegocioException("Datos incompletos o inválidos.");
         }
+        solicitud.getPeriodo().setDiasRenta(
+        (int) java.time.temporal.ChronoUnit.DAYS.between( solicitud.getPeriodo().getFechaInicio(), solicitud.getPeriodo().getFechaFin()) + 1);
         solicitud.setFolio("FOL-"+ inicioFolio++);
         temporal.put(solicitud.getFolio(), solicitud);
         return solicitud;

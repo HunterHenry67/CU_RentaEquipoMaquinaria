@@ -10,6 +10,7 @@ import BOs.SolicitudRentaBO;
 import Excepciones.NegocioException;
 import almacentemporal.IAlmacenTemporal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import objetosdto.AccesorioDTO;
 import objetosdto.ClienteDTO;
@@ -59,6 +60,11 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
         return gestorClientes.registrar(cliente);
     }
 
+     @Override
+    public List<EquipoDTO> buscarEquipo(String nombreEquipo) {
+        return gestorDisponibilidad.buscarPorNombre(nombreEquipo);
+    }
+    
     @Override
     public SolicitudRentaDTO registrarSolcitud(SolicitudRentaDTO solicitud) throws NegocioException {
         return gestorSolicitud.registar(solicitud);
@@ -70,7 +76,7 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     }
 
     @Override
-    public ResultadoCancelacionDTO cancelarSolicitudRenta(String folio, String motivo) {
+    public ResultadoCancelacionDTO cancelarSolicitudRenta(String folio, String motivo) throws NegocioException{
         return gestorSolicitud.cancelar(folio, motivo);
     }
 
@@ -81,7 +87,8 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
 
     @Override
     public List<EquipoDTO> buscarEquipoCompatibles(RequerimientoTecnicoDTO requerimiento) {
-        return gestorDisponibilidad.buscarPorNombre(ree);
+        // Por mientras lo voy a dejar asi: TODO
+        return new ArrayList<>();
     }
 
     @Override
@@ -138,7 +145,5 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     public ContratacionRentaDTO registrarContratacion(ContratacionRentaDTO contratacion) throws NegocioException{
         return gestorContratacion.registarContratacion(contratacion);
     }
-
-    
 
 }

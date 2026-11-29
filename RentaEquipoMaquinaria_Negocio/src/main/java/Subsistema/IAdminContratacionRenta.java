@@ -30,12 +30,14 @@ public interface IAdminContratacionRenta {
     public abstract List<ClienteDTO> buscarCliente(String rfc, String nombre, String tipo, String telefono);
 
     public abstract boolean registrarClienteNuevo(ClienteDTO cliente) throws NegocioException;
+    
+    public abstract List<EquipoDTO> buscarEquipo(String nombreEquipo);
 
     public abstract SolicitudRentaDTO registrarSolcitud(SolicitudRentaDTO solicitud) throws NegocioException;
     
     public abstract SolicitudRentaDTO validarSolicitudRenta(String idSolicitud) throws NegocioException;
 
-    public abstract ResultadoCancelacionDTO cancelarSolicitudRenta(String folio, String motivo);
+    public abstract ResultadoCancelacionDTO cancelarSolicitudRenta(String folio, String motivo) throws NegocioException;
 
     public abstract boolean agregarEquipoSolicitud(SolicitudRentaDTO solicitud, EquipoSolicitadoDTO equipo) throws NegocioException;
 

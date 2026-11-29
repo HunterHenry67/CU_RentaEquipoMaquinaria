@@ -4,6 +4,7 @@
  */
 package presentacion.control;
 
+import Excepciones.NegocioException;
 import java.util.List;
 import objetosdto.AccesorioDTO;
 import objetosdto.ClienteDTO;
@@ -89,7 +90,7 @@ public interface IContratacionRenta {
 
     public abstract void registrarSolicitud(SolicitudRentaDTO solicitud);
 
-    public abstract void pasarDatosCancelacion(SolicitudRentaDTO solicitud);
+    public abstract void pasarDatosCancelacion(SolicitudRentaDTO solicitud) throws NegocioException;
 
     // Equipo adecuado
     public abstract void pasarDatosAnalisisRequerimientos(List<RequerimientoTecnicoDTO> requerimientos);
@@ -122,11 +123,11 @@ public interface IContratacionRenta {
 
     public abstract void pasarDatosPropuestaRenta(List<RequisitoRentaDTO> requisitos);
 
-    public abstract void pasarDatosDecisionCliente(DecisionClienteDTO decision);
+    public abstract void pasarDatosDecisionCliente(DecisionClienteDTO decision) throws NegocioException;
 
-    public abstract void pasarDatosOrdenEntrega(ContratacionRentaDTO revisada);
+    public abstract void pasarDatosOrdenEntrega(ContratacionRentaDTO revisada) throws NegocioException;
 
-    public abstract void pasarDatosSolicitudPendiente(ContratacionRentaDTO contratacion);
+    public abstract void pasarDatosSolicitudPendiente(ContratacionRentaDTO contratacion) throws NegocioException;
 
     public abstract void consultarOrdenPorFolio(String folio);
 }
