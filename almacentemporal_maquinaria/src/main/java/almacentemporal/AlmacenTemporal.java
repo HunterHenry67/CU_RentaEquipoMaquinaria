@@ -4,6 +4,8 @@
  */
 package almacentemporal;
 
+import Entidades.AccesorioEntidad;
+import Entidades.ClienteEmpresaEntidad;
 import Entidades.ClienteEntidad;
 import Entidades.EquipoEntidad;
 import Entidades.SolicitudRentaEntidad;
@@ -61,7 +63,7 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     // ---------------------------------------------------------------- datos de prueba
     private void cargarClientes() {
         clientes.add(new ClienteEntidad(1L, "Julián Martínez García", "MARJ8503158A1", "6449876543", "julianmar12@gmail.com", "Particular"));
-        ClienteEmpresaDTO empresa = new ClienteEmpresaDTO();
+        ClienteEmpresaEntidad empresa = new ClienteEmpresaEntidad();
         empresa.setIdCliente(4L);
         empresa.setNombre("Constructora del Norte S.A. de C.V.");
         empresa.setRfc("CNO081015H99");
@@ -72,17 +74,13 @@ public class AlmacenTemporal implements IAlmacenTemporal {
         empresa.setPuestoEncargadoEmpresa("Gerente de Operaciones");
         empresa.setTelefonoEncargadoEmpresa("6445559876");
         clientes.add(empresa);
-        clientes.add(new ClienteDTO(3L, "María Fernanda López", "LOMF920410H12", "6447654321", "mafe@correo.com", "Particular"));
+        clientes.add(new ClienteEntidad(3L, "María Fernanda López", "LOMF920410H12", "6447654321", "mafe@correo.com", "Particular"));
     }
 
     private void cargarCatalogo() {
-        EquipoDTO jcb = equipo(1L, "JCB", "Retroexcavadora JCB");
-        jcb.setPotencia(109.0);
-        EquipoDTO cat320 = equipo(2L, "CAT", "Excavadora CAT 320");
-        cat320.setCostoDiario(1500.0);
-        cat320.setAccesorios(accesoriosExcavadora());
-        EquipoDTO cat336 = equipo(3L, "CAT", "Excavadora CAT 336");
-        cat336.setAccesorios(accesoriosExcavadora());
+        EquipoEntidad jcb = new EquipoEntidad(1L, "JCB", "Retroexcavadora JCB",109.0, null, null, null, null, new ArrayList<>());
+        EquipoEntidad cat320 = new EquipoEntidad(2L, "CAT", "Excavadora CAT 320", null, null, null, null, 1500.0, accesoriosExcavadora());
+        EquipoEntidad cat336 = new EquipoEntidad(3L, "CAT", "Excavadora CAT 336", null, null, null, null, null, accesoriosExcavadora());
         catalogoEquipos.add(jcb);
         catalogoEquipos.add(cat320);
         catalogoEquipos.add(cat336);
@@ -109,20 +107,11 @@ public class AlmacenTemporal implements IAlmacenTemporal {
         equipoDeUnidad.add(idEquipo);
     }
 
-    private List<AccesorioDTO> accesoriosExcavadora() {
-        List<AccesorioDTO> accesorios = new ArrayList<>();
-        accesorios.add(new AccesorioDTO(1L, "Kit de señalización", null, 300.0, true));
-        accesorios.add(new AccesorioDTO(2L, "Cucharón adicional 1.20 m", null, 200.0, false));
+    private List<AccesorioEntidad> accesoriosExcavadora() {
+        List<AccesorioEntidad> accesorios = new ArrayList<>();
+        accesorios.add(new AccesorioEntidad(1L, "Kit de señalización", null, 300.0, true));
+        accesorios.add(new AccesorioEntidad(2L, "Cucharón adicional 1.20 m", null, 200.0, false));
         return accesorios;
-    }
-
-    private EquipoDTO equipo(Long id, String marca, String modelo) {
-        EquipoDTO equipo = new EquipoDTO();
-        equipo.setIdEquipo(id);
-        equipo.setMarca(marca);
-        equipo.setModelo(modelo);
-        equipo.setAccesorios(new ArrayList<>());
-        return equipo;
     }
 
     // ---------------------------------------------------------------- clientes

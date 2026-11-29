@@ -14,4 +14,6 @@ import objetosdto.EquipoDTO;
 public interface IEquipoBO {
     
     public abstract List<EquipoDTO> buscarEquiposPorNombre(String nombreEquipo);
+    
+    public abstract EquipoDTO buscarEquipoPorId(Long id);
 }

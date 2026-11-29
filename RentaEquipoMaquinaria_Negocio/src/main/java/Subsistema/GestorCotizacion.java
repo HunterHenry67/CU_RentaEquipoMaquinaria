@@ -40,7 +40,6 @@ public class GestorCotizacion {
             throw new NegocioException("No hay un equipo recomendado para cotizar.");
         }
         
-        EquipoDTO 
     }
 
     public List<DetalleCotizacionDTO> calcularDetalle(SolicitudRentaDTO solicitud) throws NegocioException {

@@ -32,5 +32,10 @@ public class EquipoBO implements IEquipoBO{
         }
         return equipos;
     }
+
+    @Override
+    public EquipoDTO buscarEquipoPorId(Long id) {
+        return EquipoMapper.aDTO(almacenTemporal.buscarEquipoPorId(id));
+    }
     
 }

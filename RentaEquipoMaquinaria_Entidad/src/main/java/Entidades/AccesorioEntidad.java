@@ -19,6 +19,14 @@ public class AccesorioEntidad {
     public AccesorioEntidad() {
     }
 
+    public AccesorioEntidad(Long idAccesorio, String nombre, String tipo, Double costoRenta, Boolean esObligatorio) {
+        this.idAccesorio = idAccesorio;
+        this.nombre = nombre;
+        this.tipo = tipo;
+        this.costoRenta = costoRenta;
+        this.esObligatorio = esObligatorio;
+    }
+
     public Long getIdAccesorio() {
         return idAccesorio;
     }

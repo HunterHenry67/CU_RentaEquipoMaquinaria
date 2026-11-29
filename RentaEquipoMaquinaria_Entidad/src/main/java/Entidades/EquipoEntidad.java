@@ -25,6 +25,18 @@ public class EquipoEntidad {
     public EquipoEntidad() {
     }
 
+    public EquipoEntidad(Long idEquipo, String marca, String modelo, Double potencia, Double peso, Double anchoOperacion, Double profundidadExcavacion, Double costoDiario, List<AccesorioEntidad> accesorios) {
+        this.idEquipo = idEquipo;
+        this.marca = marca;
+        this.modelo = modelo;
+        this.potencia = potencia;
+        this.peso = peso;
+        this.anchoOperacion = anchoOperacion;
+        this.profundidadExcavacion = profundidadExcavacion;
+        this.costoDiario = costoDiario;
+        this.accesorios = accesorios;
+    }
+
     public Long getIdEquipo() {
         return idEquipo;
     }
