@@ -28,6 +28,7 @@ public class SolicitudRentaEntidad {
     private LocalDate fechaFin;
     private Integer diasRenta;
     private List<EquipoSolicitadoEntidad> equiposSolicitados = new ArrayList<>();
+    private List<RequisitosRentaEntidad> requisitos = new ArrayList<>();
 
     public SolicitudRentaEntidad() {
     }
@@ -142,6 +143,14 @@ public class SolicitudRentaEntidad {
 
     public void setEquiposSolicitados(List<EquipoSolicitadoEntidad> equiposSolicitados) {
         this.equiposSolicitados = equiposSolicitados;
+    }
+
+    public List<RequisitosRentaEntidad> getRequisitos() {
+        return requisitos;
+    }
+
+    public void setRequisitos(List<RequisitosRentaEntidad> requisitos) {
+        this.requisitos = requisitos;
     }
     
     

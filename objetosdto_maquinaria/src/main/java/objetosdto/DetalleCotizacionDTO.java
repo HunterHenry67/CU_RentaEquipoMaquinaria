@@ -6,7 +6,7 @@ package objetosdto;
 
 /**
  *
- * @author alejandromontijo
+ * @author rafaelgb
  */
 public class DetalleCotizacionDTO {
 
