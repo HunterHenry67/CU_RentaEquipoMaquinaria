@@ -5,6 +5,7 @@
 package objetosdto;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 /**
  *
@@ -47,6 +48,10 @@ public class PeriodoSolicitadoDTO {
 
     public void setDiasRenta(Integer diasRenta) {
         this.diasRenta = diasRenta;
+    }
+
+    public int calcularDiasRenta() {
+        return Math.toIntExact(ChronoUnit.DAYS.between(fechaInicio, fechaFin) + 1);
     }
 
 }

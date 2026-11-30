@@ -713,7 +713,7 @@ public class SolicitudRentaFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnRegistrarActionPerformed
 
     private void btnRegistrarCancelacionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarCancelacionActionPerformed
-        SolicitudRentaDTO solicitudDTO = new SolicitudRentaDTO();
+        SolicitudRentaDTO solicitudDTO = armarSolicitud();
         solicitudDTO.setMotivoCancelacion(txtAreaRazonCancelacion.getText().trim());
         contratacionRenta.pasarDatosCancelacion(solicitudDTO);
     }//GEN-LAST:event_btnRegistrarCancelacionActionPerformed

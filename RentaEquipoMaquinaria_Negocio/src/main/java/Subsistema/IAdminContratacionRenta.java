@@ -41,6 +41,8 @@ public interface IAdminContratacionRenta {
 
     public abstract ResultadoCancelacionDTO cancelarSolicitudRenta(String folio, String motivo) throws NegocioException;
 
+    public abstract ResultadoCancelacionDTO cancelarBorrador(SolicitudRentaDTO solicitud) throws NegocioException;
+
     public abstract boolean agregarEquipoSolicitud(String folio, EquipoSolicitadoDTO equipo) throws NegocioException;
 
     public abstract List<EquipoDTO> buscarEquipoCompatibles(RequerimientoTecnicoDTO requerimiento);

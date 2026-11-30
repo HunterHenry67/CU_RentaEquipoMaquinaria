@@ -42,6 +42,12 @@ import objetosdto.UnidadFisicaDTO;
  */
 public class AlmacenTemporal implements IAlmacenTemporal {
 
+    private static final double POTENCIA_CASO_BASE = 120.0;
+    private static final double PESO_CASO_BASE = 22.0;
+    private static final double ANCHO_CASO_BASE = 4.20;
+    private static final double PROFUNDIDAD_CASO_BASE = 3.50;
+    private static final double TARIFA_EXCAVADORA = 1500.0;
+
     private final List<ClienteEntidad> clientes = new ArrayList<>();
     private final List<EquipoEntidad> catalogoEquipos = new ArrayList<>();
     private final List<UnidadFisicaDTO> unidades = new ArrayList<>();
@@ -81,11 +87,15 @@ public class AlmacenTemporal implements IAlmacenTemporal {
 
     private void cargarCatalogo() {
         EquipoEntidad jcb = new EquipoEntidad(1L, "JCB", "Retroexcavadora JCB",109.0, null, null, null, null, new ArrayList<>());
-        EquipoEntidad cat320 = new EquipoEntidad(2L, "CAT", "Excavadora CAT 320", null, null, null, null, 1500.0, accesoriosExcavadora());
-        EquipoEntidad cat336 = new EquipoEntidad(3L, "CAT", "Excavadora CAT 336", null, null, null, null, 1500.0, accesoriosExcavadora());
         catalogoEquipos.add(jcb);
-        catalogoEquipos.add(cat320);
-        catalogoEquipos.add(cat336);
+        catalogoEquipos.add(excavadoraCasoBase(2L, "Excavadora CAT 320"));
+        catalogoEquipos.add(excavadoraCasoBase(3L, "Excavadora CAT 336"));
+    }
+
+    private EquipoEntidad excavadoraCasoBase(Long id, String modelo) {
+        // El catálogo académico usa el perfil técnico definido para el caso base.
+        return new EquipoEntidad(id, "CAT", modelo, POTENCIA_CASO_BASE, PESO_CASO_BASE,
+                ANCHO_CASO_BASE, PROFUNDIDAD_CASO_BASE, TARIFA_EXCAVADORA, accesoriosExcavadora());
     }
 
     // Tres unidades por equipo, como en el escenario: la 1 libre, la 2 en mantenimiento y la 3 rentada del 13 al 15

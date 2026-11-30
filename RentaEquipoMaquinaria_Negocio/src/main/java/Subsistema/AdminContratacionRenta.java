@@ -93,6 +93,11 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     }
 
     @Override
+    public ResultadoCancelacionDTO cancelarBorrador(SolicitudRentaDTO solicitud) throws NegocioException {
+        return gestorSolicitud.cancelarBorrador(solicitud);
+    }
+
+    @Override
     public boolean agregarEquipoSolicitud(String folio, EquipoSolicitadoDTO equipo) throws NegocioException {
         return gestorSolicitud.agregarEquipo(folio, equipo);
     }
@@ -114,7 +119,7 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
 
     @Override
     public List<UnidadFisicaDTO> verificarDisponibilidadUnidades(EquipoDTO equipo, PeriodoSolicitadoDTO periodo) {
-        return gestorDisponibilidad.unidadesLibres(equipo, periodo);
+        return gestorDisponibilidad.consultarEstadosUnidades(equipo, periodo);
     }
 
     @Override
@@ -181,7 +186,11 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
         if (orden == null) {
             return false;
         }
-        return gestorContratacion.guardarOrden(orden) != null;
+        if (gestorContratacion.guardarOrden(orden) != null) {
+            return true;
+        }
+        contratacion.setOrdenEntrega(orden);
+        return registrarContratacion(contratacion) != null;
     }
 
     @Override

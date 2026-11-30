@@ -26,6 +26,10 @@ import objetosdto.OcupacionUnidadDTO;
 
 public class GestorDisponibilidad {
 
+    private static final String DISPONIBLE = "Disponible";
+    private static final String EN_MANTENIMIENTO = "En mantenimiento";
+    private static final String OCUPADA = "Ocupada";
+
     private IUnidadFisicaBO unidadFisicaBO;
     private IEquipoBO equipoBO;
 
@@ -154,7 +158,7 @@ public class GestorDisponibilidad {
 
     public boolean estaDisponible(UnidadFisicaDTO unidad) {
         return unidad != null && unidad.getEstadoUnidad() != null
-                && "Disponible".equalsIgnoreCase(unidad.getEstadoUnidad().trim());
+                && DISPONIBLE.equalsIgnoreCase(unidad.getEstadoUnidad().trim());
     }
 
     public UnidadFisicaDTO ocupar(UnidadFisicaDTO unidad, PeriodoSolicitadoDTO periodo) throws NegocioException {
@@ -172,7 +176,7 @@ public class GestorDisponibilidad {
         }
         registrada.getOcupaciones().add(new OcupacionUnidadDTO(
                 periodo.getFechaInicio(), periodo.getFechaFin(), "Renta", "Confirmada"));
-        registrada.setEstadoUnidad("Ocupada");
+        registrada.setEstadoUnidad(OCUPADA);
         unidadFisicaBO.actualizar(registrada);
         return registrada;
     }
@@ -204,49 +208,55 @@ public class GestorDisponibilidad {
         return disponibles;
     }
 
+    public List<UnidadFisicaDTO> consultarEstadosUnidades(EquipoDTO equipo, PeriodoSolicitadoDTO periodo) {
+        if (equipo == null || equipo.getIdEquipo() == null || !periodoValido(periodo)) {
+            return List.of();
+        }
+        return unidadFisicaBO.obtenerUnidadesDeEquipo(equipo.getIdEquipo()).stream()
+                .map(unidad -> estadoParaPeriodo(unidad, periodo))
+                .toList();
+    }
+
+    private UnidadFisicaDTO estadoParaPeriodo(UnidadFisicaDTO unidad, PeriodoSolicitadoDTO periodo) {
+        List<OcupacionUnidadDTO> ocupaciones = ocupacionesEnPeriodo(unidad, periodo);
+        if (unidadEnMantenimiento(unidad)) {
+            unidad.setEstadoUnidad(EN_MANTENIMIENTO);
+        } else {
+            unidad.setEstadoUnidad(ocupaciones.isEmpty() ? DISPONIBLE : OCUPADA);
+        }
+        unidad.setOcupaciones(ocupaciones);
+        return unidad;
+    }
+
     public boolean unidadEnMantenimiento(UnidadFisicaDTO unidad) {
 
         if (unidad == null || unidad.getEstadoUnidad() == null) {
             return false;
         }
 
-        return unidad.getEstadoUnidad().trim().equalsIgnoreCase("En mantenimiento");
+        return EN_MANTENIMIENTO.equalsIgnoreCase(unidad.getEstadoUnidad().trim());
     }
 
     public boolean existeConflicto(UnidadFisicaDTO unidad, PeriodoSolicitadoDTO periodo) {
+        return unidad == null || !periodoValido(periodo) || !ocupacionesEnPeriodo(unidad, periodo).isEmpty();
+    }
 
-        if (unidad == null || periodo == null || periodo.getFechaInicio() == null || periodo.getFechaFin() == null) {
-            return true;
+    private boolean periodoValido(PeriodoSolicitadoDTO periodo) {
+        return periodo != null && periodo.getFechaInicio() != null && periodo.getFechaFin() != null
+                && !periodo.getFechaFin().isBefore(periodo.getFechaInicio());
+    }
+
+    private List<OcupacionUnidadDTO> ocupacionesEnPeriodo(UnidadFisicaDTO unidad, PeriodoSolicitadoDTO periodo) {
+        if (unidad.getOcupaciones() == null) {
+            return List.of();
         }
-
-        if (periodo.getFechaFin().isBefore(periodo.getFechaInicio())) {
-            return true;
-        }
-
-        List<OcupacionUnidadDTO> ocupaciones = unidad.getOcupaciones();
-
-        if (ocupaciones == null || ocupaciones.isEmpty()) {
-            return false;
-        }
-
-        for (OcupacionUnidadDTO ocupacion : ocupaciones) {
-
-            if (ocupacion == null || ocupacion.getFechaInicio() == null || ocupacion.getFechaFin() == null) {
-                continue;
-            }
-
-            if (ocupacionCancelada(ocupacion)) {
-                continue;
-            }
-
-            boolean seTraslapa = !ocupacion.getFechaFin().isBefore(periodo.getFechaInicio()) && !ocupacion.getFechaInicio().isAfter(periodo.getFechaFin());
-
-            if (seTraslapa) {
-                return true;
-            }
-        }
-
-        return false;
+        return unidad.getOcupaciones().stream()
+                .filter(Objects::nonNull)
+                .filter(ocupacion -> ocupacion.getFechaInicio() != null && ocupacion.getFechaFin() != null)
+                .filter(ocupacion -> !ocupacionCancelada(ocupacion))
+                .filter(ocupacion -> !ocupacion.getFechaFin().isBefore(periodo.getFechaInicio())
+                        && !ocupacion.getFechaInicio().isAfter(periodo.getFechaFin()))
+                .toList();
     }
 
     private boolean ocupacionCancelada(OcupacionUnidadDTO ocupacion) {

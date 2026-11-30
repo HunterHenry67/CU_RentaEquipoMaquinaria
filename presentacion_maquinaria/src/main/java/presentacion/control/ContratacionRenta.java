@@ -5,15 +5,20 @@
 package presentacion.control;
 
 import Excepciones.NegocioException;
+import Infraestructura.CorreoDTO;
+import Infraestructura.ICorreoServicio;
 import Subsistema.IAdminContratacionRenta;
 import almacentemporal.IAlmacenTemporal;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
+import javax.swing.SwingUtilities;
 import objetosdto.AccesorioDTO;
 import objetosdto.ClienteDTO;
 import objetosdto.ClienteEmpresaDTO;
@@ -23,6 +28,7 @@ import objetosdto.DecisionClienteDTO;
 import objetosdto.EquipoDTO;
 import objetosdto.EquipoSolicitadoDTO;
 import objetosdto.EvaluacionTecnicaDTO;
+import objetosdto.OrdenEntregaDTO;
 import objetosdto.PeriodoSolicitadoDTO;
 import objetosdto.RequerimientoTecnicoDTO;
 import objetosdto.RequisitoRentaDTO;
@@ -43,6 +49,7 @@ public class ContratacionRenta implements IContratacionRenta {
     private final IAdminContratacionRenta subsistemaAdminCon;
     private final IAlmacenTemporal almacen;
     private final ISubsistemaInicioSesion subsistemaSesion;
+    private final ICorreoServicio correo;
     private ICoordinadorAplicacion coordinador;
     private UsuarioDTO usuario;
     private ClienteDTO clienteActual;
@@ -52,10 +59,12 @@ public class ContratacionRenta implements IContratacionRenta {
     private CotizacionDTO cotizacionContratacion;
     private Map<EquipoDTO, String> equiposEvaluados = new LinkedHashMap<>();
 
-    public ContratacionRenta(IAlmacenTemporal almacen, IAdminContratacionRenta subsistemaAdminCon, ISubsistemaInicioSesion subsistemaSesion) {
+    public ContratacionRenta(IAlmacenTemporal almacen, IAdminContratacionRenta subsistemaAdminCon,
+            ISubsistemaInicioSesion subsistemaSesion, ICorreoServicio correo) {
         this.almacen = almacen;
         this.subsistemaAdminCon = subsistemaAdminCon;
         this.subsistemaSesion = subsistemaSesion;
+        this.correo = Objects.requireNonNull(correo);
     }
 
     public void setCoordinador(ICoordinadorAplicacion coordinador) {
@@ -450,34 +459,22 @@ public class ContratacionRenta implements IContratacionRenta {
         if (!coordinador.confirmar(Mensaje.CONFIRMAR_REGISTRAR_CANCELACION)) {
             return;
         }
-        String motivo = solicitud.getMotivoCancelacion();
-        String folio = solicitud.getFolio();
+        String folio = solicitudActual == null ? solicitud.getFolio() : solicitudActual.getFolio();
+        ResultadoCancelacionDTO resultado;
         if (ValidadorPresentacion.textoVacio(folio)) {
             if (solicitud.getCliente() == null) {
                 solicitud.setCliente(clienteActual);
             }
-            ValidadorPresentacion.normalizar(solicitud.getRequerimientos());
-            solicitud.setFechaSolicitud(LocalDate.now());
-            solicitud.setEstadoSolicitud("Pendiente");
-            try {
-                solicitud = subsistemaAdminCon.registrarSolcitud(solicitud);
-            } catch (NegocioException ex) {
-                solicitudActual = null;
-                cotizacionActual = null;
-                contratacionActual = null;
-                coordinador.mostrarMensaje(Mensaje.CANCELACION_REGISTRADA);
-                abrirMenuPrincipal();
-                return;
-            }
+            resultado = subsistemaAdminCon.cancelarBorrador(solicitud);
+            folio = solicitud.getFolio();
+        } else {
+            resultado = subsistemaAdminCon.cancelarSolicitudRenta(folio, solicitud.getMotivoCancelacion());
         }
-        ResultadoCancelacionDTO resultado = subsistemaAdminCon.cancelarSolicitudRenta(folio, motivo);
         if (resultado == null || !resultado.isExitoso()) {
             coordinador.mostrarMensaje(Mensaje.FOLIO_NO_ENCONTRADO, folio);
             return;
         }
-        solicitudActual = null;
-        solicitudActual.setMotivoCancelacion(motivo);
-        coordinador.mostrarMensaje(Mensaje.CANCELACION_REGISTRADA);
+        coordinador.mostrarMensaje(Mensaje.CANCELACION_REGISTRADA, folio);
         abrirMenuPrincipal();
     }
 
@@ -725,6 +722,7 @@ public class ContratacionRenta implements IContratacionRenta {
         if (!haySolicitud()) {
             return;
         }
+        periodo.setDiasRenta(periodo.calcularDiasRenta());
         solicitudActual.setPeriodo(periodo);
         solicitudActual.setUnidadSeleccionada(null);
         cotizacionActual = null;
@@ -837,20 +835,52 @@ public class ContratacionRenta implements IContratacionRenta {
         contratacion.setEstado("FORMALIZADA");
         contratacion.setFechaFormalizacion(LocalDate.now());
 
-        // Registra la contratación y genera/guarda la orden desde el subsistema (GestorContratacion -> BOs)
-        subsistemaAdminCon.registrarContratacion(contratacion);
-        subsistemaAdminCon.generarOrdenEntrega(solicitudActual, contratacion);
-
-        UnidadFisicaDTO unidad = almacen.buscarUnidadPorId(solicitudActual.getUnidadSeleccionada().getIdUnidad());
-        if (unidad != null) {
-            subsistemaAdminCon.ocuparUnidad(unidad, solicitudActual.getPeriodo());
+        if (!subsistemaAdminCon.generarOrdenEntrega(solicitudActual, contratacion)) {
+            throw new NegocioException("No fue posible registrar la orden de entrega.");
         }
+        subsistemaAdminCon.ocuparUnidad(solicitudActual.getUnidadSeleccionada(), solicitudActual.getPeriodo());
         solicitudActual.setEstadoSolicitud("Formalizada");
         guardarSolicitud();
         contratacionActual = almacen.buscarContratacionPorFolio(solicitudActual.getFolio());
         cotizacionContratacion = cotizacionDe(contratacionActual);
         coordinador.mostrarOrdenEntrega(solicitudActual, contratacionActual, cotizacionContratacion);
         coordinador.mostrarMensaje(Mensaje.ORDEN_REGISTRADA, solicitudActual.getFolio());
+        enviarOrdenPorCorreo(contratacionActual, equipoRecomendado());
+    }
+
+    private void enviarOrdenPorCorreo(ContratacionRentaDTO contratacion, EquipoDTO equipo) {
+        OrdenEntregaDTO orden = contratacion.getOrdenEntrega();
+        ClienteDTO cliente = contratacion.getCliente();
+        String folio = orden.getFolioSolicitud();
+        if (cliente == null || !ValidadorPresentacion.correoValido(cliente.getCorreo())) {
+            coordinador.mostrarAviso(Mensaje.ORDEN_CORREO_NO_ENVIADO, folio);
+            return;
+        }
+        DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/uuuu");
+        String cuerpo = """
+                Hola, %s:
+
+                Se registró tu orden de entrega %s.
+                Equipo: %s, unidad %s.
+                Entrega: %s, %s.
+                Dirección: %s.
+                """.formatted(cliente.getNombre(), folio, equipo.getModelo(),
+                contratacion.getUnidad().getNumeroEconomico(), orden.getFechaEntrega().format(formatoFecha),
+                orden.getHorario(), orden.getDireccionEntrega());
+        CorreoDTO aviso = new CorreoDTO(cliente.getCorreo().trim(), "Orden de entrega " + folio, cuerpo);
+        CompletableFuture.supplyAsync(() -> correo.enviar(aviso)).whenComplete((enviado, error) ->
+                SwingUtilities.invokeLater(() -> informarEnvio(folio, Boolean.TRUE.equals(enviado), error)));
+    }
+
+    private void informarEnvio(String folio, boolean enviado, Throwable error) {
+        if (error != null) {
+            System.getLogger(ContratacionRenta.class.getName()).log(System.Logger.Level.WARNING, "Falló el envío de la orden.", error);
+        }
+        if (enviado) {
+            coordinador.mostrarMensaje(Mensaje.ORDEN_CORREO_ENVIADO, folio);
+        } else {
+            coordinador.mostrarAviso(Mensaje.ORDEN_CORREO_NO_ENVIADO, folio);
+        }
     }
 
     @Override
@@ -916,7 +946,7 @@ public class ContratacionRenta implements IContratacionRenta {
             return;
         }
         ContratacionRentaDTO contratacion = almacen.buscarContratacionPorFolio(buscado);
-        if (contratacion == null) {
+        if (contratacion == null || "Cancelada".equalsIgnoreCase(solicitud.getEstadoSolicitud())) {
             coordinador.mostrarMensaje(Mensaje.SOLICITUD_SIN_ORDEN, buscado, solicitud.getEstadoSolicitud());
             return;
         }

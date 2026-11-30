@@ -627,6 +627,10 @@ public class PropuestaRentaFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnAceptarActionPerformed
 
     private void btnAceptarParcialActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAceptarParcialActionPerformed
+        if (hayObligatorio) {
+            contratacionRenta.abrirPropuestaPendiente();
+            return;
+        }
         DecisionClienteDTO decision = new DecisionClienteDTO();
         decision.setTipoDecision("ACEPTA PARCIAL");
         decision.setFechaDecision(LocalDate.now());

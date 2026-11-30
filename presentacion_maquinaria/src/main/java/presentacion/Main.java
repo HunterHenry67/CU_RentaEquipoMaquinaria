@@ -4,6 +4,8 @@
  */
 package presentacion;
 
+import Infraestructura.CorreoServicio;
+import Infraestructura.ICorreoServicio;
 import Subsistema.AdminContratacionRenta;
 import Subsistema.IAdminContratacionRenta;
 import almacentemporal.AlmacenTemporal;
@@ -74,9 +76,18 @@ public class Main {
      * Aplicación recibe las ventanas para mostrarlas. El control le pide al coordinador cada cambio.
      */
     public static IContratacionRenta iniciar() {
+        String apiKey = System.getenv("BREVO_API_KEY");
+        String remitente = System.getenv("BREVO_SENDER_EMAIL");
+        if (apiKey == null || apiKey.isBlank() || remitente == null || remitente.isBlank()) {
+            return iniciar(correo -> false);
+        }
+        return iniciar(new CorreoServicio(apiKey.trim(), remitente.trim(), "Maquinaria"));
+    }
+
+    public static IContratacionRenta iniciar(ICorreoServicio correo) {
         IAlmacenTemporal almacen = new AlmacenTemporal();
         IAdminContratacionRenta subsistema = new AdminContratacionRenta(almacen);
-        ContratacionRenta control = new ContratacionRenta(almacen, subsistema, new SubsistemaInicioSesion());
+        ContratacionRenta control = new ContratacionRenta(almacen, subsistema, new SubsistemaInicioSesion(), correo);
         CoordinadorAplicacion coordinador = new CoordinadorAplicacion(
                 new InicioSesionFrame(control),
                 new MenuPrincipalFrame(control),

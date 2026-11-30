@@ -38,7 +38,7 @@ public enum Mensaje {
     CONFIRMAR_CANCELAR_SOLICITUD("Cancelación Solicitud", "¿Realmente desea cancelar la solicitud?"),
     FALTA_RAZON_CANCELACION("Error en el Registro de Cancelación", "Favor de describir la razón de su cancelación."),
     CONFIRMAR_REGISTRAR_CANCELACION("Registrar Cancelación", "¿Está seguro de que desea registrar la cancelación?"),
-    CANCELACION_REGISTRADA("Solicitud Renta", "La cancelación de la solicitud ha sido registrada."),
+    CANCELACION_REGISTRADA("Solicitud Renta", "Se registró la cancelación de la solicitud %s."),
 
     // Equipo adecuado
     FALTA_RESPUESTA_CLIENTE("Solicitud de Datos Faltantes", "Captura por lo menos un dato de la respuesta del cliente."),
@@ -73,6 +73,8 @@ public enum Mensaje {
     UNIDAD_YA_NO_LIBRE("Verificación de condiciones", "La unidad elegida ya no está libre en el periodo: elige otra."),
     FALTA_CONDICION("Verificación de condiciones", "Falta revisar: %s. Marca todas las condiciones para generar la orden."),
     ORDEN_REGISTRADA("Orden de Entrega", "La orden de entrega del folio %s quedó registrada."),
+    ORDEN_CORREO_ENVIADO("Orden de Entrega", "Se envió por correo la orden %s."),
+    ORDEN_CORREO_NO_ENVIADO("Orden de Entrega", "La orden %s quedó registrada. No se pudo enviar el correo."),
 
     // Consulta por folio
     FALTA_FOLIO("Consulta por Folio", "Falta capturar: Folio."),

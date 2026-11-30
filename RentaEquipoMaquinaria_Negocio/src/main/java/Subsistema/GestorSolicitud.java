@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import objetosdto.AccesorioDTO;
 import objetosdto.CancelacionSolicitudDTO;
@@ -25,6 +26,8 @@ import objetosdto.SolicitudRentaDTO;
  * @author BALAMRUSH
  */
 public class GestorSolicitud {
+
+    private static final String ESTADO_CANCELADA = "Cancelada";
 
     private ISolicitudRentaBO solicitudBO;
     private IEquipoBO equipoBO;
@@ -46,9 +49,8 @@ public class GestorSolicitud {
         if(!solicitudCommpleto || !validarPeriodo){
             throw new NegocioException("Datos incompletos o inválidos.");
         }
-        solicitud.getPeriodo().setDiasRenta(
-        (int) java.time.temporal.ChronoUnit.DAYS.between( solicitud.getPeriodo().getFechaInicio(), solicitud.getPeriodo().getFechaFin()) + 1);
-        solicitud.setFolio("FOL-"+ inicioFolio++);
+        solicitud.getPeriodo().setDiasRenta(solicitud.getPeriodo().calcularDiasRenta());
+        asignarFolio(solicitud);
         temporal.put(solicitud.getFolio(), solicitud);
         return solicitud;
     }
@@ -58,7 +60,9 @@ public class GestorSolicitud {
         if (folio == null || folio.isBlank()) {
             throw new NegocioException("El folio que se encuentra buscando no existe.");
         }
-        return solicitudBO.buscarPorFolio(folio.trim().toUpperCase());
+        String folioNormalizado = folio.trim().toUpperCase(Locale.ROOT);
+        SolicitudRentaDTO solicitud = temporal.get(folioNormalizado);
+        return solicitud != null ? solicitud : solicitudBO.buscarPorFolio(folioNormalizado);
     }
     
 
@@ -113,35 +117,65 @@ public class GestorSolicitud {
         return cambiarEstadoTemporal(folio, estado.trim());
     }
     
-    public ResultadoCancelacionDTO cancelar(String folio, String motivo) throws NegocioException{
-        ResultadoCancelacionDTO resultado = new ResultadoCancelacionDTO();
-        if(folio == null || folio.isBlank() || motivo == null || motivo.isBlank()){
+    public ResultadoCancelacionDTO cancelar(String folio, String motivo) throws NegocioException {
+        if (folio == null || folio.isBlank() || motivo == null || motivo.isBlank()) {
             throw new NegocioException("El folio y el motivo son obligatorios.");
         }
-        
-        SolicitudRentaDTO solicitud = temporal.get(folio);  
-        if(solicitud == null){
-            throw new NegocioException("La solicitud que quiere cancelar no existe.");
+        SolicitudRentaDTO solicitud = buscarPorId(folio);
+        if (solicitud == null) {
+            throw new NegocioException("La solicitud que se quiere cancelar no existe.");
         }
         String estado = solicitud.getEstadoSolicitud();
-        if(estado != null && (estado.equalsIgnoreCase("Formalizada") || estado.equalsIgnoreCase("Cancelada") || estado.equalsIgnoreCase("Rechazada"))){
+        if ("Formalizada".equalsIgnoreCase(estado) || ESTADO_CANCELADA.equalsIgnoreCase(estado)
+                || "Rechazada".equalsIgnoreCase(estado)) {
             throw new NegocioException("La solicitud ya no se puede cancelar.");
         }
-        solicitud.setEstadoSolicitud("Cancelada");
-        solicitud.setMotivoCancelacion(motivo);
+        return registrarCancelacion(solicitud, motivo);
+    }
+
+    public ResultadoCancelacionDTO cancelarBorrador(SolicitudRentaDTO solicitud) throws NegocioException {
+        if (solicitud == null || solicitud.getCliente() == null
+                || solicitud.getMotivoCancelacion() == null || solicitud.getMotivoCancelacion().isBlank()) {
+            throw new NegocioException("Se requiere el cliente y el motivo para cancelar la solicitud.");
+        }
+        asignarFolio(solicitud);
+        solicitud.setFechaSolicitud(LocalDate.now());
+        return registrarCancelacion(solicitud, solicitud.getMotivoCancelacion());
+    }
+
+    private void asignarFolio(SolicitudRentaDTO solicitud) {
+        solicitud.setFolio("FOL-" + inicioFolio++);
+    }
+
+    private ResultadoCancelacionDTO registrarCancelacion(SolicitudRentaDTO solicitud, String motivo) throws NegocioException {
+        String estadoAnterior = solicitud.getEstadoSolicitud();
+        String motivoAnterior = solicitud.getMotivoCancelacion();
+        solicitud.setEstadoSolicitud(ESTADO_CANCELADA);
+        solicitud.setMotivoCancelacion(motivo.trim());
+
+        if (!guardarCancelacion(solicitud)) {
+            solicitud.setEstadoSolicitud(estadoAnterior);
+            solicitud.setMotivoCancelacion(motivoAnterior);
+            throw new NegocioException("No fue posible guardar la cancelación.");
+        }
+        temporal.remove(solicitud.getFolio());
+        return new ResultadoCancelacionDTO(true, ESTADO_CANCELADA, "La solicitud se canceló correctamente");
+    }
+
+    private boolean guardarCancelacion(SolicitudRentaDTO solicitud) {
+        SolicitudRentaDTO registrada = solicitudBO.buscarPorFolio(solicitud.getFolio());
+        if (registrada != null) {
+            solicitud.setIdSolicitud(registrada.getIdSolicitud());
+            solicitudBO.actualizar(solicitud);
+            return true;
+        }
+
         CancelacionSolicitudDTO cancelacionSolicitud = new CancelacionSolicitudDTO();
-        cancelacionSolicitud.setFolio(folio);
-        cancelacionSolicitud.setMotivo(motivo);
-        cancelacionSolicitud.setFechaCancelacion(LocalDate.now());   
+        cancelacionSolicitud.setFolio(solicitud.getFolio());
+        cancelacionSolicitud.setMotivo(solicitud.getMotivoCancelacion());
+        cancelacionSolicitud.setFechaCancelacion(LocalDate.now());
         cancelacionSolicitud.setSolicitud(solicitud);
-        solicitud.setEstadoSolicitud("Cancelada");
-        solicitud.setMotivoCancelacion(cancelacionSolicitud.getMotivo());
-        solicitudBO.cancelarSolicitud(cancelacionSolicitud);
-        temporal.remove(folio);
-        resultado.setEstado("Cancelada");
-        resultado.setExitoso(true);
-        resultado.setMensaje("La solicitud se canceló correctamente");
-        return resultado;
+        return solicitudBO.cancelarSolicitud(cancelacionSolicitud);
     }
 
     public SolicitudRentaDTO obtenerPorFolio(String folio) throws NegocioException {
