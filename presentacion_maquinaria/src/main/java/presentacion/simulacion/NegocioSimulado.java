@@ -1,5 +1,7 @@
 package presentacion.simulacion;
 
+import Excepciones.NegocioException;
+import Subsistema.GestorEvaluacion;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -29,18 +31,15 @@ public class NegocioSimulado implements INegocioSimulado {
     private static final double TARIFA_DIARIA_SIMULADA = 1500.0;
     private static final double IVA_SIMULADO = 0.16;
 
-    // Respuesta simulada del escenario: la retroexcavadora JCB (id 1) no cumple porque tiene 109 HP y se
-    // piden 120 HP como mínimo; las excavadoras CAT 320 y CAT 336 sí cumplen. Comparar de verdad las
-    // características del equipo con los requerimientos es una regla del subsistema de negocio y aquí no se hace.
-    private static final Map<Long, String> INCUMPLIMIENTO_SIMULADO = Map.of(1L, "potencia de 109 HP; se piden 120 HP como mínimo");
-
     @Override
     public Map<EquipoDTO, String> compararEquipos(List<EquipoDTO> catalogo, List<RequerimientoTecnicoDTO> requerimientos) {
-        Map<EquipoDTO, String> evaluados = new LinkedHashMap<>();
-        for (EquipoDTO equipo : catalogo) {
-            evaluados.put(equipo, INCUMPLIMIENTO_SIMULADO.get(equipo.getIdEquipo()));
+        try {
+            return GestorEvaluacion.compararCatalogo(catalogo, requerimientos);
+        } catch (NegocioException ex) {
+            Map<EquipoDTO, String> pendientes = new LinkedHashMap<>();
+            for (EquipoDTO equipo : catalogo) pendientes.put(equipo, ex.getMessage());
+            return pendientes;
         }
-        return evaluados;
     }
 
     // Respuesta simulada: cada unidad se queda con el estado que tiene registrado en el almacén (en el

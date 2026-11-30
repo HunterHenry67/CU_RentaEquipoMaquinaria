@@ -11,6 +11,7 @@ import javax.swing.table.DefaultTableModel;
 import objetosdto.AccesorioDTO;
 import objetosdto.EquipoDTO;
 import objetosdto.SolicitudRentaDTO;
+import presentacion.control.ControlEvaluacion;
 import presentacion.control.IContratacionRenta;
 
 /**
@@ -19,7 +20,9 @@ import presentacion.control.IContratacionRenta;
  */
 public class SeleccionAccesoriosFrame extends javax.swing.JFrame {
 
+    private ControlEvaluacion controlEvaluacion;
     private IContratacionRenta contratacionRenta;
+
     private SolicitudRentaDTO solicitud = new SolicitudRentaDTO();
     private final List<AccesorioDTO> indispensables = new ArrayList<>();
     private final List<AccesorioDTO> opcionales = new ArrayList<>();
@@ -29,6 +32,10 @@ public class SeleccionAccesoriosFrame extends javax.swing.JFrame {
         initComponents();
         Ventanas.cerrarCon(this, btnRegresar);
         this.setLocationRelativeTo(null);
+    }
+
+    public void setControlEvaluacion(ControlEvaluacion controlEvaluacion) {
+        this.controlEvaluacion = controlEvaluacion;
     }
 
     // El coordinador la llama cada vez que se abre la pantalla con los accesorios que hay
@@ -313,14 +320,13 @@ public class SeleccionAccesoriosFrame extends javax.swing.JFrame {
         if (tableOpcionales.isEditing()) {
             tableOpcionales.getCellEditor().stopCellEditing();
         }
-        // los indispensables los agrega el control con la respuesta del negocio simulado
-        List<AccesorioDTO> elegidos = new ArrayList<>();
+        List<AccesorioDTO> elegidos = new ArrayList<>(indispensables);
         for (int i = 0; i < opcionales.size(); i++) {
             if (Boolean.TRUE.equals(tableOpcionales.getModel().getValueAt(i, 1))) {
                 elegidos.add(opcionales.get(i));
             }
         }
-        contratacionRenta.pasarDatosEvaluacionTecnica(elegidos);
+        controlEvaluacion.registrarAccesorios(elegidos);
     }//GEN-LAST:event_btnContinuarActionPerformed
 
     private boolean propuesto(EquipoDTO recomendado, AccesorioDTO accesorio) {

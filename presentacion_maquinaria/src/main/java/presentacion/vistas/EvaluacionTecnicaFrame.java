@@ -9,6 +9,7 @@ import objetosdto.AccesorioDTO;
 import objetosdto.EquipoDTO;
 import objetosdto.EvaluacionTecnicaDTO;
 import objetosdto.SolicitudRentaDTO;
+import presentacion.control.ControlEvaluacion;
 import presentacion.control.IContratacionRenta;
 
 /**
@@ -17,7 +18,9 @@ import presentacion.control.IContratacionRenta;
  */
 public class EvaluacionTecnicaFrame extends javax.swing.JFrame {
 
+    private ControlEvaluacion controlEvaluacion;
     private IContratacionRenta contratacionRenta;
+
     private SolicitudRentaDTO solicitud = new SolicitudRentaDTO();
     
     public EvaluacionTecnicaFrame(IContratacionRenta contratacionRenta) {
@@ -25,6 +28,10 @@ public class EvaluacionTecnicaFrame extends javax.swing.JFrame {
         initComponents();
         Ventanas.cerrarAlMenu(this, contratacionRenta);
         this.setLocationRelativeTo(null);
+    }
+
+    public void setControlEvaluacion(ControlEvaluacion controlEvaluacion) {
+        this.controlEvaluacion = controlEvaluacion;
     }
 
     // El coordinador la llama cada vez que se abre la pantalla: muestra lo que se decidió en F2
@@ -291,7 +298,7 @@ public class EvaluacionTecnicaFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnEnviarVerificacionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEnviarVerificacionActionPerformed
-        contratacionRenta.pasarDatosVerificacionInventario(solicitud);
+        controlEvaluacion.enviarAInventario(contratacionRenta);
     }//GEN-LAST:event_btnEnviarVerificacionActionPerformed
 
     private void btnRegresarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegresarActionPerformed

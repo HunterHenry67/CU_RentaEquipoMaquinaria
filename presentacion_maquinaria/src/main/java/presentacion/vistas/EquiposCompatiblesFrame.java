@@ -13,6 +13,7 @@ import javax.swing.table.DefaultTableModel;
 import objetosdto.EquipoDTO;
 import objetosdto.EvaluacionTecnicaDTO;
 import objetosdto.SolicitudRentaDTO;
+import presentacion.control.ControlEvaluacion;
 import presentacion.control.IContratacionRenta;
 
 /**
@@ -21,7 +22,9 @@ import presentacion.control.IContratacionRenta;
  */
 public class EquiposCompatiblesFrame extends javax.swing.JFrame {
 
+    private ControlEvaluacion controlEvaluacion;
     private IContratacionRenta contratacionRenta;
+
     private SolicitudRentaDTO solicitud = new SolicitudRentaDTO();
     private Map<EquipoDTO, String> evaluados = new LinkedHashMap<>();
     private final List<EquipoDTO> compatibles = new ArrayList<>();
@@ -33,6 +36,10 @@ public class EquiposCompatiblesFrame extends javax.swing.JFrame {
         initComponents();
         Ventanas.cerrarAlMenu(this, contratacionRenta);
         this.setLocationRelativeTo(null);
+    }
+
+    public void setControlEvaluacion(ControlEvaluacion controlEvaluacion) {
+        this.controlEvaluacion = controlEvaluacion;
     }
 
     // El coordinador la llama cada vez que se abre la pantalla con los equipos del catálogo
@@ -346,11 +353,11 @@ public class EquiposCompatiblesFrame extends javax.swing.JFrame {
         seleccion.setRecomendado(compatibles.isEmpty() ? null : compatibles.get(comboRecomendado.getSelectedIndex()));
         int indiceAlternativa = comboAlternativa.getSelectedIndex() - 1;
         seleccion.setAlternativo(indiceAlternativa >= 0 ? compatibles.get(indiceAlternativa) : null);
-        contratacionRenta.pasarDatosSeleccionAccesorios(seleccion);
+        controlEvaluacion.seleccionar(seleccion);
     }//GEN-LAST:event_btnContinuarAccesoriosActionPerformed
 
     private void btnNingunoCumpleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNingunoCumpleActionPerformed
-        contratacionRenta.ningunEquipoCumple();
+        controlEvaluacion.sinEquipoCompatible();
     }//GEN-LAST:event_btnNingunoCumpleActionPerformed
 
     private int indice(EquipoDTO equipo, int siNoEsta) {

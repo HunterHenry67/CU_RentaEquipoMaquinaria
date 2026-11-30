@@ -1,5 +1,6 @@
 package presentacion.control;
 
+import Excepciones.NegocioException;
 import java.util.List;
 import java.util.Map;
 import javax.swing.JFrame;
@@ -47,6 +48,7 @@ import presentacion.vistas.Ventanas;
  */
 public class CoordinadorAplicacion implements ICoordinadorAplicacion {
 
+    private final ControlEvaluacion evaluacion = new ControlEvaluacion(this);
     private final InicioSesionFrame inicioSesionFrame;
     private final MenuPrincipalFrame menuPrincipalFrame;
     private final IdentificacionClienteFrame identificacionClienteFrame;
@@ -97,6 +99,9 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
         sinEquipoCompatibleFrame = ventana(SinEquipoCompatibleFrame.class);
         seleccionAccesoriosFrame = ventana(SeleccionAccesoriosFrame.class);
         evaluacionTecnicaFrame = ventana(EvaluacionTecnicaFrame.class);
+        equiposCompatiblesFrame.setControlEvaluacion(evaluacion);
+        seleccionAccesoriosFrame.setControlEvaluacion(evaluacion);
+        evaluacionTecnicaFrame.setControlEvaluacion(evaluacion);
         cambiarPeriodoFrame = ventana(CambiarPeriodoFrame.class);
         verificacionInventarioFrame = ventana(VerificacionInventarioFrame.class);
         unidadMantenimientoFrame = ventana(UnidadMantenimientoFrame.class);
@@ -210,8 +215,14 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
 
     @Override
     public void mostrarEquiposCompatibles(SolicitudRentaDTO solicitud, Map<EquipoDTO, String> evaluados, EquipoDTO pedido) {
-        equiposCompatiblesFrame.cargarEquipos(solicitud, evaluados, pedido);
-        mostrar(equiposCompatiblesFrame);
+        try {
+            evaluacion.iniciar(solicitud, evaluados, pedido);
+            equiposCompatiblesFrame.cargarEquipos(solicitud, evaluados, pedido);
+            mostrar(equiposCompatiblesFrame);
+        } catch (NegocioException ex) {
+            mostrarAnalisisRequerimiento(solicitud);
+            mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
+        }
     }
 
     @Override
