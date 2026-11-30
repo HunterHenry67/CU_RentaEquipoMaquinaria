@@ -77,8 +77,6 @@ public interface IContratacionRenta {
 
     public abstract void pasarDatosRegistroCliente(ClienteDTO cliente);
 
-    public abstract void modificarCliente(ClienteDTO cliente);
-
     public abstract void registrarCliente(ClienteDTO cliente);
     
     public abstract void cambiarEstadoRequisitos(String estado);

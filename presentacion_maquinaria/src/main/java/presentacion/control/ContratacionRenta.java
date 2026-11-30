@@ -309,15 +309,6 @@ public class ContratacionRenta implements IContratacionRenta {
     }
 
     @Override
-    public void modificarCliente(ClienteDTO cliente) {
-        if (!ValidadorPresentacion.seleccionValida(cliente)) {
-            coordinador.mostrarAviso(Mensaje.CLIENTE_A_MODIFICAR_SIN_SELECCIONAR);
-            return;
-        }
-        pasarDatosRegistroCliente(cliente);
-    }
-
-    @Override
     public void registrarCliente(ClienteDTO cliente) {
         if (faltanDatos(Mensaje.FALTAN_DATOS_CLIENTE, ValidadorPresentacion.faltantesCliente(cliente))) {
             return;
@@ -462,7 +453,7 @@ public class ContratacionRenta implements IContratacionRenta {
                 solicitudActual = null;
                 cotizacionActual = null;
                 contratacionActual = null;
-                coordinador.mostrarAviso(Mensaje.CANCELACION_REGISTRADA);
+                coordinador.mostrarMensaje(Mensaje.CANCELACION_REGISTRADA);
                 abrirMenuPrincipal();
                 return;
             }
