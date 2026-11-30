@@ -17,7 +17,6 @@ public enum Mensaje {
     TELEFONO_BUSQUEDA_INVALIDO("Búsqueda de Cliente", "Para buscar por teléfono escribe solo números."),
     CLIENTE_NO_ENCONTRADO("Búsqueda de Cliente", "No se encontró ningún cliente con ese dato. Si es nuevo, regístrelo."),
     CLIENTE_SIN_SELECCIONAR("Falla de Registro de Solicitud", "Favor de seleccionar un cliente para realizar el registro de solicitud."),
-    CLIENTE_A_MODIFICAR_SIN_SELECCIONAR("Modificar Datos", "Favor de seleccionar un cliente para modificar."),
     FALTAN_DATOS_CLIENTE("Error de Registro", "Falta capturar: %s."),
     FALTA_IDENTIFICACION_ENCARGADO("Error de Registro", "Selecciona el archivo con la identificación del encargado."),
     RFC_INVALIDO("Error de Registro", "El RFC no tiene un formato válido (por ejemplo MARJ8503158A1)."),
@@ -27,8 +26,6 @@ public enum Mensaje {
     RFC_REPETIDO("Error de Registro", "Ya hay un cliente registrado con ese RFC."),
     EMPRESA_REGISTRADA("Cliente Registrado", "La Empresa ha sido registrada correctamente."),
     CLIENTE_REGISTRADO("Cliente Registrado", "El Cliente ha sido registrado correctamente."),
-    EMPRESA_ACTUALIZADA("Cliente Registrado", "Los datos de la Empresa se actualizaron."),
-    CLIENTE_ACTUALIZADO("Cliente Registrado", "Los datos del Cliente se actualizaron."),
 
     // Solicitud
     EQUIPO_NO_ENCONTRADO("Búsqueda", "No hay equipos en el catálogo con ese nombre."),

@@ -49,16 +49,6 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     }
 
     @Override
-    public void actualizarCliente(ClienteDTO cliente) {
-        gestorClientes.actualizar(cliente);
-    }
-
-    @Override
-    public boolean rfcEnUso(ClienteDTO cliente, ClienteDTO registrado) {
-        return gestorClientes.rfcEnUso(cliente, registrado);
-    }
-
-    @Override
     public boolean verificarRequisitosRenta(List<RequisitoRentaDTO> requisitos) {
         return gestorClientes.cumpleRequisitos(requisitos);
     }

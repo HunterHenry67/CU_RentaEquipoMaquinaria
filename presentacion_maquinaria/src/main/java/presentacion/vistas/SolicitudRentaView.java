@@ -731,8 +731,7 @@ public class SolicitudRentaView extends javax.swing.JFrame {
         contratacionRenta.regresarAIdentificacionCliente();
     }//GEN-LAST:event_btnRegresarActionPerformed
 
-    private void btnRegistrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarActionPerformed
-        // se manda lo capturado; el control revisa los campos obligatorios, las fechas y el equipo
+    private SolicitudRentaDTO armarSolicitud() {
         SolicitudRentaDTO solicitudDTO = new SolicitudRentaDTO();
         solicitudDTO.setFolio(folio);
         solicitudDTO.setNombreObra(txtFieldNombreObra.getText().trim());
@@ -758,12 +757,15 @@ public class SolicitudRentaView extends javax.swing.JFrame {
             equipo.setCantidad(Integer.parseInt(tableEquipoSolicitado.getValueAt(i, 1).toString()));
             solicitudDTO.getEquiposSolicitados().add(equipo);
         }
-        this.contratacionRenta.registrarSolicitud(solicitudDTO);
+        return solicitudDTO;
+    }
+
+    private void btnRegistrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarActionPerformed
+        contratacionRenta.registrarSolicitud(armarSolicitud());
     }//GEN-LAST:event_btnRegistrarActionPerformed
 
     private void btnRegistrarCancelacionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarCancelacionActionPerformed
-        SolicitudRentaDTO solicitudDTO = new SolicitudRentaDTO();
-        solicitudDTO.setFolio(folio);
+        SolicitudRentaDTO solicitudDTO = armarSolicitud();
         solicitudDTO.setMotivoCancelacion(txtAreaRazonCancelacion.getText().trim());
         contratacionRenta.pasarDatosCancelacion(solicitudDTO);
     }//GEN-LAST:event_btnRegistrarCancelacionActionPerformed

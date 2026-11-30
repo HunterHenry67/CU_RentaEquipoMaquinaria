@@ -3,7 +3,6 @@ package Subsistema;
 import Excepciones.NegocioException;
 import Utilidades.ValidadorCliente;
 import java.util.List;
-import java.util.Objects;
 import objetosdto.ClienteDTO;
 import objetosdto.ClienteEmpresaDTO;
 import objetosdto.RequisitoRentaDTO;
@@ -37,14 +36,6 @@ class GestorClientes {
         return clienteBO.guardarCliente(cliente);
     }
 
-    public void actualizar(ClienteDTO cliente) {
-        validarCliente(cliente);
-        if (rfcEnUso(cliente, clienteBO.consultarPorRfc(cliente.getRfc()))) {
-            throw new NegocioException("Ya hay un cliente registrado con el RFC " + cliente.getRfc() + ".");
-        }
-        clienteBO.actualizarCliente(cliente);
-    }
-
     private void validarCliente(ClienteDTO cliente) {
         if (cliente == null || !ValidadorCliente.faltantesCliente(cliente).isEmpty()) {
             throw new NegocioException("Faltan datos del cliente.");
@@ -58,10 +49,6 @@ class GestorClientes {
                 || ValidadorCliente.textoVacio(empresa.getArchivoIdentificacionEncargado()))) {
             throw new NegocioException("Revisa los datos y la identificación del encargado.");
         }
-    }
-
-    public boolean rfcEnUso(ClienteDTO cliente, ClienteDTO registrado) {
-        return registrado != null && !Objects.equals(registrado.getIdCliente(), cliente.getIdCliente());
     }
 
     // Con un requisito obligatorio pendiente la renta no puede continuar

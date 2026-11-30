@@ -1,5 +1,8 @@
 package Subsistema;
 
+import almacentemporal.AlmacenTemporal;
+import BOs.IUnidadFisicaBO;
+import BOs.UnidadFisicaBO;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -21,6 +24,7 @@ import objetosnegocio.bo.IEquipoBO;
 class GestorDisponibilidad {
 
     private final IEquipoBO equipoBO = EquipoBO.getInstance();
+    private final IUnidadFisicaBO unidadFisicaBO = new UnidadFisicaBO(AlmacenTemporal.getInstance());
 
     public List<EquipoDTO> listarCatalogo() {
         return equipoBO.consultarCatalogo();
@@ -131,12 +135,12 @@ class GestorDisponibilidad {
     }
 
     public UnidadFisicaDTO buscarUnidad(Long idUnidad) {
-        return equipoBO.consultarUnidad(idUnidad);
+        return unidadFisicaBO.buscarPorId(idUnidad);
     }
 
     // Cada unidad del equipo con su estado en el periodo y solo las ocupaciones que caen en él
     public List<UnidadFisicaDTO> unidadesLibres(EquipoDTO equipo, PeriodoSolicitadoDTO periodo) {
-        List<UnidadFisicaDTO> unidades = equipoBO.consultarUnidades(equipo.getIdEquipo());
+        List<UnidadFisicaDTO> unidades = unidadFisicaBO.obtenerUnidadesDeEquipo(equipo.getIdEquipo());
         if (unidades.isEmpty()) {
             throw new IllegalArgumentException("El equipo " + equipo.getModelo() + " no tiene unidades registradas.");
         }
@@ -177,7 +181,7 @@ class GestorDisponibilidad {
     public UnidadFisicaDTO ocupar(UnidadFisicaDTO unidad, PeriodoSolicitadoDTO periodo) {
         unidad.getOcupaciones().add(new OcupacionUnidadDTO(periodo.getFechaInicio(), periodo.getFechaFin(), "Renta", "Confirmada"));
         unidad.setEstadoUnidad("Ocupada");
-        equipoBO.actualizarUnidad(unidad);
+        unidadFisicaBO.actualizar(unidad);
         return unidad;
     }
 }

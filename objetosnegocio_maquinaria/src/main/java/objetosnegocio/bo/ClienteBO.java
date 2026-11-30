@@ -4,7 +4,7 @@ import almacentemporal.AlmacenTemporal;
 import java.util.ArrayList;
 import java.util.List;
 import objetosdto.ClienteDTO;
-import objetosnegocio.mappers.ClienteMapper;
+import Mappers.ClienteMapper;
 
 /**
  * Los clientes. Por ahora se guardan en el almacén temporal, mientras no haya persistencia real.
@@ -25,26 +25,21 @@ public class ClienteBO implements IClienteBO {
 
     @Override
     public List<ClienteDTO> consultarClientes() {
-        return new ArrayList<>(AlmacenTemporal.getInstance().obtenerClientes().stream().map(ClienteMapper::toDTO).toList());
+        return new ArrayList<>(AlmacenTemporal.getInstance().obtenerClientes().stream().map(ClienteMapper::aDTO).toList());
     }
 
     @Override
     public List<ClienteDTO> buscarClientes(String filtro, String texto) {
-        return new ArrayList<>(AlmacenTemporal.getInstance().buscarClientes(filtro, texto).stream().map(ClienteMapper::toDTO).toList());
+        return new ArrayList<>(AlmacenTemporal.getInstance().buscarClientes(filtro, texto).stream().map(ClienteMapper::aDTO).toList());
     }
 
     @Override
     public ClienteDTO consultarPorRfc(String rfc) {
-        return ClienteMapper.toDTO(AlmacenTemporal.getInstance().buscarClientePorRfc(rfc));
+        return ClienteMapper.aDTO(AlmacenTemporal.getInstance().buscarClientePorRfc(rfc));
     }
 
     @Override
     public ClienteDTO guardarCliente(ClienteDTO cliente) {
-        return ClienteMapper.toDTO(AlmacenTemporal.getInstance().registrarCliente(ClienteMapper.toEntity(cliente)));
-    }
-
-    @Override
-    public void actualizarCliente(ClienteDTO cliente) {
-        AlmacenTemporal.getInstance().actualizarCliente(ClienteMapper.toEntity(cliente));
+        return ClienteMapper.aDTO(AlmacenTemporal.getInstance().registrarCliente(ClienteMapper.aEntidad(cliente)));
     }
 }

@@ -62,6 +62,9 @@ class GestorSolicitud {
             return new ResultadoCancelacionDTO(false, estado, "la solicitud ya está cerrada");
         }
         SolicitudRentaDTO cancelada = registrada == null ? solicitud : registrada;
+        if (cancelada.getCliente() == null) {
+            return new ResultadoCancelacionDTO(false, estado, "la solicitud no tiene un cliente asociado");
+        }
         cancelada.setEstadoSolicitud("Cancelada");
         cancelada.setMotivoCancelacion(solicitud.getMotivoCancelacion().trim());
         if (registrada == null) {

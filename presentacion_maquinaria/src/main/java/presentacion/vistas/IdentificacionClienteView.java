@@ -58,7 +58,6 @@ public class IdentificacionClienteView extends javax.swing.JFrame {
         btnRegistrarNuevoCliente = new javax.swing.JButton();
         btnCancelar = new javax.swing.JButton();
         btnRegistrarNuevaSolicitud = new javax.swing.JButton();
-        btnModificarDatos = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
         setTitle("Identificación Cliente");
@@ -157,19 +156,6 @@ public class IdentificacionClienteView extends javax.swing.JFrame {
             }
         });
 
-        btnModificarDatos.setBackground(new java.awt.Color(44, 44, 44));
-        btnModificarDatos.setBorderPainted(false);
-        btnModificarDatos.setFocusPainted(false);
-        btnModificarDatos.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
-        btnModificarDatos.setForeground(new java.awt.Color(255, 255, 255));
-        btnModificarDatos.setOpaque(true);
-        btnModificarDatos.setText("Modificar Datos");
-        btnModificarDatos.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnModificarDatosActionPerformed(evt);
-            }
-        });
-
         javax.swing.GroupLayout panelFondoLayout = new javax.swing.GroupLayout(panelFondo);
         panelFondo.setLayout(panelFondoLayout);
         panelFondoLayout.setHorizontalGroup(
@@ -214,10 +200,6 @@ public class IdentificacionClienteView extends javax.swing.JFrame {
                 .addGap(693, 693, 693)
                 .addComponent(btnRegistrarNuevaSolicitud, javax.swing.GroupLayout.PREFERRED_SIZE, 227, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 40, Short.MAX_VALUE))
-            .addGroup(panelFondoLayout.createSequentialGroup()
-                .addGap(518, 518, 518)
-                .addComponent(btnModificarDatos, javax.swing.GroupLayout.PREFERRED_SIZE, 159, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 283, Short.MAX_VALUE))
         );
         panelFondoLayout.setVerticalGroup(
             panelFondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -261,10 +243,6 @@ public class IdentificacionClienteView extends javax.swing.JFrame {
                 .addGap(604, 604, 604)
                 .addComponent(btnRegistrarNuevaSolicitud, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 32, Short.MAX_VALUE))
-            .addGroup(panelFondoLayout.createSequentialGroup()
-                .addGap(604, 604, 604)
-                .addComponent(btnModificarDatos, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 32, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -302,16 +280,10 @@ public class IdentificacionClienteView extends javax.swing.JFrame {
         contratacionRenta.pasarDatosSolicitudRenta(fila == -1 ? null : clientesMostrados.get(fila));
     }//GEN-LAST:event_btnRegistrarNuevaSolicitudActionPerformed
 
-    private void btnModificarDatosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModificarDatosActionPerformed
-        int fila = tableCliente.getSelectedRow();
-        contratacionRenta.modificarCliente(fila == -1 ? null : clientesMostrados.get(fila));
-    }//GEN-LAST:event_btnModificarDatosActionPerformed
-
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBuscar;
     private javax.swing.JButton btnCancelar;
-    private javax.swing.JButton btnModificarDatos;
     private javax.swing.JButton btnRegistrarNuevoCliente;
     private javax.swing.JButton btnRegistrarNuevaSolicitud;
     private javax.swing.JComboBox<String> comboFiltroBusquedaCliente;

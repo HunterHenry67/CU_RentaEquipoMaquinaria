@@ -174,16 +174,6 @@ public class AlmacenTemporal implements IAlmacenTemporal {
         return copia(nuevo);
     }
 
-    @Override
-    public void actualizarCliente(ClienteEntidad cliente) {
-        for (int i = 0; i < clientes.size(); i++) {
-            if (Objects.equals(clientes.get(i).getIdCliente(), cliente.getIdCliente())) {
-                clientes.set(i, copia(cliente));
-                return;
-            }
-        }
-    }
-
     // ---------------------------------------------------------------- equipos y unidades
     @Override
     public List<EquipoEntidad> obtenerCatalogoEquipo() {

@@ -32,11 +32,6 @@ public interface IAdminContratacionRenta {
     // Lanza IllegalArgumentException si ya hay un cliente con ese RFC
     public abstract ClienteDTO registrarClienteNuevo(ClienteDTO cliente);
 
-    public abstract void actualizarCliente(ClienteDTO cliente);
-
-    // Si el RFC ya lo tiene otro cliente (registrado es el que se encontró con ese RFC, o null)
-    public abstract boolean rfcEnUso(ClienteDTO cliente, ClienteDTO registrado);
-
     public abstract boolean verificarRequisitosRenta(List<RequisitoRentaDTO> requisitos);
 
     // Solicitudes

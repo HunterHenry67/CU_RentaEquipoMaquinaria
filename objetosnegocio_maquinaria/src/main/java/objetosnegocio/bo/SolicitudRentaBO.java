@@ -4,7 +4,7 @@ import almacentemporal.AlmacenTemporal;
 import java.util.List;
 import objetosdto.RequisitoRentaDTO;
 import objetosdto.SolicitudRentaDTO;
-import objetosnegocio.mappers.SolicitudRentaMapper;
+import Mappers.SolicitudRentaMapper;
 
 /**
  * Las solicitudes de renta y sus requisitos. Por ahora se guardan en el almacén temporal, mientras
@@ -31,17 +31,17 @@ public class SolicitudRentaBO implements ISolicitudRentaBO {
 
     @Override
     public SolicitudRentaDTO guardarSolicitud(SolicitudRentaDTO solicitud) {
-        return SolicitudRentaMapper.toDTO(AlmacenTemporal.getInstance().registrarSolicitud(SolicitudRentaMapper.toEntity(solicitud)));
+        return SolicitudRentaMapper.aDTO(AlmacenTemporal.getInstance().registrarSolicitud(SolicitudRentaMapper.aEntidad(solicitud)));
     }
 
     @Override
     public SolicitudRentaDTO consultarSolicitud(String folio) {
-        return SolicitudRentaMapper.toDTO(AlmacenTemporal.getInstance().buscarSolicitudPorFolio(folio));
+        return SolicitudRentaMapper.aDTO(AlmacenTemporal.getInstance().buscarSolicitudPorFolio(folio));
     }
 
     @Override
     public void actualizarSolicitud(SolicitudRentaDTO solicitud) {
-        AlmacenTemporal.getInstance().actualizarSolicitud(SolicitudRentaMapper.toEntity(solicitud));
+        AlmacenTemporal.getInstance().actualizarSolicitud(SolicitudRentaMapper.aEntidad(solicitud));
     }
 
     @Override

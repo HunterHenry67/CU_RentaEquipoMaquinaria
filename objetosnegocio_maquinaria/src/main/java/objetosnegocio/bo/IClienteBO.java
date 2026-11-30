@@ -17,5 +17,4 @@ public interface IClienteBO {
 
     public abstract ClienteDTO guardarCliente(ClienteDTO cliente);
 
-    public abstract void actualizarCliente(ClienteDTO cliente);
 }

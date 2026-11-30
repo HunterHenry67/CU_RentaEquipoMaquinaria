@@ -273,20 +273,11 @@ public class ControlContratacionRenta implements IContratacionRenta {
         coordinador.mostrarSolicitudNueva(cliente, subsistema.siguienteFolio());
     }
 
-    // Registrar cliente nuevo (null) o modificar uno que ya existe
+    // Registrar un cliente nuevo
     @Override
     public void pasarDatosRegistroCliente(ClienteDTO cliente) {
         this.clienteActual = cliente;
         coordinador.mostrarRegistroCliente(cliente);
-    }
-
-    @Override
-    public void modificarCliente(ClienteDTO cliente) {
-        if (!ValidadorPresentacion.seleccionValida(cliente)) {
-            coordinador.mostrarAviso(Mensaje.CLIENTE_A_MODIFICAR_SIN_SELECCIONAR);
-            return;
-        }
-        pasarDatosRegistroCliente(cliente);
     }
 
     @Override
@@ -318,19 +309,13 @@ public class ControlContratacionRenta implements IContratacionRenta {
             coordinador.mostrarAviso(Mensaje.TELEFONO_ENCARGADO_INVALIDO);
             return;
         }
-        if (subsistema.rfcEnUso(cliente, subsistema.buscarClientePorRfc(cliente.getRfc()))) {
+        if (subsistema.buscarClientePorRfc(cliente.getRfc()) != null) {
             coordinador.mostrarAviso(Mensaje.RFC_REPETIDO);
             return;
         }
         cliente.setRfc(cliente.getRfc().trim().toUpperCase());
-        Mensaje mensaje;
-        if (cliente.getIdCliente() == null) {
-            cliente = subsistema.registrarClienteNuevo(cliente);
-            mensaje = empresa != null ? Mensaje.EMPRESA_REGISTRADA : Mensaje.CLIENTE_REGISTRADO;
-        } else {
-            subsistema.actualizarCliente(cliente);
-            mensaje = empresa != null ? Mensaje.EMPRESA_ACTUALIZADA : Mensaje.CLIENTE_ACTUALIZADO;
-        }
+        cliente = subsistema.registrarClienteNuevo(cliente);
+        Mensaje mensaje = empresa != null ? Mensaje.EMPRESA_REGISTRADA : Mensaje.CLIENTE_REGISTRADO;
         coordinador.mostrarMensaje(mensaje);
         pasarDatosSolicitudRenta(cliente);
     }
@@ -421,11 +406,21 @@ public class ControlContratacionRenta implements IContratacionRenta {
         if (!coordinador.confirmar(Mensaje.CONFIRMAR_REGISTRAR_CANCELACION)) {
             return;
         }
-        // se cancela la solicitud que se estaba capturando, con el folio y el cliente de la pantalla
-        if (solicitudActual == null) {
-            solicitudActual = solicitud;
+        if (solicitudActual == null || solicitudActual.getIdSolicitud() == null) {
+            SolicitudRentaDTO capturada = solicitud;
+            if (solicitudActual != null) {
+                capturada.setRequerimientos(solicitudActual.getRequerimientos());
+                capturada.setRequisitos(solicitudActual.getRequisitos());
+                capturada.setUnidadSeleccionada(solicitudActual.getUnidadSeleccionada());
+                capturada.setEstadoSolicitud(solicitudActual.getEstadoSolicitud());
+            }
+            solicitudActual = capturada;
         }
         if (solicitudActual.getCliente() == null) {
+            if (clienteActual == null) {
+                coordinador.mostrarAviso(Mensaje.CLIENTE_SIN_SELECCIONAR);
+                return;
+            }
             solicitudActual.setCliente(clienteActual);
         }
         if (solicitudActual.getFolio() == null) {

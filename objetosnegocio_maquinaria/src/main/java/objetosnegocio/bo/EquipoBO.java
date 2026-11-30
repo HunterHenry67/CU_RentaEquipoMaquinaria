@@ -6,7 +6,7 @@ import java.util.List;
 import objetosdto.AccesorioDTO;
 import objetosdto.EquipoDTO;
 import objetosdto.UnidadFisicaDTO;
-import objetosnegocio.mappers.EquipoMapper;
+import Mappers.EquipoMapper;
 
 /**
  * Los equipos del catálogo, sus accesorios y sus unidades. Por ahora se guardan en el almacén
@@ -28,17 +28,17 @@ public class EquipoBO implements IEquipoBO {
 
     @Override
     public List<EquipoDTO> consultarCatalogo() {
-        return new ArrayList<>(AlmacenTemporal.getInstance().obtenerCatalogoEquipo().stream().map(EquipoMapper::toDTO).toList());
+        return new ArrayList<>(AlmacenTemporal.getInstance().obtenerCatalogoEquipo().stream().map(EquipoMapper::aDTO).toList());
     }
 
     @Override
     public List<EquipoDTO> buscarEquipos(String texto) {
-        return new ArrayList<>(AlmacenTemporal.getInstance().buscarEquipos(texto).stream().map(EquipoMapper::toDTO).toList());
+        return new ArrayList<>(AlmacenTemporal.getInstance().buscarEquipos(texto).stream().map(EquipoMapper::aDTO).toList());
     }
 
     @Override
     public EquipoDTO consultarEquipo(Long idEquipo) {
-        return EquipoMapper.toDTO(AlmacenTemporal.getInstance().buscarEquipoPorId(idEquipo));
+        return EquipoMapper.aDTO(AlmacenTemporal.getInstance().buscarEquipoPorId(idEquipo));
     }
 
     @Override
