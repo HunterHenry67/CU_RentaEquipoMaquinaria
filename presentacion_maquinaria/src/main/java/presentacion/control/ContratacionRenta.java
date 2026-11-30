@@ -31,7 +31,7 @@ import objetosdto.SolicitudRentaDTO;
 import objetosdto.UnidadFisicaDTO;
 import objetosdto.UsuarioDTO;
 import presentacion.mensajes.Mensaje;
-import presentacion.simulacion.INegocioSimulado;
+import subsistemaInicioSesion.ISubsistemaInicioSesion;
 
 /**
  * @author Home
@@ -42,7 +42,7 @@ public class ContratacionRenta implements IContratacionRenta {
     private static final List<String> CONDICIONES = Arrays.asList("Cliente", "Equipo y Unidad", "Accesorios aceptados", "Periodo", "Tarifa");
     private final IAdminContratacionRenta subsistemaAdminCon;
     private final IAlmacenTemporal almacen;
-    private final INegocioSimulado negocio;
+    private final ISubsistemaInicioSesion subsistemaSesion;
     private ICoordinadorAplicacion coordinador;
     private UsuarioDTO usuario;
     private ClienteDTO clienteActual;
@@ -52,10 +52,10 @@ public class ContratacionRenta implements IContratacionRenta {
     private CotizacionDTO cotizacionContratacion;
     private Map<EquipoDTO, String> equiposEvaluados = new LinkedHashMap<>();
 
-    public ContratacionRenta(IAlmacenTemporal almacen, INegocioSimulado negocio, IAdminContratacionRenta subsistemaAdminCon) {
+    public ContratacionRenta(IAlmacenTemporal almacen, IAdminContratacionRenta subsistemaAdminCon, ISubsistemaInicioSesion subsistemaSesion) {
         this.almacen = almacen;
-        this.negocio = negocio;
         this.subsistemaAdminCon = subsistemaAdminCon;
+        this.subsistemaSesion = subsistemaSesion;
     }
 
     public void setCoordinador(ICoordinadorAplicacion coordinador) {
@@ -114,8 +114,17 @@ public class ContratacionRenta implements IContratacionRenta {
         if (!haySolicitud()) {
             return;
         }
-        equiposEvaluados = negocio.compararEquipos(subsistemaAdminCon.buscarEquipo(""), solicitudActual.getRequerimientos());
-        coordinador.mostrarEquiposCompatibles(solicitudActual, equiposEvaluados, equipoPedido());
+        try {
+            List<EquipoDTO> compatibles = subsistemaAdminCon.buscarEquipoCompatibles(solicitudActual.getRequerimientos());
+            equiposEvaluados = subsistemaAdminCon.buscarEquiposCompatibles(solicitudActual.getRequerimientos());
+            long compatiblesEvaluados = equiposEvaluados.values().stream().filter(Objects::isNull).count();
+            if (compatibles.size() != compatiblesEvaluados) {
+                throw new NegocioException("No se pudo completar la evaluación de compatibilidad.");
+            }
+            coordinador.mostrarEquiposCompatibles(solicitudActual, equiposEvaluados, equipoPedido());
+        } catch (NegocioException ex) {
+            coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
+        }
     }
 
     private void abrirSinEquipoCompatible() {
@@ -243,8 +252,11 @@ public class ContratacionRenta implements IContratacionRenta {
             coordinador.mostrarAviso(Mensaje.CONTRASENIA_CORTA);
             return;
         }
-        // la revisión de la cuenta es del negocio; por ahora se acepta cualquier usuario con datos válidos
-        this.usuario = usuario;
+        this.usuario = subsistemaSesion.autenticarUsuario(usuario.getCorreo().trim(), usuario.getContrasenia());
+        if (this.usuario == null) {
+            coordinador.mostrarAviso(Mensaje.CREDENCIALES_INCORRECTAS);
+            return;
+        }
         coordinador.mostrarMensaje(Mensaje.SESION_INICIADA);
         abrirMenuPrincipal();
     }
@@ -547,7 +559,7 @@ public class ContratacionRenta implements IContratacionRenta {
         if (!haySolicitud()) {
             return;
         }
-        if (!ValidadorPresentacion.seleccionValida(seleccion.getRecomendado())) {
+        if (seleccion == null || !ValidadorPresentacion.seleccionValida(seleccion.getRecomendado())) {
             coordinador.mostrarAviso(Mensaje.SIN_EQUIPO_COMPATIBLE);
             return;
         }
@@ -556,14 +568,35 @@ public class ContratacionRenta implements IContratacionRenta {
             coordinador.mostrarAviso(Mensaje.EQUIPOS_IGUALES);
             return;
         }
-        EvaluacionTecnicaDTO evaluacion = evaluacionParaGuardar();
-        evaluacion.setResultado("Cumple");
-        evaluacion.setMotivoIncumplimiento(motivoDelPedido());
-        evaluacion.setFechaEvaluacion(LocalDate.now());
-        evaluacion.setRecomendado(conservar(evaluacion.getRecomendado(), seleccion.getRecomendado()));
-        evaluacion.setAlternativo(seleccion.getAlternativo() == null ? null : conservar(evaluacion.getAlternativo(), seleccion.getAlternativo()));
-        guardarSolicitud();
-        abrirSeleccionAccesorios();
+        try {
+            String folio = solicitudActual.getFolio();
+            if (!subsistemaAdminCon.agregarEquipoEvaluacion(folio, seleccion.getRecomendado(), true)) {
+                coordinador.mostrarAviso(Mensaje.SIN_EQUIPO_COMPATIBLE);
+                return;
+            }
+            if (!subsistemaAdminCon.agregarEquipoEvaluacion(folio, seleccion.getAlternativo(), false)) {
+                coordinador.mostrarAviso(Mensaje.EQUIPOS_IGUALES);
+                return;
+            }
+
+            List<EquipoDTO> opciones = subsistemaAdminCon.obtenerAccesoriosDisponibles(folio);
+            EquipoDTO recomendado = equipoPorId(opciones, seleccion.getRecomendado().getIdEquipo());
+            if (recomendado == null) {
+                coordinador.mostrarAviso(Mensaje.SIN_EQUIPO_COMPATIBLE);
+                return;
+            }
+            EvaluacionTecnicaDTO evaluacion = evaluacionParaGuardar();
+            evaluacion.setResultado("En evaluación");
+            evaluacion.setMotivoIncumplimiento(motivoDelPedido());
+            evaluacion.setFechaEvaluacion(null);
+            evaluacion.setRecomendado(recomendado);
+            evaluacion.setAlternativo(seleccion.getAlternativo() == null
+                    ? null : equipoPorId(opciones, seleccion.getAlternativo().getIdEquipo()));
+            guardarSolicitud();
+            coordinador.mostrarSeleccionAccesorios(solicitudActual, recomendado.getAccesorios());
+        } catch (NegocioException ex) {
+            coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
+        }
     }
 
     @Override
@@ -577,27 +610,42 @@ public class ContratacionRenta implements IContratacionRenta {
             abrirEquiposCompatibles();
             return;
         }
-        evaluacion.getRecomendado().setAccesorios(negocio.accesoriosPropuestos(accesoriosDelRecomendado(), opcionalesElegidos));
         try {
-            boolean registrado = subsistemaAdminCon.registrarSeleccionAccesorios(solicitudActual, evaluacion.getRecomendado().getAccesorios());
+            List<AccesorioDTO> propuestos = subsistemaAdminCon.obtenerAccesoriosPropuestos(
+                    evaluacion.getRecomendado(), opcionalesElegidos);
+            boolean registrado = subsistemaAdminCon.registrarSeleccionAccesorios(solicitudActual.getFolio(), propuestos);
             if (!registrado) {
+                coordinador.mostrarAviso(Mensaje.ERROR_REGISTRAR_ACCESORIOS);
                 return;
             }
+            evaluacion.getRecomendado().setAccesorios(propuestos);
+            guardarSolicitud();
             cotizacionActual = null;
             abrirEvaluacionTecnica();
         } catch (NegocioException ex) {
-            coordinador.mostrarAviso(Mensaje.ERROR_REGISTRAR_ACCESORIOS);
+            coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
             return;
         }
     }
 
     @Override
     public void pasarDatosVerificacionInventario(SolicitudRentaDTO solicitud) {
-        solicitud.setEstadoSolicitud("En verificación de disponibilidad");
+        if (solicitud == null || solicitud.getEquiposSolicitados() == null || solicitud.getEquiposSolicitados().isEmpty()) {
+            coordinador.mostrarAviso(Mensaje.FALTA_EQUIPO_SOLICITUD);
+            return;
+        }
         this.solicitudActual = solicitud;
-        guardarSolicitud();
-        coordinador.mostrarMensaje(Mensaje.EVALUACION_REGISTRADA);
-        abrirVerificacionInventario();
+        try {
+            EvaluacionTecnicaDTO evaluacion = subsistemaAdminCon.terminarEvaluacion(solicitud.getFolio());
+            evaluacion.setMotivoIncumplimiento(motivoDelPedido());
+            solicitud.getEquiposSolicitados().get(0).setEvaluacion(evaluacion);
+            solicitud.setEstadoSolicitud("En verificación de disponibilidad");
+            guardarSolicitud();
+            coordinador.mostrarMensaje(Mensaje.EVALUACION_REGISTRADA);
+            abrirVerificacionInventario();
+        } catch (NegocioException ex) {
+            coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
+        }
     }
 
     @Override
@@ -606,7 +654,7 @@ public class ContratacionRenta implements IContratacionRenta {
             coordinador.mostrarAviso(Mensaje.UNIDAD_SIN_SELECCIONAR);
             return;
         }
-        if (!negocio.estaDisponible(unidad)) {
+        if (!subsistemaAdminCon.estaDisponible(unidad)) {
             coordinador.mostrarAviso(Mensaje.UNIDAD_NO_DISPONIBLE);
             return;
         }
@@ -654,8 +702,7 @@ public class ContratacionRenta implements IContratacionRenta {
         EquipoDTO recomendado = evaluacion.getRecomendado();
         EquipoDTO alternativo = evaluacion.getAlternativo();
         // al alternativo se le proponen los mismos accesorios que se eligieron para el recomendado
-        EquipoDTO delCatalogo = equipoDelCatalogo(alternativo.getIdEquipo());
-        alternativo.setAccesorios(negocio.accesoriosPropuestos(delCatalogo == null ? null : delCatalogo.getAccesorios(),
+        alternativo.setAccesorios(subsistemaAdminCon.obtenerAccesoriosPropuestos(alternativo,
                 recomendado == null ? null : recomendado.getAccesorios()));
         evaluacion.setRecomendado(alternativo);
         evaluacion.setAlternativo(recomendado);
@@ -782,11 +829,11 @@ public class ContratacionRenta implements IContratacionRenta {
         contratacion.setCondicionesAcordadas(revisada.getCondicionesAcordadas());
         contratacion.setEstado("FORMALIZADA");
         contratacion.setFechaFormalizacion(LocalDate.now());
-        contratacion.setOrdenEntrega(negocio.generarOrdenEntrega(solicitudActual));
+        contratacion.setOrdenEntrega(subsistemaAdminCon.crearOrdenEntrega(solicitudActual, contratacion));
         subsistemaAdminCon.registrarContratacion(contratacion);
         UnidadFisicaDTO unidad = almacen.buscarUnidadPorId(solicitudActual.getUnidadSeleccionada().getIdUnidad());
         if (unidad != null) {
-            almacen.actualizarUnidad(negocio.ocuparUnidad(unidad, solicitudActual.getPeriodo()));
+            subsistemaAdminCon.ocuparUnidad(unidad, solicitudActual.getPeriodo());
         }
         solicitudActual.setEstadoSolicitud("Formalizada");
         guardarSolicitud();
@@ -871,7 +918,7 @@ public class ContratacionRenta implements IContratacionRenta {
     }
 
     // ================================================================ DTO que arma el control
-    // La contratación con lo que decidió el cliente; qué accesorios entran y el estado los responde el negocio simulado
+    // La contratación con lo que decidió el cliente
     private ContratacionRentaDTO armarContratacion(DecisionClienteDTO decision) {
         ContratacionRentaDTO contratacion = new ContratacionRentaDTO();
         contratacion.setFolioSolicitud(solicitudActual.getFolio());
@@ -879,17 +926,18 @@ public class ContratacionRenta implements IContratacionRenta {
         contratacion.setFechaInicio(solicitudActual.getPeriodo().getFechaInicio());
         contratacion.setFechaFin(solicitudActual.getPeriodo().getFechaFin());
         contratacion.setUnidad(solicitudActual.getUnidadSeleccionada());
-        contratacion.setEstado(negocio.estadoContratacion(decision.getTipoDecision()));
+        contratacion.setEstado(subsistemaAdminCon.estadoContratacion(decision.getTipoDecision()));
         EquipoDTO equipo = equipoRecomendado();
-        contratacion.setTarifaAcordada(negocio.tarifaDiaria(equipo));
-        contratacion.setAccesorios(negocio.accesoriosAceptados(decision.getTipoDecision(), equipo.getAccesorios()));
-        contratacion.setDepositoGarantia(negocio.depositoGarantia(solicitudActual.getRequisitos()));
+        contratacion.setTarifaAcordada(subsistemaAdminCon.tarifaDiaria(equipo));
+        contratacion.setAccesorios(subsistemaAdminCon.accesoriosAceptados(decision.getTipoDecision(), equipo.getAccesorios()));
+        contratacion.setDepositoGarantia(subsistemaAdminCon.depositoGarantia(solicitudActual.getRequisitos()));
         return contratacion;
     }
 
     // Los importes de la contratación (solo con los accesorios que aceptó el cliente)
     private CotizacionDTO cotizacionDe(ContratacionRentaDTO contratacion) {
-        CotizacionDTO cotizacion = negocio.cotizar(equipoRecomendado(), solicitudActual.getPeriodo().getDiasRenta(), contratacion.getAccesorios());
+        CotizacionDTO cotizacion = subsistemaAdminCon.generarCotizacion(solicitudActual.getFolio(), equipoRecomendado(),
+                solicitudActual.getPeriodo().getDiasRenta(), contratacion.getAccesorios());
         cotizacion.setFolioSolicitud(solicitudActual.getFolio());
         cotizacion.setDepositoGarantia(contratacion.getDepositoGarantia());
         return cotizacion;
@@ -935,13 +983,16 @@ public class ContratacionRenta implements IContratacionRenta {
     // Antes de formalizar se vuelve a preguntar si la unidad elegida sigue libre
     private boolean unidadSigueLibre() {
         UnidadFisicaDTO elegida = solicitudActual.getUnidadSeleccionada();
-        if (elegida == null) {
+        EquipoDTO equipo = equipoRecomendado();
+        if (elegida == null || equipo == null) {
             return false;
         }
-        List<UnidadFisicaDTO> registrada = new ArrayList<>();
-        UnidadFisicaDTO enAlmacen = almacen.buscarUnidadPorId(elegida.getIdUnidad());
-        registrada.add(enAlmacen == null ? elegida : enAlmacen);
-        return negocio.estaDisponible(negocio.disponibilidad(registrada, solicitudActual.getPeriodo()).get(0));
+        for (UnidadFisicaDTO unidad : subsistemaAdminCon.verificarDisponibilidadUnidades(equipo, solicitudActual.getPeriodo())) {
+            if (Objects.equals(unidad.getIdUnidad(), elegida.getIdUnidad())) {
+                return subsistemaAdminCon.estaDisponible(unidad);
+            }
+        }
+        return false;
     }
 
     // ---------------------------------------------------------------- evaluación técnica
@@ -967,16 +1018,6 @@ public class ContratacionRenta implements IContratacionRenta {
             pedido.setEvaluacion(new EvaluacionTecnicaDTO());
         }
         return pedido.getEvaluacion();
-    }
-
-    // Si se vuelve a elegir el mismo equipo se queda el que ya estaba, con los accesorios que ya
-    // se habían propuesto; si es otro, se toma del catálogo del almacén
-    private EquipoDTO conservar(EquipoDTO anterior, EquipoDTO elegido) {
-        if (anterior != null && Objects.equals(anterior.getIdEquipo(), elegido.getIdEquipo())) {
-            return anterior;
-        }
-        EquipoDTO delCatalogo = equipoDelCatalogo(elegido.getIdEquipo());
-        return delCatalogo == null ? elegido : delCatalogo;
     }
 
     // Por qué no se queda el equipo que pidió el cliente (null si sí cumple)
@@ -1065,6 +1106,18 @@ public class ContratacionRenta implements IContratacionRenta {
         for (EquipoDTO e : subsistemaAdminCon.buscarEquipo("")) {
             if (Objects.equals(e.getIdEquipo(), id)) {
                 return e;
+            }
+        }
+        return null;
+    }
+
+    private EquipoDTO equipoPorId(List<EquipoDTO> equipos, Long id) {
+        if (equipos == null || id == null) {
+            return null;
+        }
+        for (EquipoDTO equipo : equipos) {
+            if (equipo != null && Objects.equals(equipo.getIdEquipo(), id)) {
+                return equipo;
             }
         }
         return null;

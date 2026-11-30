@@ -10,6 +10,7 @@ public enum Mensaje {
     FALTAN_DATOS_SESION("Error de Inicio de Sesión", "Falta capturar: %s."),
     CORREO_SESION_INVALIDO("Error de Inicio de Sesión", "El correo no tiene un formato válido (por ejemplo julianmar12@gmail.com)."),
     CONTRASENIA_CORTA("Error de Inicio de Sesión", "La contraseña debe tener al menos 8 caracteres."),
+    CREDENCIALES_INCORRECTAS("Error de Inicio de Sesión", "El correo o la contraseña no son correctos."),
     SESION_INICIADA("Inicio de Sesión", "Inicio de Sesión Exitoso."),
 
     // Clientes
@@ -65,6 +66,7 @@ public enum Mensaje {
 
     // Cotización, requisitos y decisión del cliente
     FALTA_EQUIPO_Y_PERIODO("Cotización", "Primero hay que elegir el equipo recomendado y el periodo."),
+    EQUIPO_SIN_TARIFA("Cotización", "El equipo %s no tiene una tarifa registrada."),
     REQUISITOS_PENDIENTES("Requisitos de la renta", "Hay requisitos obligatorios pendientes: la renta no puede continuar."),
     REQUISITOS_VALIDADOS("Requisitos de la renta", "Requisitos validados con éxito.\nLa renta puede continuar a su confirmación."),
     FALTA_MOTIVO_RECHAZO("Motivo del rechazo", "Favor de escribir el motivo del rechazo."),

@@ -80,7 +80,7 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     private void cargarCatalogo() {
         EquipoEntidad jcb = new EquipoEntidad(1L, "JCB", "Retroexcavadora JCB",109.0, null, null, null, null, new ArrayList<>());
         EquipoEntidad cat320 = new EquipoEntidad(2L, "CAT", "Excavadora CAT 320", null, null, null, null, 1500.0, accesoriosExcavadora());
-        EquipoEntidad cat336 = new EquipoEntidad(3L, "CAT", "Excavadora CAT 336", null, null, null, null, null, accesoriosExcavadora());
+        EquipoEntidad cat336 = new EquipoEntidad(3L, "CAT", "Excavadora CAT 336", null, null, null, null, 1500.0, accesoriosExcavadora());
         catalogoEquipos.add(jcb);
         catalogoEquipos.add(cat320);
         catalogoEquipos.add(cat336);

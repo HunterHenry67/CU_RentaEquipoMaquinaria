@@ -6,6 +6,7 @@ package Subsistema;
 
 import Excepciones.NegocioException;
 import java.util.List;
+import java.util.Map;
 import objetosdto.AccesorioDTO;
 import objetosdto.ClienteDTO;
 import objetosdto.ContratacionRentaDTO;
@@ -15,6 +16,7 @@ import objetosdto.EquipoDTO;
 import objetosdto.EquipoSolicitadoDTO;
 import objetosdto.EvaluacionTecnicaDTO;
 import objetosdto.PeriodoSolicitadoDTO;
+import objetosdto.OrdenEntregaDTO;
 import objetosdto.RequerimientoTecnicoDTO;
 import objetosdto.RequisitoRentaDTO;
 import objetosdto.ResultadoCancelacionDTO;
@@ -64,6 +66,36 @@ public interface IAdminContratacionRenta {
     public abstract EquipoSolicitadoDTO recuperarEquipoSeleccionado();
     
     public abstract ContratacionRentaDTO registrarContratacion(ContratacionRentaDTO contratacion)throws NegocioException;
+
+    public abstract Map<EquipoDTO, String> buscarEquiposCompatibles(List<RequerimientoTecnicoDTO> requerimientos) throws NegocioException;
+
+    public abstract List<EquipoDTO> buscarEquipoCompatibles(List<RequerimientoTecnicoDTO> requerimientos) throws NegocioException;
+
+    public abstract boolean agregarEquipoEvaluacion(String folio, EquipoDTO equipo, boolean esRecomendado) throws NegocioException;
+
+    public abstract List<EquipoDTO> obtenerAccesoriosDisponibles(String folio) throws NegocioException;
+
+    public abstract boolean registrarSeleccionAccesorios(String folio, List<AccesorioDTO> accesorios) throws NegocioException;
+
+    public abstract EvaluacionTecnicaDTO terminarEvaluacion(String folio) throws NegocioException;
+
+    public abstract List<AccesorioDTO> obtenerAccesoriosPropuestos(EquipoDTO equipo, List<AccesorioDTO> elegidos);
+
+    public abstract boolean estaDisponible(UnidadFisicaDTO unidad);
+
+    public abstract UnidadFisicaDTO ocuparUnidad(UnidadFisicaDTO unidad, PeriodoSolicitadoDTO periodo) throws NegocioException;
+
+    public abstract double tarifaDiaria(EquipoDTO equipo);
+
+    public abstract CotizacionDTO generarCotizacion(String folio, EquipoDTO equipo, int dias, List<AccesorioDTO> accesorios);
+
+    public abstract Double depositoGarantia(List<RequisitoRentaDTO> requisitos);
+
+    public abstract List<AccesorioDTO> accesoriosAceptados(String tipoDecision, List<AccesorioDTO> propuestos);
+
+    public abstract String estadoContratacion(String tipoDecision);
+
+    public abstract OrdenEntregaDTO crearOrdenEntrega(SolicitudRentaDTO solicitud, ContratacionRentaDTO contratacion) throws NegocioException;
         
     
 }

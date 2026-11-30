@@ -13,7 +13,7 @@ import javax.swing.UIManager;
 import presentacion.control.ContratacionRenta;
 import presentacion.control.CoordinadorAplicacion;
 import presentacion.control.IContratacionRenta;
-import presentacion.simulacion.NegocioSimulado;
+import subsistemaInicioSesion.SubsistemaInicioSesion;
 import presentacion.vistas.AnalisisRequerimientoFrame;
 import presentacion.vistas.BusquedaEquipoFrame;
 import presentacion.vistas.CalendarioUnidadFrame;
@@ -70,14 +70,13 @@ public class Main {
     }
 
     /**
-     * Arma la capa de presentación. El Control de Aplicación usa el almacén temporal y el negocio
-     * simulado; cada ventana recibe el control para pedirle lo que necesite, y el Coordinador de
+     * Arma la capa de presentación. El Control de Aplicación usa los subsistemas; cada ventana recibe el control para pedirle lo que necesite, y el Coordinador de
      * Aplicación recibe las ventanas para mostrarlas. El control le pide al coordinador cada cambio.
      */
     public static IContratacionRenta iniciar() {
         IAlmacenTemporal almacen = new AlmacenTemporal();
         IAdminContratacionRenta subsistema = new AdminContratacionRenta(almacen);
-        ContratacionRenta control = new ContratacionRenta(almacen, new NegocioSimulado(), subsistema);
+        ContratacionRenta control = new ContratacionRenta(almacen, subsistema, new SubsistemaInicioSesion());
         CoordinadorAplicacion coordinador = new CoordinadorAplicacion(
                 new InicioSesionFrame(control),
                 new MenuPrincipalFrame(control),
