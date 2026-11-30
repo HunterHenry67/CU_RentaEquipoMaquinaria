@@ -12,6 +12,7 @@ import almacentemporal.IAlmacenTemporal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import objetosdto.AccesorioDTO;
 import objetosdto.ClienteDTO;
 import objetosdto.ContratacionRentaDTO;
@@ -21,6 +22,7 @@ import objetosdto.EquipoDTO;
 import objetosdto.EquipoSolicitadoDTO;
 import objetosdto.EvaluacionTecnicaDTO;
 import objetosdto.PeriodoSolicitadoDTO;
+import objetosdto.OrdenEntregaDTO;
 import objetosdto.RequerimientoTecnicoDTO;
 import objetosdto.RequisitoRentaDTO;
 import objetosdto.ResultadoCancelacionDTO;
@@ -147,6 +149,56 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     @Override
     public ContratacionRentaDTO registrarContratacion(ContratacionRentaDTO contratacion) throws NegocioException {
         return gestorContratacion.registarContratacion(contratacion);
+    }
+
+    @Override
+    public Map<EquipoDTO, String> buscarEquiposCompatibles(List<RequerimientoTecnicoDTO> requerimientos) {
+        return gestorDisponibilidad.buscarCompatibles(requerimientos);
+    }
+
+    @Override
+    public List<AccesorioDTO> obtenerAccesoriosPropuestos(EquipoDTO equipo, List<AccesorioDTO> elegidos) {
+        return gestorDisponibilidad.accesoriosPropuestos(equipo, elegidos);
+    }
+
+    @Override
+    public boolean estaDisponible(UnidadFisicaDTO unidad) {
+        return gestorDisponibilidad.estaDisponible(unidad);
+    }
+
+    @Override
+    public UnidadFisicaDTO ocuparUnidad(UnidadFisicaDTO unidad, PeriodoSolicitadoDTO periodo) throws NegocioException {
+        return gestorDisponibilidad.ocupar(unidad, periodo);
+    }
+
+    @Override
+    public double tarifaDiaria(EquipoDTO equipo) {
+        return gestorCotizacion.tarifaDiaria(equipo);
+    }
+
+    @Override
+    public CotizacionDTO generarCotizacion(String folio, EquipoDTO equipo, int dias, List<AccesorioDTO> accesorios) {
+        return gestorCotizacion.calcularCotizacion(folio, equipo, dias, accesorios);
+    }
+
+    @Override
+    public Double depositoGarantia(List<RequisitoRentaDTO> requisitos) {
+        return gestorCotizacion.depositoGarantia(requisitos);
+    }
+
+    @Override
+    public List<AccesorioDTO> accesoriosAceptados(String tipoDecision, List<AccesorioDTO> propuestos) {
+        return gestorContratacion.accesoriosAceptados(tipoDecision, propuestos);
+    }
+
+    @Override
+    public String estadoContratacion(String tipoDecision) {
+        return gestorContratacion.estadoContratacion(tipoDecision);
+    }
+
+    @Override
+    public OrdenEntregaDTO crearOrdenEntrega(SolicitudRentaDTO solicitud, ContratacionRentaDTO contratacion) throws NegocioException {
+        return gestorContratacion.crearOrdenEntrega(solicitud, contratacion);
     }
 
 }

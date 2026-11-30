@@ -20,9 +20,12 @@ import objetosdto.CotizacionDTO;
 import objetosdto.DetalleCotizacionDTO;
 import objetosdto.EquipoDTO;
 import objetosdto.EquipoSolicitadoDTO;
+import objetosdto.RequisitoRentaDTO;
 import objetosdto.SolicitudRentaDTO;
 
 public class GestorCotizacion {
+
+    private static final double IVA = 0.16;
 
     private ISolicitudRentaBO solicitudBO;
     private IAlmacenTemporal almacenTemporal;
@@ -44,6 +47,51 @@ public class GestorCotizacion {
         }
         return null;
         
+    }
+
+    public double tarifaDiaria(EquipoDTO equipo) {
+        if (equipo == null || equipo.getCostoDiario() == null || equipo.getCostoDiario() <= 0) {
+            String modelo = equipo == null ? "seleccionado" : equipo.getModelo();
+            throw new IllegalStateException("El equipo " + modelo + " no tiene una tarifa registrada.");
+        }
+        return equipo.getCostoDiario();
+    }
+
+    public CotizacionDTO calcularCotizacion(String folio, EquipoDTO equipo, int dias, List<AccesorioDTO> accesorios) {
+        if (folio == null || folio.isBlank() || equipo == null || dias <= 0) {
+            throw new IllegalArgumentException("El folio, el equipo y los días de renta son necesarios para cotizar.");
+        }
+        double tarifa = tarifaDiaria(equipo);
+        double subtotal = tarifa * dias;
+        List<DetalleCotizacionDTO> detalles = new ArrayList<>();
+        detalles.add(new DetalleCotizacionDTO("Equipo", equipo.getModelo(), dias, tarifa, subtotal, equipo, null));
+        if (accesorios != null) {
+            for (AccesorioDTO accesorio : accesorios) {
+                if (accesorio == null) {
+                    continue;
+                }
+                double costo = accesorio.getCostoRenta() == null ? 0 : accesorio.getCostoRenta();
+                detalles.add(new DetalleCotizacionDTO("Accesorio", accesorio.getNombre(), 1, costo, costo, null, accesorio));
+                subtotal += costo;
+            }
+        }
+        double iva = subtotal * IVA;
+        CotizacionDTO cotizacion = new CotizacionDTO(null, LocalDate.now(), null, subtotal, iva, subtotal + iva, detalles, null);
+        cotizacion.setFolioSolicitud(folio.trim());
+        return cotizacion;
+    }
+
+    public Double depositoGarantia(List<RequisitoRentaDTO> requisitos) {
+        Double deposito = null;
+        if (requisitos == null) {
+            return null;
+        }
+        for (RequisitoRentaDTO requisito : requisitos) {
+            if (requisito != null && requisito.getMonto() != null) {
+                deposito = requisito.getMonto();
+            }
+        }
+        return deposito;
     }
 
     public List<DetalleCotizacionDTO> calcularDetalle(SolicitudRentaDTO solicitud) throws NegocioException {

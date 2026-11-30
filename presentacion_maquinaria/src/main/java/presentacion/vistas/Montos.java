@@ -82,7 +82,7 @@ public class Montos {
         return nombres.length() == 0 ? "Ninguno" : nombres.toString();
     }
 
-    // El depósito que el control puso en la cotización (respuesta del negocio simulado)
+    // El depósito que corresponde al requisito de garantía de la solicitud
     public static double deposito(CotizacionDTO cotizacion) {
         return cotizacion == null || cotizacion.getDepositoGarantia() == null ? 0 : cotizacion.getDepositoGarantia();
     }
