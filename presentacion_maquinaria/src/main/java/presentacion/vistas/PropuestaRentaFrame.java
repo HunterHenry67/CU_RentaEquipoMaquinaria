@@ -619,11 +619,19 @@ public class PropuestaRentaFrame extends javax.swing.JFrame {
 
     private void btnAceptarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAceptarActionPerformed
         // antes de la orden se revisan las condiciones de la contratación
-        contratacionRenta.pasarDatosDecisionCliente(new DecisionClienteDTO(LocalDate.now(), "ACEPTA", "Acepta la propuesta completa"));
+        DecisionClienteDTO decision = new DecisionClienteDTO();
+        decision.setTipoDecision("ACEPTA");
+        decision.setFechaDecision(LocalDate.now());
+        decision.setObservaciones("Propuesta aceptada por el cliente.");
+        contratacionRenta.pasarDatosDecisionCliente(decision);
     }//GEN-LAST:event_btnAceptarActionPerformed
 
     private void btnAceptarParcialActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAceptarParcialActionPerformed
-        contratacionRenta.abrirPropuestaPendiente();
+        DecisionClienteDTO decision = new DecisionClienteDTO();
+        decision.setTipoDecision("ACEPTA PARCIAL");
+        decision.setFechaDecision(LocalDate.now());
+        decision.setObservaciones("Aceptación parcial sin accesorios opcionales.");
+        contratacionRenta.pasarDatosDecisionCliente(decision);
     }//GEN-LAST:event_btnAceptarParcialActionPerformed
 
     private void btnRechazarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRechazarActionPerformed

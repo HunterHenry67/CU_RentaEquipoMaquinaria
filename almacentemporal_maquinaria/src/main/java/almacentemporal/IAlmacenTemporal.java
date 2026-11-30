@@ -10,7 +10,8 @@ import Entidades.SolicitudRentaEntidad;
 import java.util.List;
 import objetosdto.ContratacionRentaDTO;
 import objetosdto.CotizacionDTO;
-import objetosdto.EquipoDTO;
+import objetosdto.DecisionClienteDTO;
+import objetosdto.OrdenEntregaDTO;
 import objetosdto.RequisitoRentaDTO;
 import objetosdto.UnidadFisicaDTO;
 
@@ -76,5 +77,9 @@ public interface IAlmacenTemporal {
     public abstract List<RequisitoRentaDTO> obtenerRequisitosRenta();
     
     public abstract void actualizarContratacion(ContratacionRentaDTO contratacion);
+    
+    public void guardarDecision(DecisionClienteDTO decision);
+    public void guardarContratacion(ContratacionRentaDTO contratacion);
+    public void guardarOrdenEntrega(OrdenEntregaDTO orden);
 
 }

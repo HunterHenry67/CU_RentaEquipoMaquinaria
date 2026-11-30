@@ -50,6 +50,8 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     private final List<SolicitudRentaEntidad> solicitudes = new ArrayList<>();
     private final List<CotizacionDTO> cotizaciones = new ArrayList<>();
     private final List<ContratacionRentaDTO> contrataciones = new ArrayList<>();
+    private final List<DecisionClienteDTO> decisiones = new ArrayList<>();
+    private final List<OrdenEntregaDTO> ordenesEntrega = new ArrayList<>();
     private int siguienteNumeroFolio = 89241;
 
     public AlmacenTemporal() {
@@ -494,6 +496,27 @@ public class AlmacenTemporal implements IAlmacenTemporal {
                 contrataciones.set(i, copia(contratacion));
                 return;
             }
+        }
+    }
+
+    @Override
+    public void guardarDecision(DecisionClienteDTO decision) {
+        if (decision != null) {
+            decisiones.add(decision);
+        }    
+    }
+
+    @Override
+    public void guardarContratacion(ContratacionRentaDTO contratacion) {
+        if (contratacion != null) {
+            contrataciones.add(contratacion);
+        }
+    }
+
+    @Override
+    public void guardarOrdenEntrega(OrdenEntregaDTO orden) {
+        if (orden != null) {
+            ordenesEntrega.add(orden);
         }
     }
 }

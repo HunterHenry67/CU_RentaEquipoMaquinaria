@@ -10,7 +10,6 @@ import BOs.EquipoBO;
 import BOs.SolicitudRentaBO;
 import Excepciones.NegocioException;
 import almacentemporal.IAlmacenTemporal;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +32,7 @@ import objetosdto.SolicitudRentaDTO;
 import objetosdto.UnidadFisicaDTO;
 import BOs.IUnidadFisicaBO;
 import BOs.UnidadFisicaBO;
+import objetosdto.OrdenEntregaDTO;
 
 /**
  *
@@ -158,7 +158,11 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
 
     @Override
     public boolean aceptarPropuestaRenta(SolicitudRentaDTO solicitud, CotizacionDTO cotizacion) throws NegocioException {
-        return gestorContratacion.registrarDecision(solicitud.getFolio(), cotizacion.getDecision());
+        boolean decisionGuardada = gestorContratacion.registrarDecision(solicitud.getFolio(), cotizacion.getDecision());
+    if (!decisionGuardada) {
+        return false;
+    }
+    return gestorContratacion.crearContratacion(solicitud.getFolio(), solicitud.getUnidadSeleccionada()) != null;
     }
 
     @Override
@@ -168,7 +172,16 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
 
     @Override
     public boolean generarOrdenEntrega(SolicitudRentaDTO solicitud, ContratacionRentaDTO contratacion) throws NegocioException {
-        return gestorContratacion.construirOrden(contratacion, LocalDate.MIN, "", solicitud.getDireccionObra()) != null;
+        OrdenEntregaDTO orden = gestorContratacion.construirOrden(
+                contratacion,
+                contratacion.getFechaInicio(),
+                "08:00 - 12:00 hrs",
+                solicitud.getDireccionObra()
+        );
+        if (orden == null) {
+            return false;
+        }
+        return gestorContratacion.guardarOrden(orden) != null;
     }
 
     @Override
