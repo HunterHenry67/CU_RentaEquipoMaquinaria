@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import objetosdto.AccesorioDTO;
@@ -140,21 +141,31 @@ class GestorDisponibilidad {
 
     // Cada unidad del equipo con su estado en el periodo y solo las ocupaciones que caen en él
     public List<UnidadFisicaDTO> unidadesLibres(EquipoDTO equipo, PeriodoSolicitadoDTO periodo) {
+        if (equipo == null || periodo == null || periodo.getFechaInicio() == null || periodo.getFechaFin() == null
+                || periodo.getFechaFin().isBefore(periodo.getFechaInicio())) {
+            throw new IllegalArgumentException("El equipo y un periodo válido son necesarios para consultar disponibilidad.");
+        }
         List<UnidadFisicaDTO> unidades = unidadFisicaBO.obtenerUnidadesDeEquipo(equipo.getIdEquipo());
-        if (unidades.isEmpty()) {
+        if (unidades == null || unidades.isEmpty()) {
             throw new IllegalArgumentException("El equipo " + equipo.getModelo() + " no tiene unidades registradas.");
         }
         for (UnidadFisicaDTO unidad : unidades) {
             List<OcupacionUnidadDTO> enElPeriodo = ocupacionesEnPeriodo(unidad, periodo);
             unidad.setOcupaciones(enElPeriodo);
-            unidad.setEstadoUnidad(estadoEnPeriodo(enElPeriodo));
+            unidad.setEstadoUnidad(estadoEnPeriodo(unidad, enElPeriodo));
         }
         return unidades;
     }
 
     private List<OcupacionUnidadDTO> ocupacionesEnPeriodo(UnidadFisicaDTO unidad, PeriodoSolicitadoDTO periodo) {
         List<OcupacionUnidadDTO> enElPeriodo = new ArrayList<>();
+        if (unidad == null || unidad.getOcupaciones() == null) {
+            return enElPeriodo;
+        }
         for (OcupacionUnidadDTO ocupacion : unidad.getOcupaciones()) {
+            if (ocupacion == null || ocupacion.getFechaInicio() == null || ocupacion.getFechaFin() == null || ocupacionCancelada(ocupacion)) {
+                continue;
+            }
             if (!ocupacion.getFechaFin().isBefore(periodo.getFechaInicio()) && !ocupacion.getFechaInicio().isAfter(periodo.getFechaFin())) {
                 enElPeriodo.add(ocupacion);
             }
@@ -162,20 +173,39 @@ class GestorDisponibilidad {
         return enElPeriodo;
     }
 
-    private String estadoEnPeriodo(List<OcupacionUnidadDTO> ocupaciones) {
+    private String estadoEnPeriodo(UnidadFisicaDTO unidad, List<OcupacionUnidadDTO> ocupaciones) {
+        if (unidadEnMantenimiento(unidad)) {
+            return "En mantenimiento";
+        }
         if (ocupaciones.isEmpty()) {
             return "Disponible";
         }
         for (OcupacionUnidadDTO ocupacion : ocupaciones) {
-            if (ocupacion.getMotivoOcupacion() != null && ocupacion.getMotivoOcupacion().startsWith("Mantenimiento")) {
+            if (ocupacion.getMotivoOcupacion() != null && ocupacion.getMotivoOcupacion().trim().toLowerCase(Locale.ROOT).startsWith("mantenimiento")) {
                 return "En mantenimiento";
             }
         }
         return "Ocupada";
     }
 
+    private boolean unidadEnMantenimiento(UnidadFisicaDTO unidad) {
+        return unidad != null && unidad.getEstadoUnidad() != null
+                && "En mantenimiento".equalsIgnoreCase(unidad.getEstadoUnidad().trim());
+    }
+
+    private boolean ocupacionCancelada(OcupacionUnidadDTO ocupacion) {
+        String estado = ocupacion.getEstadoOcupacion();
+        if (estado == null) {
+            return false;
+        }
+        String normalizado = estado.trim();
+        return "Cancelada".equalsIgnoreCase(normalizado) || "Cancelado".equalsIgnoreCase(normalizado)
+                || "Rechazada".equalsIgnoreCase(normalizado) || "Rechazado".equalsIgnoreCase(normalizado);
+    }
+
     public boolean estaDisponible(UnidadFisicaDTO unidad) {
-        return unidad != null && "Disponible".equals(unidad.getEstadoUnidad());
+        return unidad != null && unidad.getEstadoUnidad() != null
+                && "Disponible".equalsIgnoreCase(unidad.getEstadoUnidad().trim());
     }
 
     public UnidadFisicaDTO ocupar(UnidadFisicaDTO unidad, PeriodoSolicitadoDTO periodo) {

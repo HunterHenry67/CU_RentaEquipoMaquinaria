@@ -53,11 +53,20 @@ class GestorClientes {
 
     // Con un requisito obligatorio pendiente la renta no puede continuar
     public boolean cumpleRequisitos(List<RequisitoRentaDTO> requisitos) {
-        if (requisitos != null) {
-            for (RequisitoRentaDTO requisito : requisitos) {
-                if (Boolean.TRUE.equals(requisito.getEsObligatorio()) && "Pendiente".equals(requisito.getEstadoRequisito())) {
-                    return false;
-                }
+        if (requisitos == null) {
+            return false;
+        }
+        for (RequisitoRentaDTO requisito : requisitos) {
+            if (requisito == null) {
+                return false;
+            }
+            if (!Boolean.TRUE.equals(requisito.getEsObligatorio())) {
+                continue;
+            }
+            String estado = requisito.getEstadoRequisito();
+            if (estado == null || estado.isBlank() || "Pendiente".equalsIgnoreCase(estado.trim())
+                    || "No cumplido".equalsIgnoreCase(estado.trim()) || "Rechazado".equalsIgnoreCase(estado.trim())) {
+                return false;
             }
         }
         return true;
