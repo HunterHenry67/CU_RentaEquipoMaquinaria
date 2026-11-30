@@ -11,6 +11,7 @@ package Entidades;
 public class EquipoSolicitadoEntidad {
     private String descripcionEquipo;
     private Integer cantidad;
+    private EvaluacionTecnicaEntidad evaluacion;
 
     public EquipoSolicitadoEntidad() {
     }
@@ -29,6 +30,14 @@ public class EquipoSolicitadoEntidad {
 
     public void setCantidad(Integer cantidad) {
         this.cantidad = cantidad;
+    }
+
+    public EvaluacionTecnicaEntidad getEvaluacion() {
+        return evaluacion;
+    }
+
+    public void setEvaluacion(EvaluacionTecnicaEntidad evaluacion) {
+        this.evaluacion = evaluacion;
     }
     
     

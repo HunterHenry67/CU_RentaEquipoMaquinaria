@@ -5,12 +5,14 @@
 package Mappers;
 
 import Entidades.EquipoSolicitadoEntidad;
+import Entidades.RequerimientoTecnicoEntidad;
 import Entidades.RequisitosRentaEntidad;
 import Entidades.SolicitudRentaEntidad;
 import java.util.ArrayList;
 import java.util.List;
 import objetosdto.EquipoSolicitadoDTO;
 import objetosdto.PeriodoSolicitadoDTO;
+import objetosdto.RequerimientoTecnicoDTO;
 import objetosdto.RequisitoRentaDTO;
 import objetosdto.SolicitudRentaDTO;
 
@@ -46,10 +48,18 @@ public class SolicitudRentaMapper {
                 EquipoSolicitadoEntidad equipoEntidad = new EquipoSolicitadoEntidad();
                 equipoEntidad.setDescripcionEquipo(equipo.getDescripcionEquipo());
                 equipoEntidad.setCantidad(equipo.getCantidad());
+                equipoEntidad.setEvaluacion(EvaluacionTecnicaMapper.aEntidad(equipo.getEvaluacion()));
                 equipos.add(equipoEntidad);
             }
         }
         entidad.setEquiposSolicitados(equipos);
+        List<RequerimientoTecnicoEntidad> requerimientos = new ArrayList<>();
+        if (dto.getRequerimientos() != null) {
+            for (RequerimientoTecnicoDTO requerimiento : dto.getRequerimientos()) {
+                requerimientos.add(RequerimientoTecnicoMapper.aEntidad(requerimiento));
+            }
+        }
+        entidad.setRequerimientos(requerimientos);
         List<RequisitosRentaEntidad> requisitos = new ArrayList<>();
         if (dto.getRequisitos() != null) {
             for (RequisitoRentaDTO requisito : dto.getRequisitos()) {
@@ -91,10 +101,18 @@ public class SolicitudRentaMapper {
                 EquipoSolicitadoDTO equipo = new EquipoSolicitadoDTO();
                 equipo.setDescripcionEquipo(equipoEntidad.getDescripcionEquipo());
                 equipo.setCantidad(equipoEntidad.getCantidad());
+                equipo.setEvaluacion(EvaluacionTecnicaMapper.aDTO(equipoEntidad.getEvaluacion()));
                 equipos.add(equipo);
             }
         }
         dto.setEquiposSolicitados(equipos);
+        List<RequerimientoTecnicoDTO> requerimientos = new ArrayList<>();
+        if (solicitudRenta.getRequerimientos() != null) {
+            for (RequerimientoTecnicoEntidad requerimiento : solicitudRenta.getRequerimientos()) {
+                requerimientos.add(RequerimientoTecnicoMapper.aDTO(requerimiento));
+            }
+        }
+        dto.setRequerimientos(requerimientos);
         List<RequisitoRentaDTO> requisitos = new ArrayList<>();
         if (solicitudRenta.getRequisitos() != null) {
             for (RequisitosRentaEntidad requisitoEntidad : solicitudRenta.getRequisitos()) {

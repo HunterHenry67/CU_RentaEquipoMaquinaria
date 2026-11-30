@@ -64,6 +64,16 @@ public class GestorSolicitud {
         SolicitudRentaDTO solicitud = temporal.get(folioNormalizado);
         return solicitud != null ? solicitud : solicitudBO.buscarPorFolio(folioNormalizado);
     }
+
+    public synchronized void guardarSolicitudFormalizada(SolicitudRentaDTO solicitud) {
+        SolicitudRentaDTO guardada = solicitudBO.buscarPorFolio(solicitud.getFolio());
+        if (guardada == null) {
+            solicitud.setIdSolicitud(solicitudBO.registrarSolicitud(solicitud).getIdSolicitud());
+            return;
+        }
+        solicitud.setIdSolicitud(guardada.getIdSolicitud());
+        solicitudBO.actualizar(solicitud);
+    }
     
 
     public boolean agregarEquipo(String folio, EquipoSolicitadoDTO equipo) throws NegocioException {

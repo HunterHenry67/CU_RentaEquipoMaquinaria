@@ -73,34 +73,10 @@ public class EquipoMapper {
     }
 
     public static AccesorioEntidad accesorioEntidad(AccesorioDTO dto) {
-        if (dto == null) {
-            return null;
-        }
-
-        AccesorioEntidad entidad = new AccesorioEntidad();
-
-        entidad.setIdAccesorio(dto.getIdAccesorio());
-        entidad.setNombre(dto.getNombre());
-        entidad.setTipo(dto.getTipo());
-        entidad.setCostoRenta(dto.getCostoRenta());
-        entidad.setEsObligatorio(dto.getEsObligatorio());
-
-        return entidad;
+        return AccesorioMapper.aEntidad(dto);
     }
 
     public static AccesorioDTO accesorioDTO(AccesorioEntidad accesorio) {
-        if (accesorio == null) {
-            return null;
-        }
-
-        AccesorioDTO dto = new AccesorioDTO();
-
-        dto.setIdAccesorio(accesorio.getIdAccesorio());
-        dto.setNombre(accesorio.getNombre());
-        dto.setTipo(accesorio.getTipo());
-        dto.setCostoRenta(accesorio.getCostoRenta());
-        dto.setEsObligatorio(accesorio.getEsObligatorio());
-
-        return dto;
+        return AccesorioMapper.aDTO(accesorio);
     }
 }

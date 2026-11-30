@@ -234,6 +234,11 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     }
 
     @Override
+    public void guardarEvaluacionFormalizada(SolicitudRentaDTO solicitud) {
+        gestorSolicitud.guardarSolicitudFormalizada(solicitud);
+    }
+
+    @Override
     public List<AccesorioDTO> obtenerAccesoriosPropuestos(EquipoDTO equipo, List<AccesorioDTO> elegidos) {
         return gestorDisponibilidad.accesoriosPropuestos(equipo, elegidos);
     }

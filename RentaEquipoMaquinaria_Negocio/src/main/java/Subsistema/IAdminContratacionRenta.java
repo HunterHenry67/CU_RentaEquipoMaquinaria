@@ -81,6 +81,8 @@ public interface IAdminContratacionRenta {
 
     public abstract EvaluacionTecnicaDTO terminarEvaluacion(String folio) throws NegocioException;
 
+    public abstract void guardarEvaluacionFormalizada(SolicitudRentaDTO solicitud);
+
     public abstract List<AccesorioDTO> obtenerAccesoriosPropuestos(EquipoDTO equipo, List<AccesorioDTO> elegidos);
 
     public abstract boolean estaDisponible(UnidadFisicaDTO unidad);

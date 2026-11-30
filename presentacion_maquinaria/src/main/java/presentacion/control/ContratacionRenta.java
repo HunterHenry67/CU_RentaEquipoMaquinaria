@@ -840,7 +840,7 @@ public class ContratacionRenta implements IContratacionRenta {
         }
         subsistemaAdminCon.ocuparUnidad(solicitudActual.getUnidadSeleccionada(), solicitudActual.getPeriodo());
         solicitudActual.setEstadoSolicitud("Formalizada");
-        guardarSolicitud();
+        subsistemaAdminCon.guardarEvaluacionFormalizada(solicitudActual);
         contratacionActual = almacen.buscarContratacionPorFolio(solicitudActual.getFolio());
         cotizacionContratacion = cotizacionDe(contratacionActual);
         coordinador.mostrarOrdenEntrega(solicitudActual, contratacionActual, cotizacionContratacion);
