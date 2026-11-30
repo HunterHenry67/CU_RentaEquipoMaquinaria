@@ -67,7 +67,17 @@ public interface IAdminContratacionRenta {
     
     public abstract ContratacionRentaDTO registrarContratacion(ContratacionRentaDTO contratacion)throws NegocioException;
 
-    public abstract Map<EquipoDTO, String> buscarEquiposCompatibles(List<RequerimientoTecnicoDTO> requerimientos);
+    public abstract Map<EquipoDTO, String> buscarEquiposCompatibles(List<RequerimientoTecnicoDTO> requerimientos) throws NegocioException;
+
+    public abstract List<EquipoDTO> buscarEquipoCompatibles(List<RequerimientoTecnicoDTO> requerimientos) throws NegocioException;
+
+    public abstract boolean agregarEquipoEvaluacion(String folio, EquipoDTO equipo, boolean esRecomendado) throws NegocioException;
+
+    public abstract List<EquipoDTO> obtenerAccesoriosDisponibles(String folio) throws NegocioException;
+
+    public abstract boolean registrarSeleccionAccesorios(String folio, List<AccesorioDTO> accesorios) throws NegocioException;
+
+    public abstract EvaluacionTecnicaDTO terminarEvaluacion(String folio) throws NegocioException;
 
     public abstract List<AccesorioDTO> obtenerAccesoriosPropuestos(EquipoDTO equipo, List<AccesorioDTO> elegidos);
 
