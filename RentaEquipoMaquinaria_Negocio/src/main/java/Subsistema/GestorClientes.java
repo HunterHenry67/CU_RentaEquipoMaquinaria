@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 import objetosdto.ClienteDTO;
 import objetosdto.ClienteEmpresaDTO;
-import objetosdto.RequisitoRentaDTO;
 
 /**
  *
@@ -87,16 +86,4 @@ public class GestorClientes {
         return true;
     }
 
-    
-    public boolean cumpleRequisitos(List<RequisitoRentaDTO> requisitos) {
-        if (requisitos == null) {
-            return false;
-        }
-        for (RequisitoRentaDTO requisito : requisitos) {
-            if (requisito.getEsObligatorio() && "Pendiente".equals(requisito.getEstadoRequisito())) {
-                return false;
-            }
-        }
-        return true;
-    }
 }

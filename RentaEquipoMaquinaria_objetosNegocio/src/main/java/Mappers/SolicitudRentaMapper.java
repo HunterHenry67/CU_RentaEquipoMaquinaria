@@ -5,11 +5,13 @@
 package Mappers;
 
 import Entidades.EquipoSolicitadoEntidad;
+import Entidades.RequisitosRentaEntidad;
 import Entidades.SolicitudRentaEntidad;
 import java.util.ArrayList;
 import java.util.List;
 import objetosdto.EquipoSolicitadoDTO;
 import objetosdto.PeriodoSolicitadoDTO;
+import objetosdto.RequisitoRentaDTO;
 import objetosdto.SolicitudRentaDTO;
 
 /**
@@ -48,6 +50,18 @@ public class SolicitudRentaMapper {
             }
         }
         entidad.setEquiposSolicitados(equipos);
+        List<RequisitosRentaEntidad> requisitos = new ArrayList<>();
+        if (dto.getRequisitos() != null) {
+            for (RequisitoRentaDTO requisito : dto.getRequisitos()) {
+                RequisitosRentaEntidad requisitoEntidad = new RequisitosRentaEntidad();
+                requisitoEntidad.setDescripcion(requisito.getDescripcion());
+                requisitoEntidad.setEsObligatorio(requisito.getEsObligatorio());
+                requisitoEntidad.setEstadoRequisito(requisito.getEstadoRequisito());
+                requisitoEntidad.setMonto(requisito.getMonto());
+                requisitos.add(requisitoEntidad);
+            }
+        }
+        entidad.setRequisitos(requisitos);
         return entidad;
     }
     
@@ -81,6 +95,18 @@ public class SolicitudRentaMapper {
             }
         }
         dto.setEquiposSolicitados(equipos);
+        List<RequisitoRentaDTO> requisitos = new ArrayList<>();
+        if (solicitudRenta.getRequisitos() != null) {
+            for (RequisitosRentaEntidad requisitoEntidad : solicitudRenta.getRequisitos()) {
+                RequisitoRentaDTO requisito = new RequisitoRentaDTO();
+                requisito.setDescripcion(requisitoEntidad.getDescripcion());
+                requisito.setEsObligatorio(requisitoEntidad.getEsObligatorio());
+                requisito.setEstadoRequisito(requisitoEntidad.getEstadoRequisito());
+                requisito.setMonto(requisitoEntidad.getMonto());
+                requisitos.add(requisito);
+            }
+        }
+        dto.setRequisitos(requisitos);
         return dto;
       
     }

@@ -5,6 +5,7 @@
 package Subsistema;
 
 import BOs.ClienteBO;
+import BOs.CotizacionBO;
 import BOs.EquipoBO;
 import BOs.SolicitudRentaBO;
 import Excepciones.NegocioException;
@@ -14,9 +15,11 @@ import java.util.ArrayList;
 import java.util.List;
 import objetosdto.AccesorioDTO;
 import objetosdto.ClienteDTO;
+import objetosdto.CondicionesRentaDTO;
 import objetosdto.ContratacionRentaDTO;
 import objetosdto.CotizacionDTO;
 import objetosdto.DecisionClienteDTO;
+import objetosdto.DetalleCotizacionDTO;
 import objetosdto.EquipoDTO;
 import objetosdto.EquipoSolicitadoDTO;
 import objetosdto.EvaluacionTecnicaDTO;
@@ -49,7 +52,7 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
         this.gestorClientes = new GestorClientes(clienteBO);
         this.gestorSolicitud = new GestorSolicitud(solcitudBO, equipoBO);
         this.gestorDisponibilidad = new GestorDisponibilidad(equipoBO, unidadFisicaBO);
-        this.gestorCotizacion = new GestorCotizacion(almacenTemp, solcitudBO);
+        this.gestorCotizacion = new GestorCotizacion(new CotizacionBO(almacenTemp));
         this.gestorContratacion = new GestorContratacion(almacenTemp, solcitudBO);
     }
 
@@ -115,13 +118,34 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     }
 
     @Override
-    public CotizacionDTO generarCotizacion(SolicitudRentaDTO solicitudRenta) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    public CotizacionDTO generarCotizacion(String folio) throws NegocioException {
+        SolicitudRentaDTO solicitud = gestorSolicitud.obtenerPorFolio(folio);
+        if (!gestorSolicitud.puedeCotizarse(solicitud)) {
+            throw new NegocioException("La solicitud no tiene propuesta o ya no se puede cotizar.");
+        }
+        EquipoDTO recomendado = solicitud.getEquiposSolicitados().get(0).getEvaluacion().getRecomendado();
+        CondicionesRentaDTO condiciones = gestorCotizacion.determinarCondiciones(recomendado, solicitud.getPeriodo(), recomendado.getAccesorios());
+        List<DetalleCotizacionDTO> detalles = gestorCotizacion.calcularDetalle(condiciones);
+        CotizacionDTO cotizacion = gestorCotizacion.calcularTotal(detalles);
+        Double deposito = null;
+        for (RequisitoRentaDTO requisito : gestorSolicitud.determinarRequisitos(solicitud)) {
+            if (requisito.getMonto() != null) {
+                deposito = requisito.getMonto();
+            }
+        }
+        cotizacion.setDepositoGarantia(deposito);
+        cotizacion = gestorCotizacion.guardar(solicitud.getFolio(), cotizacion);
+        gestorSolicitud.actualizarEstado(solicitud.getFolio(), "COTIZADA");
+        return cotizacion;
     }
 
     @Override
-    public boolean verificarRequisitosRenta(List<RequisitoRentaDTO> requisitos) {
-        return gestorClientes.cumpleRequisitos(requisitos);
+    public boolean verificarRequisitosRenta(String folio, List<RequisitoRentaDTO> requisitos) throws NegocioException {
+        SolicitudRentaDTO solicitud = gestorSolicitud.obtenerPorFolio(folio);
+        if (!gestorSolicitud.puedeVerificarRequisitos(solicitud)) {
+            throw new NegocioException("La solicitud todavía no está cotizada.");
+        }
+        return gestorSolicitud.registrarRequisitos(solicitud, requisitos);
     }
 
     @Override

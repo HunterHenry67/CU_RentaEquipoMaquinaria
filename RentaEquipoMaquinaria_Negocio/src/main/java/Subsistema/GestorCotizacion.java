@@ -4,182 +4,133 @@
  */
 package Subsistema;
 
+import BOs.ICotizacionBO;
+import Excepciones.NegocioException;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import objetosdto.AccesorioDTO;
+import objetosdto.CondicionesRentaDTO;
+import objetosdto.CotizacionDTO;
+import objetosdto.DetalleCotizacionDTO;
+import objetosdto.EquipoDTO;
+import objetosdto.PeriodoSolicitadoDTO;
+
 /**
  *
  * @author BALAMRUSH
  */
-import BOs.ISolicitudRentaBO;
-import Excepciones.NegocioException;
-import almacentemporal.IAlmacenTemporal;
-import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.List;
-import objetosdto.AccesorioDTO;
-import objetosdto.CotizacionDTO;
-import objetosdto.DetalleCotizacionDTO;
-import objetosdto.EquipoDTO;
-import objetosdto.EquipoSolicitadoDTO;
-import objetosdto.SolicitudRentaDTO;
-
 public class GestorCotizacion {
 
-    private ISolicitudRentaBO solicitudBO;
-    private IAlmacenTemporal almacenTemporal;
+    private static final double IVA = 0.16;
+    private static final int DIAS_VIGENCIA = 15;
 
-    public GestorCotizacion(IAlmacenTemporal almacenTemporal, ISolicitudRentaBO solicitudBO) {
-        this.almacenTemporal = almacenTemporal;
-        this.solicitudBO = solicitudBO;
-    }
-    // Este método está pendiente para quien lo vaya a hacer: TODO
-    public CotizacionDTO generarCotizacion(SolicitudRentaDTO solicitud, List<AccesorioDTO> accesorios) throws NegocioException {
-        if (solicitud == null || solicitud.getPeriodo() == null || solicitud.getPeriodo().getDiasRenta() == null || solicitud.getEquiposSolicitados() == null || solicitud.getEquiposSolicitados().isEmpty()) {
-            throw new NegocioException("La solcitud no tiene los datos suficientes para generar la cotizacion.");
-        }
+    private ICotizacionBO cotizacionBO;
+    private final Map<String, CotizacionDTO> cotizacionesTemporales = new HashMap<>();
 
-        EquipoSolicitadoDTO solicitado = solicitud.getEquiposSolicitados().get(0);
-
-        if (solicitado == null || solicitado.getEvaluacion() == null || solicitado.getEvaluacion().getRecomendado() == null) {
-            throw new NegocioException("No hay un equipo recomendado para cotizar.");
-        }
-        return null;
-        
+    public GestorCotizacion(ICotizacionBO cotizacionBO) {
+        this.cotizacionBO = cotizacionBO;
     }
 
-    public List<DetalleCotizacionDTO> calcularDetalle(SolicitudRentaDTO solicitud) throws NegocioException {
-
-        if (solicitud == null || solicitud.getPeriodo() == null) {
-            throw new NegocioException("La solicitud no es valida.");
+    public CondicionesRentaDTO determinarCondiciones(EquipoDTO equipo, PeriodoSolicitadoDTO periodo, List<AccesorioDTO> accesorios) throws NegocioException {
+        if (equipo == null) {
+            throw new NegocioException("La solicitud no tiene un equipo propuesto para cotizar.");
         }
-
-        if (solicitud.getEquiposSolicitados() == null || solicitud.getEquiposSolicitados().isEmpty()) {
-            throw new NegocioException("La solicitud no tiene equipos.");
+        if (!validarPeriodo(periodo)) {
+            throw new NegocioException("El periodo de renta no es válido.");
         }
-
-        LocalDate inicio = solicitud.getPeriodo().getFechaInicio();
-        LocalDate fin = solicitud.getPeriodo().getFechaFin();
-
-        if (inicio == null || fin == null || fin.isBefore(inicio)) {
-            throw new NegocioException("El periodo de renta no es valido.");
-        }
-
-        int dias = (int) ChronoUnit.DAYS.between(inicio, fin) + 1;
-
-        List<DetalleCotizacionDTO> detalles = new ArrayList<>();
-
-        for (EquipoSolicitadoDTO solicitado : solicitud.getEquiposSolicitados()) {
-
-            if (solicitado == null || solicitado.getEvaluacion() == null || solicitado.getEvaluacion().getRecomendado() == null) {
-                throw new NegocioException("Hay equipos sin evaluar.");
-            }
-
-            EquipoDTO equipo = solicitado.getEvaluacion().getRecomendado();
-
-            if (equipo.getCostoDiario() == null) {
-                throw new NegocioException("El equipo no tiene costo diario.");
-            }
-
-            int cantidad = 1;
-
-            if (solicitado.getCantidad() != null && solicitado.getCantidad() > 0) {
-                cantidad = solicitado.getCantidad();
-            }
-
-            double importe = equipo.getCostoDiario() * dias * cantidad;
-
-            DetalleCotizacionDTO detalle = new DetalleCotizacionDTO("Equipo", equipo.getModelo(), dias * cantidad, equipo.getCostoDiario(), importe, equipo, null);
-
-            detalles.add(detalle);
-
-            if (equipo.getAccesorios() != null) {
-
-                for (AccesorioDTO accesorio : equipo.getAccesorios()) {
-
-                    if (accesorio == null) {
-                        continue;
-                    }
-
-                    if (accesorio.getCostoRenta() == null) {
-                        throw new NegocioException("El accesorio no tiene costo de renta.");
-                    }
-
-                    double costo = accesorio.getCostoRenta() * cantidad;
-
-                    DetalleCotizacionDTO detalleAccesorio = new DetalleCotizacionDTO("Accesorio", accesorio.getNombre(), cantidad, accesorio.getCostoRenta(), costo, null, accesorio);
-
-                    detalles.add(detalleAccesorio);
+        int diasRenta = (int) ChronoUnit.DAYS.between(periodo.getFechaInicio(), periodo.getFechaFin()) + 1;
+        List<AccesorioDTO> propuestos = new ArrayList<>();
+        if (accesorios != null) {
+            for (AccesorioDTO accesorio : accesorios) {
+                if (accesorio != null) {
+                    propuestos.add(accesorio);
                 }
             }
         }
+        return new CondicionesRentaDTO(equipo, diasRenta, propuestos);
+    }
 
+    public boolean validarPeriodo(PeriodoSolicitadoDTO periodo) {
+        return periodo != null && periodo.getFechaInicio() != null && periodo.getFechaFin() != null
+                && !periodo.getFechaFin().isBefore(periodo.getFechaInicio());
+    }
+
+    public List<DetalleCotizacionDTO> calcularDetalle(CondicionesRentaDTO condiciones) throws NegocioException {
+        if (condiciones == null || condiciones.getEquipo() == null || condiciones.getDiasRenta() == null || condiciones.getDiasRenta() <= 0) {
+            throw new NegocioException("Las condiciones de la renta no son válidas.");
+        }
+        List<DetalleCotizacionDTO> detalles = new ArrayList<>();
+        detalles.add(detalleDeEquipo(condiciones.getEquipo(), condiciones.getDiasRenta()));
+        if (condiciones.getAccesorios() != null) {
+            for (AccesorioDTO accesorio : condiciones.getAccesorios()) {
+                detalles.add(detalleDeAccesorio(accesorio));
+            }
+        }
         return detalles;
     }
 
-    public double calcularTotal(List<DetalleCotizacionDTO> detalles) {
-
-        double subtotal = 0;
-
-        if (detalles == null) {
-            return 0;
+    public DetalleCotizacionDTO detalleDeEquipo(EquipoDTO equipo, int diasRenta) throws NegocioException {
+        if (equipo.getCostoDiario() == null) {
+            throw new NegocioException("El equipo " + equipo.getModelo() + " no tiene costo diario registrado.");
         }
+        double importe = redondear(equipo.getCostoDiario() * diasRenta);
+        return new DetalleCotizacionDTO("Equipo", equipo.getModelo(), diasRenta, equipo.getCostoDiario(), importe, equipo, null);
+    }
 
-        for (DetalleCotizacionDTO detalle : detalles) {
+    public DetalleCotizacionDTO detalleDeAccesorio(AccesorioDTO accesorio) throws NegocioException {
+        if (accesorio.getCostoRenta() == null) {
+            throw new NegocioException("El accesorio " + accesorio.getNombre() + " no tiene costo de renta registrado.");
+        }
+        return new DetalleCotizacionDTO("Accesorio", accesorio.getNombre(), 1, accesorio.getCostoRenta(), accesorio.getCostoRenta(), null, accesorio);
+    }
 
-            if (detalle != null && detalle.getImporte() != null) {
-                subtotal += detalle.getImporte();
+    public CotizacionDTO calcularTotal(List<DetalleCotizacionDTO> detalles) {
+        double subtotal = 0;
+        if (detalles != null) {
+            for (DetalleCotizacionDTO detalle : detalles) {
+                if (detalle != null && detalle.getImporte() != null) {
+                    subtotal += detalle.getImporte();
+                }
             }
         }
-
-        double iva = subtotal * 0.16;
-
-        return subtotal + iva;
+        subtotal = redondear(subtotal);
+        double iva = redondear(subtotal * IVA);
+        LocalDate emision = LocalDate.now();
+        return new CotizacionDTO(null, emision, emision.plusDays(DIAS_VIGENCIA), subtotal, iva, redondear(subtotal + iva),
+                detalles == null ? new ArrayList<>() : detalles, null);
     }
 
     public CotizacionDTO guardar(String folio, CotizacionDTO cotizacion) throws NegocioException {
-
-        if (folio == null || folio.isBlank()) {
-            throw new NegocioException("El folio no es valido.");
+        if (folio == null || folio.isBlank() || cotizacion == null) {
+            throw new NegocioException("No se pudo guardar correctamente la cotización.");
         }
-
-        if (cotizacion == null) {
-            throw new NegocioException("La cotizacion no es valida.");
+        cotizacion.setFolioSolicitud(folio.trim());
+        if (!guardarTemporal(folio.trim(), cotizacion)) {
+            throw new NegocioException("No se pudo guardar correctamente la cotización.");
         }
-
-        SolicitudRentaDTO solicitud = solicitudBO.buscarPorFolio(folio);
-
-        if (solicitud == null) {
-            throw new NegocioException("La solicitud no existe.");
-        }
-
-        CotizacionDTO existente = almacenTemporal.buscarCotizacionPorFolio(folio);
-
-        if (existente != null) {
-            throw new NegocioException("La solicitud ya tiene una cotizacion.");
-        }
-
-        cotizacion.setFolioSolicitud(folio);
-
-        if (cotizacion.getFechaEmision() == null) {
-            cotizacion.setFechaEmision(LocalDate.now());
-        }
-
-        return almacenTemporal.registrarCotizacion(cotizacion);
+        return cotizacion;
     }
 
-    public CotizacionDTO determinarCondiciones(EquipoDTO equipo, int diasRenta, String tipoSuelo) throws NegocioException {
-
-        if (equipo == null) {
-            throw new NegocioException("El equipo no es valido.");
+    public boolean guardarTemporal(String folio, CotizacionDTO cotizacion) {
+        if (folio == null || folio.isBlank() || cotizacion == null) {
+            return false;
         }
+        cotizacionesTemporales.put(folio, cotizacion);
+        return true;
+    }
 
-        if (diasRenta <= 0) {
-            throw new NegocioException("Los dias de renta no son validos.");
+    public CotizacionDTO obtenerCotizacion(String folio) {
+        if (folio == null || folio.isBlank()) {
+            return null;
         }
+        return cotizacionesTemporales.get(folio.trim());
+    }
 
-        if (tipoSuelo == null || tipoSuelo.isBlank()) {
-            throw new NegocioException("Debe indicar el tipo de suelo.");
-        }
-
-        return null;
+    private double redondear(double valor) {
+        return Math.round(valor * 100.0) / 100.0;
     }
 }

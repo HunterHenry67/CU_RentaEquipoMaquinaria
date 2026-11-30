@@ -697,9 +697,14 @@ public class ContratacionRenta implements IContratacionRenta {
             return;
         }
         solicitudActual.setRequisitos(requisitos);
-        if (requisitos != null && !subsistemaAdminCon.verificarRequisitosRenta(requisitos)) {
-            coordinador.mostrarAviso(Mensaje.REQUISITOS_PENDIENTES);
-            coordinador.mostrarRequisitosPendientes();
+        try {
+            if (!subsistemaAdminCon.verificarRequisitosRenta(solicitudActual.getFolio(), requisitos)) {
+                coordinador.mostrarAviso(Mensaje.REQUISITOS_PENDIENTES);
+                coordinador.mostrarRequisitosPendientes();
+                return;
+            }
+        } catch (NegocioException ex) {
+            coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
             return;
         }
         guardarSolicitud();
@@ -905,16 +910,11 @@ public class ContratacionRenta implements IContratacionRenta {
             abrirEquiposCompatibles();
             return false;
         }
-        CotizacionDTO cotizacion = negocio.cotizar(equipo, solicitudActual.getPeriodo().getDiasRenta(), equipo.getAccesorios());
-        cotizacion.setFolioSolicitud(solicitudActual.getFolio());
-        cotizacion.setDepositoGarantia(negocio.depositoGarantia(solicitudActual.getRequisitos()));
-        CotizacionDTO anterior = almacen.buscarCotizacionPorFolio(solicitudActual.getFolio());
-        if (anterior == null) {
-            cotizacionActual = almacen.registrarCotizacion(cotizacion);
-        } else {
-            cotizacion.setIdCotizacion(anterior.getIdCotizacion());
-            almacen.actualizarCotizacion(cotizacion);
-            cotizacionActual = cotizacion;
+        try {
+            cotizacionActual = subsistemaAdminCon.generarCotizacion(solicitudActual.getFolio());
+        } catch (NegocioException ex) {
+            coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
+            return false;
         }
         return true;
     }

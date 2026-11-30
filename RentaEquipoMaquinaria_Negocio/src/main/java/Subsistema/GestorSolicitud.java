@@ -16,6 +16,7 @@ import objetosdto.AccesorioDTO;
 import objetosdto.CancelacionSolicitudDTO;
 import objetosdto.EquipoDTO;
 import objetosdto.EquipoSolicitadoDTO;
+import objetosdto.RequisitoRentaDTO;
 import objetosdto.ResultadoCancelacionDTO;
 import objetosdto.SolicitudRentaDTO;
 
@@ -105,14 +106,11 @@ public class GestorSolicitud {
     }
 
     public boolean actualizarEstado(String folio, String estado) throws NegocioException {
-        SolicitudRentaDTO solicitud = buscarPorId(folio);
-        if (solicitud == null || estado == null || estado.isBlank()) {
+        obtenerPorFolio(folio);
+        if (estado == null || estado.isBlank()) {
             return false;
         }
-        solicitud.setEstadoSolicitud(estado.trim());
-        solicitudBO.actualizar(solicitud);
-
-        return true;
+        return cambiarEstadoTemporal(folio, estado.trim());
     }
     
     public ResultadoCancelacionDTO cancelar(String folio, String motivo) throws NegocioException{
@@ -144,5 +142,104 @@ public class GestorSolicitud {
         resultado.setExitoso(true);
         resultado.setMensaje("La solicitud se canceló correctamente");
         return resultado;
+    }
+
+    public SolicitudRentaDTO obtenerPorFolio(String folio) throws NegocioException {
+        SolicitudRentaDTO solicitud = obtenerSolicitud(folio);
+        if (solicitud == null) {
+            throw new NegocioException("La solicitud no existe.");
+        }
+        return solicitud;
+    }
+
+    private SolicitudRentaDTO obtenerSolicitud(String folio) {
+        if (folio == null || folio.isBlank()) {
+            return null;
+        }
+        return temporal.get(folio.trim());
+    }
+
+    public boolean puedeCotizarse(SolicitudRentaDTO solicitud) {
+        if (solicitud == null) {
+            return false;
+        }
+        String estado = solicitud.getEstadoSolicitud();
+        if (estado != null && (estado.equalsIgnoreCase("Formalizada") || estado.equalsIgnoreCase("Cancelada") || estado.equalsIgnoreCase("Rechazada"))) {
+            return false;
+        }
+        List<EquipoSolicitadoDTO> equipos = solicitud.getEquiposSolicitados();
+        return equipos != null && !equipos.isEmpty() && equipos.get(0) != null && equipos.get(0).getEvaluacion() != null
+                && equipos.get(0).getEvaluacion().getRecomendado() != null;
+    }
+
+    public boolean puedeVerificarRequisitos(SolicitudRentaDTO solicitud) {
+        if (solicitud == null) {
+            return false;
+        }
+        String estado = solicitud.getEstadoSolicitud();
+        return "COTIZADA".equalsIgnoreCase(estado) || "REQUISITOS PENDIENTES".equalsIgnoreCase(estado)
+                || "REQUISITOS CUMPLIDOS".equalsIgnoreCase(estado);
+    }
+
+    public boolean registrarRequisitos(SolicitudRentaDTO solicitud, List<RequisitoRentaDTO> requisitos) throws NegocioException {
+        if (solicitud == null || requisitos == null) {
+            throw new NegocioException("Los requisitos de la renta no son válidos.");
+        }
+        List<RequisitoRentaDTO> aplican = determinarRequisitos(solicitud);
+        boolean cumple = cumpleRequisitos(requisitos, aplican);
+        asignarRequisitos(solicitud, requisitos);
+        cambiarEstadoTemporal(solicitud.getFolio(), cumple ? "REQUISITOS CUMPLIDOS" : "REQUISITOS PENDIENTES");
+        return cumple;
+    }
+
+    public List<RequisitoRentaDTO> determinarRequisitos(SolicitudRentaDTO solicitud) {
+        List<RequisitoRentaDTO> aplican = new ArrayList<>();
+        if (solicitud == null || solicitud.getRequisitos() == null) {
+            return aplican;
+        }
+        for (RequisitoRentaDTO requisito : solicitud.getRequisitos()) {
+            if (requisito != null && !"No requerido".equalsIgnoreCase(requisito.getEstadoRequisito())) {
+                aplican.add(requisito);
+            }
+        }
+        return aplican;
+    }
+
+    public boolean cumpleRequisitos(List<RequisitoRentaDTO> requisitos, List<RequisitoRentaDTO> aplican) {
+        if (requisitos == null || aplican == null) {
+            return false;
+        }
+        for (RequisitoRentaDTO aplica : aplican) {
+            if (!Boolean.TRUE.equals(aplica.getEsObligatorio())) {
+                continue;
+            }
+            RequisitoRentaDTO capturado = null;
+            for (RequisitoRentaDTO requisito : requisitos) {
+                if (requisito != null && requisito.getDescripcion() != null && requisito.getDescripcion().equalsIgnoreCase(aplica.getDescripcion())) {
+                    capturado = requisito;
+                }
+            }
+            if (capturado == null || "Pendiente".equalsIgnoreCase(capturado.getEstadoRequisito())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public boolean asignarRequisitos(SolicitudRentaDTO solicitud, List<RequisitoRentaDTO> requisitos) {
+        if (solicitud == null || requisitos == null) {
+            return false;
+        }
+        solicitud.setRequisitos(new ArrayList<>(requisitos));
+        return true;
+    }
+
+    public boolean cambiarEstadoTemporal(String folio, String estado) {
+        SolicitudRentaDTO solicitud = obtenerSolicitud(folio);
+        if (solicitud == null || estado == null || estado.isBlank()) {
+            return false;
+        }
+        solicitud.setEstadoSolicitud(estado);
+        return true;
     }
 }

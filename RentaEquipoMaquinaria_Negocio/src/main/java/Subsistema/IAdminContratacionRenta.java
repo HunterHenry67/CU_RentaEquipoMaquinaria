@@ -51,9 +51,9 @@ public interface IAdminContratacionRenta {
 
     public abstract boolean registrarSeleccionAccesorios(SolicitudRentaDTO solicitud, List<AccesorioDTO> accesorios) throws NegocioException;
 
-    public abstract CotizacionDTO generarCotizacion(SolicitudRentaDTO solicitudRenta);
+    public abstract CotizacionDTO generarCotizacion(String folio) throws NegocioException;
 
-    public abstract boolean verificarRequisitosRenta(List<RequisitoRentaDTO> requisitos);
+    public abstract boolean verificarRequisitosRenta(String folio, List<RequisitoRentaDTO> requisitos) throws NegocioException;
 
     public abstract boolean aceptarPropuestaRenta(SolicitudRentaDTO solicitud, CotizacionDTO cotizacion) throws NegocioException;
 
