@@ -4,10 +4,15 @@
  */
 package Subsistema;
 
+import BOs.ContratacionRentaBO;
+import BOs.IContratacionRentaBO;
+import BOs.IOrdenEntregaBO;
 import BOs.ISolicitudRentaBO;
+import BOs.OrdenEntregaBO;
 import Excepciones.NegocioException;
 import almacentemporal.IAlmacenTemporal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import objetosdto.AccesorioDTO;
@@ -29,6 +34,7 @@ public class GestorContratacion {
     
     private IAlmacenTemporal almacenTemp;
     private ISolicitudRentaBO solicitudBO;
+
     
     public GestorContratacion(IAlmacenTemporal almacenTemp, ISolicitudRentaBO solicitudBO){
         this.almacenTemp = almacenTemp;
@@ -44,7 +50,11 @@ public class GestorContratacion {
             throw new NegocioException("");
         }
         String tipoDecision = decision.getTipoDecision().trim();
-        if (!tipoDecision.equalsIgnoreCase("Aceptada") && !tipoDecision.equalsIgnoreCase("Rechazada")) {
+        if (!tipoDecision.equalsIgnoreCase("ACEPTA")
+                && !tipoDecision.equalsIgnoreCase("ACEPTA PARCIAL")
+                && !tipoDecision.equalsIgnoreCase("RECHAZA")
+                && !tipoDecision.equalsIgnoreCase("Aceptada")
+                && !tipoDecision.equalsIgnoreCase("Rechazada")) {
             return false;
         }
         if (decision.getFechaDecision() == null) {
@@ -203,8 +213,5 @@ public class GestorContratacion {
          
          return almacenTemp.registrarContratacion(contratacion);
      }
-    
-    
-    
     
 }

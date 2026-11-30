@@ -726,7 +726,14 @@ public class ContratacionRenta implements IContratacionRenta {
         }
         decision.setFechaDecision(LocalDate.now());
         cotizacionActual.setDecision(decision);
-        almacen.actualizarCotizacion(cotizacionActual);
+
+        // Guarda la decisión a través del subsistema (GestorContratacion -> ContratacionRentaBO)
+        if ("RECHAZA".equals(decision.getTipoDecision())) {
+            subsistemaAdminCon.rechazarPropuestaRenta(solicitudActual, decision);
+        } else {
+            subsistemaAdminCon.aceptarPropuestaRenta(solicitudActual, cotizacionActual);
+        }
+
         contratacionActual = armarContratacion(decision);
         cotizacionContratacion = cotizacionDe(contratacionActual);
         String estado = contratacionActual.getEstado();
@@ -777,15 +784,17 @@ public class ContratacionRenta implements IContratacionRenta {
         contratacion.setCondicionesAcordadas(revisada.getCondicionesAcordadas());
         contratacion.setEstado("FORMALIZADA");
         contratacion.setFechaFormalizacion(LocalDate.now());
-        contratacion.setOrdenEntrega(negocio.generarOrdenEntrega(solicitudActual));
+
+        // Registra la contratación y genera/guarda la orden desde el subsistema (GestorContratacion -> BOs)
         subsistemaAdminCon.registrarContratacion(contratacion);
+        subsistemaAdminCon.generarOrdenEntrega(solicitudActual, contratacion);
+
         UnidadFisicaDTO unidad = almacen.buscarUnidadPorId(solicitudActual.getUnidadSeleccionada().getIdUnidad());
         if (unidad != null) {
             almacen.actualizarUnidad(negocio.ocuparUnidad(unidad, solicitudActual.getPeriodo()));
         }
         solicitudActual.setEstadoSolicitud("Formalizada");
         guardarSolicitud();
-        // la orden que se muestra es la que quedó registrada
         contratacionActual = almacen.buscarContratacionPorFolio(solicitudActual.getFolio());
         cotizacionContratacion = cotizacionDe(contratacionActual);
         coordinador.mostrarOrdenEntrega(solicitudActual, contratacionActual, cotizacionContratacion);
