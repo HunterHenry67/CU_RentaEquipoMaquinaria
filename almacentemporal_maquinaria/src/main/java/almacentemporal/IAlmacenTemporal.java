@@ -33,8 +33,6 @@ public interface IAlmacenTemporal {
 
     public abstract ClienteEntidad registrarCliente(ClienteEntidad cliente);
 
-    public abstract void actualizarCliente(ClienteEntidad cliente);
-
     // Equipos y unidades
     public abstract List<EquipoEntidad> obtenerCatalogoEquipo();
 

@@ -298,7 +298,7 @@ public class ContratacionRenta implements IContratacionRenta {
             return;
         }
         this.clienteActual = cliente;
-        coordinador.mostrarSolicitudNueva(cliente, almacen.siguienteFolio());
+        coordinador.mostrarSolicitudNueva(cliente, "");
     }
 
     // Registrar cliente nuevo (null) o modificar uno que ya existe
@@ -306,15 +306,6 @@ public class ContratacionRenta implements IContratacionRenta {
     public void pasarDatosRegistroCliente(ClienteDTO cliente) {
         this.clienteActual = cliente;
         coordinador.mostrarRegistroCliente(cliente);
-    }
-
-    @Override
-    public void modificarCliente(ClienteDTO cliente) {
-        if (!ValidadorPresentacion.seleccionValida(cliente)) {
-            coordinador.mostrarAviso(Mensaje.CLIENTE_A_MODIFICAR_SIN_SELECCIONAR);
-            return;
-        }
-        pasarDatosRegistroCliente(cliente);
     }
 
     @Override
@@ -386,13 +377,13 @@ public class ContratacionRenta implements IContratacionRenta {
         boolean yaEsta = false;
         EquipoSolicitadoDTO existente = null;
         for (EquipoSolicitadoDTO ya : this.solicitudActual.getEquiposSolicitados()) {
-           if (Objects.equals(ya.getDescripcionEquipo(), equipo.getDescripcionEquipo())) {
+            if (Objects.equals(ya.getDescripcionEquipo(), equipo.getDescripcionEquipo())) {
                 existente = ya;
             }
         }
         if (existente == null) {
             this.solicitudActual.getEquiposSolicitados().add(equipo);
-        }else{
+        } else {
             int actual = existente.getCantidad() == null ? 1 : existente.getCantidad();
             int nueva = equipo.getCantidad() == null ? 1 : equipo.getCantidad();
             existente.setCantidad(actual + nueva);
@@ -431,15 +422,14 @@ public class ContratacionRenta implements IContratacionRenta {
     }
 
     @Override
-    public void pasarDatosCancelacion(SolicitudRentaDTO solicitud){
-        try{
+    public void pasarDatosCancelacion(SolicitudRentaDTO solicitud) {
+        try {
             procesarDatosCancelacion(solicitud);
-        }catch(NegocioException ex){
+        } catch (NegocioException ex) {
             coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
         }
     }
-    
-    
+
     public void procesarDatosCancelacion(SolicitudRentaDTO solicitud) throws NegocioException {
         if (ValidadorPresentacion.textoVacio(solicitud.getMotivoCancelacion())) {
             coordinador.mostrarAviso(Mensaje.FALTA_RAZON_CANCELACION);
@@ -449,28 +439,32 @@ public class ContratacionRenta implements IContratacionRenta {
             return;
         }
         String motivo = solicitud.getMotivoCancelacion();
-        String folio = solicitud.getFolio();      
-        if (ValidadorPresentacion.textoVacio(folio) && solicitudActual != null) {
-            folio = solicitudActual.getFolio();
-        }
-
+        String folio = solicitud.getFolio();
         if (ValidadorPresentacion.textoVacio(folio)) {
-            solicitudActual = null;
-            cotizacionActual = null;
-            contratacionActual = null;
-            coordinador.mostrarAviso(Mensaje.CANCELACION_REGISTRADA);
-            abrirMenuPrincipal();
-            return;
+            if (solicitud.getCliente() == null) {
+                solicitud.setCliente(clienteActual);
+            }
+            ValidadorPresentacion.normalizar(solicitud.getRequerimientos());
+            solicitud.setFechaSolicitud(LocalDate.now());
+            solicitud.setEstadoSolicitud("Pendiente");
+            try {
+                solicitud = subsistemaAdminCon.registrarSolcitud(solicitud);
+            } catch (NegocioException ex) {
+                solicitudActual = null;
+                cotizacionActual = null;
+                contratacionActual = null;
+                coordinador.mostrarMensaje(Mensaje.CANCELACION_REGISTRADA);
+                abrirMenuPrincipal();
+                return;
+            }
         }
         ResultadoCancelacionDTO resultado = subsistemaAdminCon.cancelarSolicitudRenta(folio, motivo);
         if (resultado == null || !resultado.isExitoso()) {
             coordinador.mostrarMensaje(Mensaje.FOLIO_NO_ENCONTRADO, folio);
             return;
         }
-        if(solicitudActual != null){
-            solicitudActual.setEstadoSolicitud(resultado.getEstado());
-            solicitudActual.setMotivoCancelacion(motivo);
-        }
+        solicitudActual = null;
+        solicitudActual.setMotivoCancelacion(motivo);
         coordinador.mostrarMensaje(Mensaje.CANCELACION_REGISTRADA);
         abrirMenuPrincipal();
     }
@@ -712,15 +706,16 @@ public class ContratacionRenta implements IContratacionRenta {
         coordinador.mostrarMensaje(Mensaje.REQUISITOS_VALIDADOS);
         abrirPropuestaRenta();
     }
+
     @Override
     public void pasarDatosDecisionCliente(DecisionClienteDTO decision) {
-        try{
+        try {
             procesarDatosDecisionCliente(decision);
-        }catch(NegocioException ex){
+        } catch (NegocioException ex) {
             coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
         }
     }
-    
+
     public void procesarDatosDecisionCliente(DecisionClienteDTO decision) throws NegocioException {
         if ("RECHAZA".equals(decision.getTipoDecision()) && ValidadorPresentacion.textoVacio(decision.getObservaciones())) {
             coordinador.mostrarAviso(Mensaje.FALTA_MOTIVO_RECHAZO);
@@ -754,9 +749,9 @@ public class ContratacionRenta implements IContratacionRenta {
 
     @Override
     public void pasarDatosOrdenEntrega(ContratacionRentaDTO revisada) {
-        try{
+        try {
             procesarDatosOrdenEntrega(revisada);
-        }catch(NegocioException ex){
+        } catch (NegocioException ex) {
             coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
         }
     }
@@ -798,15 +793,14 @@ public class ContratacionRenta implements IContratacionRenta {
     }
 
     @Override
-    public void pasarDatosSolicitudPendiente(ContratacionRentaDTO contratacion){
-        try{
+    public void pasarDatosSolicitudPendiente(ContratacionRentaDTO contratacion) {
+        try {
             procesarDatosSolicitudPendiente(contratacion);
-        }catch(NegocioException ex){
+        } catch (NegocioException ex) {
             coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
         }
     }
-    
-    
+
     public void procesarDatosSolicitudPendiente(ContratacionRentaDTO contratacion) throws NegocioException {
         if (!haySolicitud() || !hayCotizacion()) {
             return;
@@ -1043,11 +1037,11 @@ public class ContratacionRenta implements IContratacionRenta {
             return;
         }
         if (ValidadorPresentacion.textoVacio(solicitudActual.getFolio())) {
-            try{
+            try {
                 solicitudActual = subsistemaAdminCon.registrarSolcitud(solicitudActual);
-            }catch(NegocioException ex){
+            } catch (NegocioException ex) {
                 coordinador.mostrarAviso(Mensaje.FALTAN_DATOS_SOLICITUD);
-            }           
+            }
         }
     }
 
