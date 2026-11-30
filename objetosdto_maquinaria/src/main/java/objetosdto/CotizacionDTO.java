@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  *
- * @author alejandromontijo
+ * @author rafaelgb
  */
 public class CotizacionDTO {
 

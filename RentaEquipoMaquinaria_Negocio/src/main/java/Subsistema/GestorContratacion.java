@@ -31,6 +31,8 @@ import objetosdto.UnidadFisicaDTO;
  * @author BALAMRUSH
  */
 public class GestorContratacion {
+
+    private static final String HORARIO_ENTREGA = "antes de las 8:00 AM";
     
     private IAlmacenTemporal almacenTemp;
     private ISolicitudRentaBO solicitudBO;
@@ -213,5 +215,47 @@ public class GestorContratacion {
          
          return almacenTemp.registrarContratacion(contratacion);
      }
+
+    public List<AccesorioDTO> accesoriosAceptados(String tipoDecision, List<AccesorioDTO> propuestos) {
+        List<AccesorioDTO> aceptados = new ArrayList<>();
+        String decision = tipoDecision == null ? "" : tipoDecision.trim().toUpperCase();
+        if (propuestos == null || (!"ACEPTA".equals(decision) && !"ACEPTA PARCIAL".equals(decision))) {
+            return aceptados;
+        }
+        for (AccesorioDTO accesorio : propuestos) {
+            if (accesorio != null && ("ACEPTA".equals(decision) || Boolean.TRUE.equals(accesorio.getEsObligatorio()))) {
+                aceptados.add(accesorio);
+            }
+        }
+        return aceptados;
+    }
+
+    public String estadoContratacion(String tipoDecision) {
+        String decision = tipoDecision == null ? "" : tipoDecision.trim().toUpperCase();
+        if ("RECHAZA".equals(decision)) {
+            return "RECHAZADA";
+        }
+        if ("NO ACEPTA INDISPENSABLE".equals(decision)) {
+            return "PENDIENTE POR ACCESORIO";
+        }
+        return "POR VERIFICAR";
+    }
+
+    public OrdenEntregaDTO crearOrdenEntrega(SolicitudRentaDTO solicitud, ContratacionRentaDTO contratacion) throws NegocioException {
+        if (solicitud == null || solicitud.getPeriodo() == null || contratacion == null) {
+            throw new NegocioException("La solicitud y la contratación son necesarias para generar la orden.");
+        }
+        LocalDate fechaEntrega = solicitud.getPeriodo().getFechaInicio();
+        if (fechaEntrega == null || solicitud.getDireccionObra() == null || solicitud.getDireccionObra().isBlank()) {
+            throw new NegocioException("La fecha y la dirección de entrega son necesarias.");
+        }
+        OrdenEntregaDTO orden = construirOrden(contratacion, fechaEntrega, HORARIO_ENTREGA, solicitud.getDireccionObra());
+        if (orden == null) {
+            throw new NegocioException("La fecha de entrega queda fuera del periodo de contratación.");
+        }
+        orden.setFolioSolicitud(solicitud.getFolio());
+        orden.setEstadoOrden("Finalizada");
+        return orden;
+    }
     
 }

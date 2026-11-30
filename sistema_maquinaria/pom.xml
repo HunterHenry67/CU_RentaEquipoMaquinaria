@@ -13,6 +13,7 @@
         <module>../almacentemporal_maquinaria</module>
         <module>../RentaEquipoMaquinaria_objetosNegocio</module>
         <module>../RentaEquipoMaquinaria_Negocio</module>
+        <module>../negocios_subsistemaInicioSesion</module>
     </modules>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

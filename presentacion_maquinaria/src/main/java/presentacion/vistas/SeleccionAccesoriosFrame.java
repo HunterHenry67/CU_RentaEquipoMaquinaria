@@ -313,7 +313,7 @@ public class SeleccionAccesoriosFrame extends javax.swing.JFrame {
         if (tableOpcionales.isEditing()) {
             tableOpcionales.getCellEditor().stopCellEditing();
         }
-        // los indispensables los agrega el control con la respuesta del negocio simulado
+        // los accesorios indispensables se incluyen aunque no se marquen en la pantalla
         List<AccesorioDTO> elegidos = new ArrayList<>();
         for (int i = 0; i < opcionales.size(); i++) {
             if (Boolean.TRUE.equals(tableOpcionales.getModel().getValueAt(i, 1))) {

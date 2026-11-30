@@ -10,9 +10,15 @@ package Subsistema;
  */
 import BOs.IEquipoBO;
 import BOs.IUnidadFisicaBO;
+import Excepciones.NegocioException;
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import objetosdto.EquipoDTO;
+import objetosdto.RequerimientoTecnicoDTO;
 import objetosdto.UnidadFisicaDTO;
 import objetosdto.PeriodoSolicitadoDTO;
 import objetosdto.AccesorioDTO;
@@ -30,6 +36,145 @@ public class GestorDisponibilidad {
 
     public List<EquipoDTO> buscarPorNombre(String nombreEquipo) {
         return equipoBO.buscarEquiposPorNombre(nombreEquipo);
+    }
+
+    public Map<EquipoDTO, String> buscarCompatibles(List<RequerimientoTecnicoDTO> requerimientos) {
+        Map<EquipoDTO, String> evaluados = new LinkedHashMap<>();
+        List<EquipoDTO> catalogo = equipoBO.buscarEquiposPorNombre("");
+        if (catalogo == null) {
+            return evaluados;
+        }
+        for (EquipoDTO equipo : catalogo) {
+            if (equipo != null) {
+                evaluados.put(equipo, motivoIncumplimiento(equipo, requerimientos));
+            }
+        }
+        return evaluados;
+    }
+
+    private String motivoIncumplimiento(EquipoDTO equipo, List<RequerimientoTecnicoDTO> requerimientos) {
+        List<String> motivos = new ArrayList<>();
+        if (requerimientos == null) {
+            return null;
+        }
+        for (RequerimientoTecnicoDTO requerimiento : requerimientos) {
+            if (requerimiento == null) {
+                continue;
+            }
+            String motivo = comparar(equipo, requerimiento);
+            if (motivo != null) {
+                motivos.add(motivo);
+            }
+        }
+        return motivos.isEmpty() ? null : String.join(" · ", motivos);
+    }
+
+    private String comparar(EquipoDTO equipo, RequerimientoTecnicoDTO requerimiento) {
+        Double solicitado = requerimiento.getValorRequerido();
+        Double disponible = caracteristica(equipo, requerimiento.getCaracteristica());
+        if (solicitado == null || disponible == null) {
+            return null;
+        }
+        boolean minimo = "Mínimo".equalsIgnoreCase(requerimiento.getTipoLimite());
+        if (minimo ? disponible >= solicitado : disponible <= solicitado) {
+            return null;
+        }
+        String unidad = requerimiento.getUnidadMedida() == null ? "" : requerimiento.getUnidadMedida();
+        String limite = minimo ? "mínimo" : "máximo";
+        return nombreCaracteristica(requerimiento.getCaracteristica()) + " de " + numero(disponible) + " " + unidad
+                + "; se piden " + numero(solicitado) + " " + unidad + " como " + limite;
+    }
+
+    private Double caracteristica(EquipoDTO equipo, String nombre) {
+        if ("Profundidad de trabajo".equals(nombre)) {
+            return equipo.getProfundidadExcavacion();
+        }
+        if ("Potencia mínima".equals(nombre)) {
+            return equipo.getPotencia();
+        }
+        if ("Peso máximo permitido".equals(nombre)) {
+            return equipo.getPeso();
+        }
+        if ("Ancho de acceso".equals(nombre)) {
+            return equipo.getAnchoOperacion();
+        }
+        return null;
+    }
+
+    private String nombreCaracteristica(String nombre) {
+        if ("Profundidad de trabajo".equals(nombre)) {
+            return "profundidad";
+        }
+        if ("Potencia mínima".equals(nombre)) {
+            return "potencia";
+        }
+        if ("Peso máximo permitido".equals(nombre)) {
+            return "peso";
+        }
+        return "ancho";
+    }
+
+    private String numero(Double valor) {
+        if (valor == Math.rint(valor)) {
+            return String.valueOf(valor.longValue());
+        }
+        BigDecimal decimal = BigDecimal.valueOf(valor).stripTrailingZeros();
+        return decimal.scale() < 2 ? decimal.setScale(2).toPlainString() : decimal.toPlainString();
+    }
+
+    public List<AccesorioDTO> accesoriosPropuestos(EquipoDTO equipo, List<AccesorioDTO> elegidos) {
+        List<AccesorioDTO> propuestos = new ArrayList<>();
+        if (equipo == null || equipo.getIdEquipo() == null) {
+            return propuestos;
+        }
+        EquipoDTO actualizado = equipoBO.buscarEquipoPorId(equipo.getIdEquipo());
+        List<AccesorioDTO> accesorios = actualizado == null ? equipo.getAccesorios() : actualizado.getAccesorios();
+        if (accesorios == null) {
+            return propuestos;
+        }
+        for (AccesorioDTO accesorio : accesorios) {
+            if (accesorio != null && (Boolean.TRUE.equals(accesorio.getEsObligatorio()) || estaEn(accesorio, elegidos))) {
+                propuestos.add(accesorio);
+            }
+        }
+        return propuestos;
+    }
+
+    private boolean estaEn(AccesorioDTO accesorio, List<AccesorioDTO> elegidos) {
+        if (elegidos == null) {
+            return false;
+        }
+        for (AccesorioDTO elegido : elegidos) {
+            if (elegido != null && Objects.equals(accesorio.getIdAccesorio(), elegido.getIdAccesorio())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean estaDisponible(UnidadFisicaDTO unidad) {
+        return unidad != null && unidad.getEstadoUnidad() != null
+                && "Disponible".equalsIgnoreCase(unidad.getEstadoUnidad().trim());
+    }
+
+    public UnidadFisicaDTO ocupar(UnidadFisicaDTO unidad, PeriodoSolicitadoDTO periodo) throws NegocioException {
+        if (unidad == null || unidad.getIdUnidad() == null || periodo == null
+                || periodo.getFechaInicio() == null || periodo.getFechaFin() == null
+                || periodo.getFechaFin().isBefore(periodo.getFechaInicio())) {
+            throw new NegocioException("La unidad y un periodo válido son necesarios para registrarla como ocupada.");
+        }
+        UnidadFisicaDTO registrada = unidadFisicaBO.buscarPorId(unidad.getIdUnidad());
+        if (registrada == null || unidadEnMantenimiento(registrada) || existeConflicto(registrada, periodo)) {
+            throw new NegocioException("La unidad ya no está disponible para ese periodo.");
+        }
+        if (registrada.getOcupaciones() == null) {
+            registrada.setOcupaciones(new ArrayList<>());
+        }
+        registrada.getOcupaciones().add(new OcupacionUnidadDTO(
+                periodo.getFechaInicio(), periodo.getFechaFin(), "Renta", "Confirmada"));
+        registrada.setEstadoUnidad("Ocupada");
+        unidadFisicaBO.actualizar(registrada);
+        return registrada;
     }
 
     public List<AccesorioDTO> listarAccesorios(EquipoDTO equipo) {
