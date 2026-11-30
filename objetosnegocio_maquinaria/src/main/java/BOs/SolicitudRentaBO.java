@@ -30,8 +30,35 @@ public class SolicitudRentaBO implements ISolicitudRentaBO{
 
     @Override
     public boolean cancelarSolicitud(CancelacionSolicitudDTO cancelacion) {
-        SolicitudRentaEntidad entidad = SolicitudRentaMapper.aEntidad(cancelacion.getSolicitud());
-        almacenTemporal.registrarSolicitud(entidad);
+        if (cancelacion == null) {
+            return false;
+        }
+        SolicitudRentaDTO solicitud = cancelacion.getSolicitud();
+        if (solicitud == null && cancelacion.getFolio() != null) {
+            solicitud = buscarPorFolio(cancelacion.getFolio());
+        }
+        String motivo = cancelacion.getMotivo();
+        if (solicitud == null || solicitud.getCliente() == null || motivo == null || motivo.isBlank()) {
+            return false;
+        }
+        if (solicitud.getFolio() == null) {
+            solicitud.setFolio(cancelacion.getFolio());
+        } else if (cancelacion.getFolio() != null && !solicitud.getFolio().equalsIgnoreCase(cancelacion.getFolio())) {
+            return false;
+        }
+        SolicitudRentaDTO registrada = solicitud.getFolio() == null ? null : buscarPorFolio(solicitud.getFolio());
+        SolicitudRentaDTO objetivo = registrada == null ? solicitud : registrada;
+        String estado = objetivo.getEstadoSolicitud();
+        if ("Formalizada".equalsIgnoreCase(estado) || "Cancelada".equalsIgnoreCase(estado) || "Rechazada".equalsIgnoreCase(estado)) {
+            return false;
+        }
+        objetivo.setEstadoSolicitud("Cancelada");
+        objetivo.setMotivoCancelacion(motivo.trim());
+        if (registrada == null) {
+            registrarSolicitud(objetivo);
+        } else {
+            actualizar(objetivo);
+        }
         return true;
     }
 

@@ -15,6 +15,7 @@ import Mappers.EquipoMapper;
 public class EquipoBO implements IEquipoBO {
 
     private static EquipoBO instance;
+    private final BOs.IEquipoBO equipoBO = new BOs.EquipoBO(AlmacenTemporal.getInstance());
 
     private EquipoBO() {
     }
@@ -33,12 +34,12 @@ public class EquipoBO implements IEquipoBO {
 
     @Override
     public List<EquipoDTO> buscarEquipos(String texto) {
-        return new ArrayList<>(AlmacenTemporal.getInstance().buscarEquipos(texto).stream().map(EquipoMapper::aDTO).toList());
+        return new ArrayList<>(equipoBO.buscarEquiposPorNombre(texto));
     }
 
     @Override
     public EquipoDTO consultarEquipo(Long idEquipo) {
-        return EquipoMapper.aDTO(AlmacenTemporal.getInstance().buscarEquipoPorId(idEquipo));
+        return equipoBO.buscarEquipoPorId(idEquipo);
     }
 
     @Override

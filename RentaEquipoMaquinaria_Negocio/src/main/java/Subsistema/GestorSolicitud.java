@@ -2,9 +2,11 @@ package Subsistema;
 
 import Excepciones.NegocioException;
 import Utilidades.ValidadorCliente;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 import java.util.List;
+import objetosdto.CancelacionSolicitudDTO;
 import objetosdto.PeriodoSolicitadoDTO;
 import objetosdto.RequisitoRentaDTO;
 import objetosdto.ResultadoCancelacionDTO;
@@ -67,12 +69,15 @@ class GestorSolicitud {
         }
         cancelada.setEstadoSolicitud("Cancelada");
         cancelada.setMotivoCancelacion(solicitud.getMotivoCancelacion().trim());
-        if (registrada == null) {
-            solicitudRentaBO.guardarSolicitud(cancelada);
-        } else {
-            solicitudRentaBO.actualizarSolicitud(cancelada);
+        CancelacionSolicitudDTO cancelacion = new CancelacionSolicitudDTO();
+        cancelacion.setFolio(cancelada.getFolio());
+        cancelacion.setMotivo(cancelada.getMotivoCancelacion());
+        cancelacion.setFechaCancelacion(LocalDate.now());
+        cancelacion.setSolicitud(cancelada);
+        if (!solicitudRentaBO.cancelarSolicitud(cancelacion)) {
+            return new ResultadoCancelacionDTO(false, estado, "no se pudo guardar la cancelación");
         }
-        return new ResultadoCancelacionDTO(true, cancelada.getEstadoSolicitud(), null);
+        return new ResultadoCancelacionDTO(true, "Cancelada", null);
     }
 
     public List<RequisitoRentaDTO> listarRequisitos() {

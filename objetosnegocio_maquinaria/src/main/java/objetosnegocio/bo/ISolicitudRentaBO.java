@@ -1,6 +1,7 @@
 package objetosnegocio.bo;
 
 import java.util.List;
+import objetosdto.CancelacionSolicitudDTO;
 import objetosdto.RequisitoRentaDTO;
 import objetosdto.SolicitudRentaDTO;
 
@@ -12,6 +13,8 @@ public interface ISolicitudRentaBO {
     public abstract String siguienteFolio();
 
     public abstract SolicitudRentaDTO guardarSolicitud(SolicitudRentaDTO solicitud);
+
+    public abstract boolean cancelarSolicitud(CancelacionSolicitudDTO cancelacion);
 
     public abstract SolicitudRentaDTO consultarSolicitud(String folio);
 

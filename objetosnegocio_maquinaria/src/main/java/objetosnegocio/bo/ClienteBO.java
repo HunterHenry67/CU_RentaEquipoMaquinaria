@@ -12,6 +12,7 @@ import Mappers.ClienteMapper;
 public class ClienteBO implements IClienteBO {
 
     private static ClienteBO instance;
+    private final BOs.IClienteBO clienteBO = new BOs.ClienteBO(AlmacenTemporal.getInstance());
 
     private ClienteBO() {
     }
@@ -25,7 +26,7 @@ public class ClienteBO implements IClienteBO {
 
     @Override
     public List<ClienteDTO> consultarClientes() {
-        return new ArrayList<>(AlmacenTemporal.getInstance().obtenerClientes().stream().map(ClienteMapper::aDTO).toList());
+        return new ArrayList<>(clienteBO.obtenerClientes());
     }
 
     @Override
@@ -35,11 +36,11 @@ public class ClienteBO implements IClienteBO {
 
     @Override
     public ClienteDTO consultarPorRfc(String rfc) {
-        return ClienteMapper.aDTO(AlmacenTemporal.getInstance().buscarClientePorRfc(rfc));
+        return clienteBO.buscarPorRFC(rfc);
     }
 
     @Override
     public ClienteDTO guardarCliente(ClienteDTO cliente) {
-        return ClienteMapper.aDTO(AlmacenTemporal.getInstance().registrarCliente(ClienteMapper.aEntidad(cliente)));
+        return clienteBO.registrar(cliente);
     }
 }
