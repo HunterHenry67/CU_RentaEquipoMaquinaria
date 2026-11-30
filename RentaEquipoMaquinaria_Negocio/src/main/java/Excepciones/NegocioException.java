@@ -8,9 +8,9 @@ package Excepciones;
  *
  * @author Home
  */
-public class NegocioException extends Exception{
+public class NegocioException extends IllegalArgumentException {
     public NegocioException(String message) {
         super(message);
     }
-    
+
 }

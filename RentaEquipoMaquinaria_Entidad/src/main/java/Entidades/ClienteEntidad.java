@@ -75,6 +75,6 @@ public class ClienteEntidad {
     public void setTipoCliente(String tipoCliente) {
         this.tipoCliente = tipoCliente;
     }
-    
-    
+
+
 }

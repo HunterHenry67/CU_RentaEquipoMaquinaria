@@ -7,12 +7,14 @@
     <packaging>pom</packaging>
     <modules>
         <module>../presentacion_maquinaria</module>
+        <module>../RentaEquipoMaquinaria_Persistencia</module>
+        <module>../RentaEquipoMaquinaria_Negocio</module>
         <module>../RentaEquipoMaquinaria_Infraestructura</module>
         <module>../RentaEquipoMaquinaria_Entidad</module>
         <module>../objetosdto_maquinaria</module>
         <module>../almacentemporal_maquinaria</module>
-        <module>../RentaEquipoMaquinaria_objetosNegocio</module>
-        <module>../RentaEquipoMaquinaria_Negocio</module>
+        <module>../objetosnegocio_maquinaria</module>
+        <module>../negocios_subsistemaInicioSesion</module>
     </modules>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

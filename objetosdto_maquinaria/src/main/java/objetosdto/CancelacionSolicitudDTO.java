@@ -18,27 +18,27 @@ public class CancelacionSolicitudDTO {
 
     public CancelacionSolicitudDTO() {
     }
-    
+
     public String getFolio(){
         return folio;
     }
-    
+
     public String getMotivo(){
         return motivo;
     }
-    
+
     public LocalDate getFechaCancelacion(){
         return fechaCancelacion;
     }
-    
+
     public void setFolio(String folio){
         this.folio = folio;
     }
-    
+
     public void setMotivo(String motivo){
         this.motivo = motivo;
     }
-    
+
     public void setFechaCancelacion(LocalDate fechaCancelacion){
         this.fechaCancelacion = fechaCancelacion;
     }
@@ -50,7 +50,7 @@ public class CancelacionSolicitudDTO {
     public void setSolicitud(SolicitudRentaDTO solicitud) {
         this.solicitud = solicitud;
     }
-    
-    
-          
+
+
+
 }

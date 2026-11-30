@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package objetosdto;
 
 import java.time.LocalDate;
@@ -21,6 +17,11 @@ public class OrdenEntregaDTO {
     private String folioSolicitud;
 
     public OrdenEntregaDTO() {
+    }
+
+    public OrdenEntregaDTO(Long idOrdenEntrega, LocalDate fechaGeneracion, LocalDate fechaEntrega,
+            String direccionEntrega, String horario, String estadoOrden) {
+        this(idOrdenEntrega, fechaGeneracion, fechaEntrega, direccionEntrega, horario, estadoOrden, null);
     }
 
     public OrdenEntregaDTO(Long idOrdenEntrega, LocalDate fechaGeneracion, LocalDate fechaEntrega, String direccionEntrega, String horario, String estadoOrden, String folioSolicitud) {

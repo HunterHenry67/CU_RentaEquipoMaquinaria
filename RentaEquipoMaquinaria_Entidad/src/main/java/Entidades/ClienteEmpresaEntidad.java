@@ -48,6 +48,6 @@ public class ClienteEmpresaEntidad extends ClienteEntidad{
     public void setArchivoIdentificacionEncargado(String archivoIdentificacionEncargado) {
         this.archivoIdentificacionEncargado = archivoIdentificacionEncargado;
     }
-    
-    
+
+
 }

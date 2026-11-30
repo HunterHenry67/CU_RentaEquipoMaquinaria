@@ -1,122 +1,61 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Subsistema;
 
-import BOs.ClienteBO;
-import BOs.EquipoBO;
-import BOs.SolicitudRentaBO;
-import Excepciones.NegocioException;
-import almacentemporal.IAlmacenTemporal;
-import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import objetosdto.AccesorioDTO;
 import objetosdto.ClienteDTO;
 import objetosdto.ContratacionRentaDTO;
 import objetosdto.CotizacionDTO;
-import objetosdto.DecisionClienteDTO;
 import objetosdto.EquipoDTO;
-import objetosdto.EquipoSolicitadoDTO;
-import objetosdto.EvaluacionTecnicaDTO;
+import objetosdto.OrdenEntregaDTO;
 import objetosdto.PeriodoSolicitadoDTO;
 import objetosdto.RequerimientoTecnicoDTO;
 import objetosdto.RequisitoRentaDTO;
 import objetosdto.ResultadoCancelacionDTO;
+import objetosdto.ResultadoContratacionDTO;
 import objetosdto.SolicitudRentaDTO;
 import objetosdto.UnidadFisicaDTO;
-import BOs.IUnidadFisicaBO;
-import BOs.UnidadFisicaBO;
 
 /**
- *
- * @author BALAMRUSH
+ * Fachada del subsistema: recibe lo que pide el Control de Aplicación y se lo pasa a la clase interna
+ * que le corresponde. No guarda información del negocio ni decide nada.
  */
 public class AdminContratacionRenta implements IAdminContratacionRenta {
 
-    private GestorClientes gestorClientes;
-    private GestorContratacion gestorContratacion;
-    private GestorCotizacion gestorCotizacion;
-    private GestorDisponibilidad gestorDisponibilidad;
-    private GestorSolicitud gestorSolicitud;
+    private final GestorClientes gestorClientes = new GestorClientes();
+    private final GestorSolicitud gestorSolicitud = new GestorSolicitud();
+    private final GestorDisponibilidad gestorDisponibilidad = new GestorDisponibilidad();
+    private final GestorCotizacion gestorCotizacion = new GestorCotizacion();
+    private final GestorContratacion gestorContratacion = new GestorContratacion();
 
-    public AdminContratacionRenta(IAlmacenTemporal almacenTemp) {
-        ClienteBO clienteBO = new ClienteBO(almacenTemp);
-        SolicitudRentaBO solcitudBO = new SolicitudRentaBO(almacenTemp);
-        EquipoBO equipoBO = new EquipoBO(almacenTemp);
-        IUnidadFisicaBO unidadFisicaBO = new UnidadFisicaBO(almacenTemp);
-        this.gestorClientes = new GestorClientes(clienteBO);
-        this.gestorSolicitud = new GestorSolicitud(solcitudBO, equipoBO);
-        this.gestorDisponibilidad = new GestorDisponibilidad(equipoBO, unidadFisicaBO);
-        this.gestorCotizacion = new GestorCotizacion(almacenTemp, solcitudBO);
-        this.gestorContratacion = new GestorContratacion(almacenTemp, solcitudBO);
+    @Override
+    public List<ClienteDTO> obtenerClientes() {
+        return gestorClientes.listar();
     }
 
     @Override
-    public List<ClienteDTO> buscarCliente(String rfc, String nombre, String tipo, String telefono) {
-        return gestorClientes.buscarPorFiltro(rfc, nombre, tipo, telefono);
+    public List<ClienteDTO> buscarClientes(String filtro, String texto) {
+        return gestorClientes.buscarPorFiltro(filtro, texto);
     }
 
     @Override
-    public boolean registrarClienteNuevo(ClienteDTO cliente) throws NegocioException {
+    public ClienteDTO buscarClientePorRfc(String rfc) {
+        return gestorClientes.buscarPorRfc(rfc);
+    }
+
+    @Override
+    public ClienteDTO registrarClienteNuevo(ClienteDTO cliente) {
         return gestorClientes.registrar(cliente);
     }
 
     @Override
-    public List<EquipoDTO> buscarEquipo(String nombreEquipo) {
-        return gestorDisponibilidad.buscarPorNombre(nombreEquipo);
+    public void actualizarCliente(ClienteDTO cliente) {
+        gestorClientes.actualizar(cliente);
     }
 
     @Override
-    public SolicitudRentaDTO registrarSolcitud(SolicitudRentaDTO solicitud) throws NegocioException {
-        return gestorSolicitud.registrar(solicitud);
-    }
-
-    @Override
-    public SolicitudRentaDTO validarSolicitudRenta(String idSolicitud) throws NegocioException {
-        return gestorSolicitud.buscarPorId(idSolicitud);
-    }
-
-    @Override
-    public ResultadoCancelacionDTO cancelarSolicitudRenta(String folio, String motivo) throws NegocioException {
-        return gestorSolicitud.cancelar(folio, motivo);
-    }
-
-    @Override
-    public boolean agregarEquipoSolicitud(String folio, EquipoSolicitadoDTO equipo) throws NegocioException {
-        return gestorSolicitud.agregarEquipo(folio, equipo);
-    }
-
-    @Override
-    public List<EquipoDTO> buscarEquipoCompatibles(RequerimientoTecnicoDTO requerimiento) {
-        // Por mientras lo voy a dejar asi: TODO
-        return new ArrayList<>();
-    }
-
-    @Override
-    public boolean evaluarRequerimiento(EvaluacionTecnicaDTO evaluacionTecnica) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    }
-
-    @Override
-    public List<AccesorioDTO> obtenerAccesoriosDisponibles() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    }
-
-    @Override
-    public List<UnidadFisicaDTO> verificarDisponibilidadUnidades(EquipoDTO equipo, PeriodoSolicitadoDTO periodo) {
-        return gestorDisponibilidad.unidadesLibres(equipo, periodo);
-    }
-
-    @Override
-    public boolean registrarSeleccionAccesorios(SolicitudRentaDTO solicitud, List<AccesorioDTO> accesorios) throws NegocioException {
-        return gestorSolicitud.asignarAccesorio(solicitud.getFolio(), accesorios);
-    }
-
-    @Override
-    public CotizacionDTO generarCotizacion(SolicitudRentaDTO solicitudRenta) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    public boolean rfcEnUso(ClienteDTO cliente, ClienteDTO registrado) {
+        return gestorClientes.rfcEnUso(cliente, registrado);
     }
 
     @Override
@@ -125,28 +64,142 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     }
 
     @Override
-    public boolean aceptarPropuestaRenta(SolicitudRentaDTO solicitud, CotizacionDTO cotizacion) throws NegocioException {
-        return gestorContratacion.registrarDecision(solicitud.getFolio(), cotizacion.getDecision());
+    public String siguienteFolio() {
+        return gestorSolicitud.generarFolio();
     }
 
     @Override
-    public boolean rechazarPropuestaRenta(SolicitudRentaDTO solicitud, DecisionClienteDTO motivo) throws NegocioException {
-        return gestorContratacion.registrarDecision(solicitud.getFolio(), motivo);
+    public SolicitudRentaDTO registrarSolicitud(SolicitudRentaDTO solicitud) {
+        return gestorSolicitud.crear(solicitud);
     }
 
     @Override
-    public boolean generarOrdenEntrega(SolicitudRentaDTO solicitud, ContratacionRentaDTO contratacion) throws NegocioException {
-        return gestorContratacion.construirOrden(contratacion, LocalDate.MIN, "", solicitud.getDireccionObra()) != null;
+    public SolicitudRentaDTO consultarSolicitud(String folio) {
+        return gestorSolicitud.obtenerPorFolio(folio);
     }
 
     @Override
-    public EquipoSolicitadoDTO recuperarEquipoSeleccionado() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    public void actualizarSolicitud(SolicitudRentaDTO solicitud) {
+        gestorSolicitud.actualizar(solicitud);
     }
 
     @Override
-    public ContratacionRentaDTO registrarContratacion(ContratacionRentaDTO contratacion) throws NegocioException {
-        return gestorContratacion.registarContratacion(contratacion);
+    public ResultadoCancelacionDTO cancelarSolicitudRenta(SolicitudRentaDTO solicitud) {
+        return gestorSolicitud.cancelar(solicitud);
     }
 
+    @Override
+    public List<RequisitoRentaDTO> obtenerRequisitosRenta() {
+        return gestorSolicitud.listarRequisitos();
+    }
+
+    @Override
+    public int diasRenta(PeriodoSolicitadoDTO periodo) {
+        return gestorSolicitud.diasRenta(periodo);
+    }
+
+    @Override
+    public List<EquipoDTO> obtenerCatalogoEquipo() {
+        return gestorDisponibilidad.listarCatalogo();
+    }
+
+    @Override
+    public List<EquipoDTO> buscarEquipos(String texto) {
+        return gestorDisponibilidad.buscarPorNombre(texto);
+    }
+
+    @Override
+    public EquipoDTO buscarEquipoPorId(Long idEquipo) {
+        return gestorDisponibilidad.buscarPorId(idEquipo);
+    }
+
+    @Override
+    public Map<EquipoDTO, String> buscarEquiposCompatibles(List<RequerimientoTecnicoDTO> requerimientos) {
+        return gestorDisponibilidad.buscarCompatibles(requerimientos);
+    }
+
+    @Override
+    public List<AccesorioDTO> obtenerAccesoriosPropuestos(EquipoDTO equipo, List<AccesorioDTO> elegidos) {
+        return gestorDisponibilidad.accesoriosPropuestos(equipo, elegidos);
+    }
+
+    @Override
+    public UnidadFisicaDTO buscarUnidadPorId(Long idUnidad) {
+        return gestorDisponibilidad.buscarUnidad(idUnidad);
+    }
+
+    @Override
+    public List<UnidadFisicaDTO> verificarDisponibilidadUnidades(EquipoDTO equipo, PeriodoSolicitadoDTO periodo) {
+        return gestorDisponibilidad.unidadesLibres(equipo, periodo);
+    }
+
+    @Override
+    public boolean estaDisponible(UnidadFisicaDTO unidad) {
+        return gestorDisponibilidad.estaDisponible(unidad);
+    }
+
+    @Override
+    public UnidadFisicaDTO ocuparUnidad(UnidadFisicaDTO unidad, PeriodoSolicitadoDTO periodo) {
+        return gestorDisponibilidad.ocupar(unidad, periodo);
+    }
+
+    @Override
+    public double tarifaDiaria(EquipoDTO equipo) {
+        return gestorCotizacion.tarifaDiaria(equipo);
+    }
+
+    @Override
+    public CotizacionDTO generarCotizacion(String folio, EquipoDTO equipo, int dias, List<AccesorioDTO> accesorios) {
+        return gestorCotizacion.calcularTotal(folio, equipo, dias, accesorios);
+    }
+
+    @Override
+    public Double depositoGarantia(List<RequisitoRentaDTO> requisitos) {
+        return gestorCotizacion.depositoGarantia(requisitos);
+    }
+
+    @Override
+    public CotizacionDTO registrarCotizacion(CotizacionDTO cotizacion) {
+        return gestorCotizacion.guardar(cotizacion);
+    }
+
+    @Override
+    public CotizacionDTO consultarCotizacion(String folio) {
+        return gestorCotizacion.obtenerPorFolio(folio);
+    }
+
+    @Override
+    public void actualizarCotizacion(CotizacionDTO cotizacion) {
+        gestorCotizacion.actualizar(cotizacion);
+    }
+
+    @Override
+    public List<AccesorioDTO> accesoriosAceptados(String tipoDecision, List<AccesorioDTO> propuestos) {
+        return gestorContratacion.accesoriosAceptados(tipoDecision, propuestos);
+    }
+
+    @Override
+    public String estadoContratacion(String tipoDecision) {
+        return gestorContratacion.estadoContratacion(tipoDecision);
+    }
+
+    @Override
+    public String horarioEntrega() {
+        return gestorContratacion.horarioEntrega();
+    }
+
+    @Override
+    public ResultadoContratacionDTO registrarContratacion(ContratacionRentaDTO contratacion) {
+        return gestorContratacion.crearContratacion(contratacion);
+    }
+
+    @Override
+    public ContratacionRentaDTO consultarContratacion(String folio) {
+        return gestorContratacion.obtenerPorFolio(folio);
+    }
+
+    @Override
+    public OrdenEntregaDTO generarOrdenEntrega(SolicitudRentaDTO solicitud) {
+        return gestorContratacion.construirOrden(solicitud);
+    }
 }

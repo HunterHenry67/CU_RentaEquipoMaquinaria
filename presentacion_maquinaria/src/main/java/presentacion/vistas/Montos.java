@@ -32,11 +32,6 @@ public class Montos {
         return detalle == null || detalle.getImporte() == null ? 0 : detalle.getImporte();
     }
 
-    public static int dias(CotizacionDTO cotizacion) {
-        DetalleCotizacionDTO detalle = equipo(cotizacion);
-        return detalle == null || detalle.getCantidad() == null ? 0 : detalle.getCantidad();
-    }
-
     public static double tarifaDiaria(CotizacionDTO cotizacion) {
         DetalleCotizacionDTO detalle = equipo(cotizacion);
         return detalle == null || detalle.getPrecioUnitario() == null ? 0 : detalle.getPrecioUnitario();
@@ -82,7 +77,7 @@ public class Montos {
         return nombres.length() == 0 ? "Ninguno" : nombres.toString();
     }
 
-    // El depósito que el control puso en la cotización (respuesta del negocio simulado)
+    // El depósito que el control puso en la cotización (respuesta del subsistema)
     public static double deposito(CotizacionDTO cotizacion) {
         return cotizacion == null || cotizacion.getDepositoGarantia() == null ? 0 : cotizacion.getDepositoGarantia();
     }

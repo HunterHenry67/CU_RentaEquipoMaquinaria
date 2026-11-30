@@ -16,10 +16,10 @@ import com.google.gson.JsonObject;
  * @author BALAMRUSH
  */
 public class CorreoServicio implements ICorreoServicio{
-    
+
     private static final String URL = "https://api.brevo.com/v3/smtp/email";
     private final String apiKey;
-    private final String correoRemitente;  
+    private final String correoRemitente;
     private final String nombreRemitente;
 
     public CorreoServicio(String apiKey, String correoRemitente, String nombreRemitente) {
@@ -55,5 +55,5 @@ public class CorreoServicio implements ICorreoServicio{
         } catch (Exception e) {
             return false;
         }
-    }   
+    }
 }

@@ -11,7 +11,7 @@ import java.util.List;
  * @author BALAMRUSH
  */
 public class EquipoEntidad {
-    
+
     private Long idEquipo;
     private String marca;
     private String modelo;
@@ -108,6 +108,6 @@ public class EquipoEntidad {
     public void setAccesorios(List<AccesorioEntidad> accesorios) {
         this.accesorios = accesorios;
     }
-    
-    
+
+
 }

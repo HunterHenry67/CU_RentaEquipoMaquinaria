@@ -6,13 +6,21 @@ package Entidades;
 
 /**
  *
- * @author BALAMRUSH
+ * @author alejandromontijo
  */
 public class EquipoSolicitadoEntidad {
+
     private String descripcionEquipo;
     private Integer cantidad;
+    private EvaluacionTecnica evaluacion;
 
     public EquipoSolicitadoEntidad() {
+    }
+
+    public EquipoSolicitadoEntidad(String descripcionEquipo, Integer cantidad, EvaluacionTecnica evaluacion) {
+        this.descripcionEquipo = descripcionEquipo;
+        this.cantidad = cantidad;
+        this.evaluacion = evaluacion;
     }
 
     public String getDescripcionEquipo() {
@@ -30,6 +38,12 @@ public class EquipoSolicitadoEntidad {
     public void setCantidad(Integer cantidad) {
         this.cantidad = cantidad;
     }
-    
-    
+
+    public EvaluacionTecnica getEvaluacion() {
+        return evaluacion;
+    }
+
+    public void setEvaluacion(EvaluacionTecnica evaluacion) {
+        this.evaluacion = evaluacion;
+    }
 }

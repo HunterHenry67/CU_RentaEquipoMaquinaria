@@ -13,18 +13,18 @@
         </dependency>
         <dependency>
             <groupId>${project.groupId}</groupId>
-            <artifactId>almacentemporal_maquinaria</artifactId>
+            <artifactId>RentaEquipoMaquinaria_Negocio</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>negocios_subsistemaInicioSesion</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>com.github.lgooddatepicker</groupId>
             <artifactId>LGoodDatePicker</artifactId>
             <version>11.2.1</version>
-        </dependency>
-        <dependency>
-            <groupId>${project.groupId}</groupId>
-            <artifactId>subsistemaAdminContratacionRenta</artifactId>
-            <version>${project.version}</version>
         </dependency>
     </dependencies>
     <properties>

@@ -1,148 +1,83 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Subsistema;
 
-import BOs.IEquipoBO;
-import BOs.ISolicitudRentaBO;
 import Excepciones.NegocioException;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashMap;
+import Utilidades.ValidadorCliente;
+import java.time.temporal.ChronoUnit;
+import java.util.Locale;
 import java.util.List;
-import java.util.Map;
-import objetosdto.AccesorioDTO;
-import objetosdto.CancelacionSolicitudDTO;
-import objetosdto.EquipoDTO;
-import objetosdto.EquipoSolicitadoDTO;
+import objetosdto.PeriodoSolicitadoDTO;
+import objetosdto.RequisitoRentaDTO;
 import objetosdto.ResultadoCancelacionDTO;
 import objetosdto.SolicitudRentaDTO;
+import objetosnegocio.bo.ISolicitudRentaBO;
+import objetosnegocio.bo.SolicitudRentaBO;
 
 /**
- *
- * @author BALAMRUSH
+ * Las solicitudes de renta: su folio, su registro, su cancelación y los días del periodo.
  */
-public class GestorSolicitud {
+class GestorSolicitud {
 
-    private ISolicitudRentaBO solicitudBO;
-    private IEquipoBO equipoBO;
-    private final  Map<String, SolicitudRentaDTO> temporal = new HashMap<>();
-    private int inicioFolio = 89241;
-    
-    public GestorSolicitud(ISolicitudRentaBO solicitudBO, IEquipoBO equipoBO) {
-        this.solicitudBO = solicitudBO;
-        this.equipoBO = equipoBO;
+    private final ISolicitudRentaBO solicitudRentaBO = SolicitudRentaBO.getInstance();
+
+    public String generarFolio() {
+        return solicitudRentaBO.siguienteFolio();
     }
 
-    public SolicitudRentaDTO registrar(SolicitudRentaDTO solicitud) throws NegocioException{
-        boolean solicitudCommpleto = solicitud != null && solicitud.getCliente() != null && solicitud.getPeriodo() != null && solicitud.getNombreObra() != null
-                && !solicitud.getNombreObra().isBlank() && solicitud.getDireccionObra() != null && !solicitud.getDireccionObra().isBlank()
-                && solicitud.getDescripcionActividad() != null && !solicitud.getDescripcionActividad().isBlank();
-        
-        boolean validarPeriodo = solicitudCommpleto && solicitud.getPeriodo().getFechaInicio() != null && solicitud.getPeriodo().getFechaFin() != null
-                && !solicitud.getPeriodo().getFechaFin().isBefore(solicitud.getPeriodo().getFechaInicio());
-        if(!solicitudCommpleto || !validarPeriodo){
-            throw new NegocioException("Datos incompletos o inválidos.");
+    public SolicitudRentaDTO crear(SolicitudRentaDTO solicitud) {
+        if (solicitud == null || solicitud.getCliente() == null || solicitud.getPeriodo() == null
+                || !ValidadorCliente.camposVacios("Obra", solicitud.getNombreObra(), "Dirección", solicitud.getDireccionObra(),
+                        "Actividad", solicitud.getDescripcionActividad()).isEmpty()) {
+            throw new NegocioException("La solicitud tiene datos incompletos.");
         }
-        solicitud.getPeriodo().setDiasRenta(
-        (int) java.time.temporal.ChronoUnit.DAYS.between( solicitud.getPeriodo().getFechaInicio(), solicitud.getPeriodo().getFechaFin()) + 1);
-        solicitud.setFolio("FOL-"+ inicioFolio++);
-        temporal.put(solicitud.getFolio(), solicitud);
+        PeriodoSolicitadoDTO periodo = solicitud.getPeriodo();
+        if (periodo.getFechaInicio() == null || periodo.getFechaFin() == null || periodo.getFechaFin().isBefore(periodo.getFechaInicio())) {
+            throw new NegocioException("El periodo de la solicitud no es válido.");
+        }
+        return solicitudRentaBO.guardarSolicitud(solicitud);
+    }
+
+    public SolicitudRentaDTO obtenerPorFolio(String folio) {
+        SolicitudRentaDTO solicitud = solicitudRentaBO.consultarSolicitud(folio == null ? null : folio.trim().toUpperCase(Locale.ROOT));
+        if (solicitud == null) {
+            throw new NegocioException("No hay ninguna solicitud con el folio " + folio + ".");
+        }
         return solicitud;
     }
 
-    
-    public SolicitudRentaDTO buscarPorId(String folio) throws NegocioException {
-        if (folio == null || folio.isBlank()) {
-            throw new NegocioException("El folio que se encuentra buscando no existe.");
-        }
-        return solicitudBO.buscarPorFolio(folio.trim().toUpperCase());
-    }
-    
-
-    public boolean agregarEquipo(String folio, EquipoSolicitadoDTO equipo) throws NegocioException {
-        SolicitudRentaDTO solicitud = temporal.get(folio);
-
-        if (solicitud == null) {
-            throw new NegocioException("La solcitud no existe.");
-        }
-        if(solicitud.getEquiposSolicitados() == null){
-            solicitud.setEquiposSolicitados(new ArrayList<>());
-        }
-        solicitud.getEquiposSolicitados().add(equipo);
-        return true;
+    public void actualizar(SolicitudRentaDTO solicitud) {
+        solicitudRentaBO.actualizarSolicitud(solicitud);
     }
 
-    public boolean asignarAccesorio(String folio, List<AccesorioDTO> accesorios) throws NegocioException {
-        SolicitudRentaDTO solicitud = buscarPorId(folio);
-        if (solicitud == null || solicitud.getEquiposSolicitados() == null || solicitud.getEquiposSolicitados().isEmpty()) {
-            throw new NegocioException("");
+    // También se puede cancelar la solicitud que se está capturando.
+    public ResultadoCancelacionDTO cancelar(SolicitudRentaDTO solicitud) {
+        if (solicitud == null || ValidadorCliente.textoVacio(solicitud.getMotivoCancelacion())) {
+            return new ResultadoCancelacionDTO(false, null, "falta el motivo de cancelación");
         }
-        EquipoSolicitadoDTO solicitado = solicitud.getEquiposSolicitados().get(0);
-        if (solicitado == null || solicitado.getEvaluacion() == null || solicitado.getEvaluacion().getRecomendado() == null) {
-            throw new NegocioException("");
+        SolicitudRentaDTO registrada = solicitudRentaBO.consultarSolicitud(solicitud.getFolio());
+        String estado = registrada == null ? solicitud.getEstadoSolicitud() : registrada.getEstadoSolicitud();
+        if ("Formalizada".equalsIgnoreCase(estado)) {
+            return new ResultadoCancelacionDTO(false, estado, "ya tiene una contratación formalizada");
         }
-        EquipoDTO recomendado = solicitado.getEvaluacion().getRecomendado();
-
-        EquipoDTO equipoCatalogo = equipoBO.buscarEquipoPorId(recomendado.getIdEquipo());
-
-        if (equipoCatalogo == null) {
-            throw new NegocioException("");
+        if ("Cancelada".equalsIgnoreCase(estado) || "Rechazada".equalsIgnoreCase(estado)) {
+            return new ResultadoCancelacionDTO(false, estado, "la solicitud ya está cerrada");
         }
-
-        List<AccesorioDTO> asignados = new ArrayList<>();
-        if (accesorios != null) {
-            for (AccesorioDTO accesorio : accesorios) {
-                if (accesorio != null && !asignados.contains(accesorio)) {
-                    asignados.add(accesorio);
-                }
-            }
+        SolicitudRentaDTO cancelada = registrada == null ? solicitud : registrada;
+        cancelada.setEstadoSolicitud("Cancelada");
+        cancelada.setMotivoCancelacion(solicitud.getMotivoCancelacion().trim());
+        if (registrada == null) {
+            solicitudRentaBO.guardarSolicitud(cancelada);
+        } else {
+            solicitudRentaBO.actualizarSolicitud(cancelada);
         }
-        recomendado.setAccesorios(asignados);
-        solicitudBO.actualizar(solicitud);
-        return true;
+        return new ResultadoCancelacionDTO(true, cancelada.getEstadoSolicitud(), null);
     }
 
-    public boolean actualizarEstado(String folio, String estado) throws NegocioException {
-        SolicitudRentaDTO solicitud = buscarPorId(folio);
-        if (solicitud == null || estado == null || estado.isBlank()) {
-            return false;
-        }
-        solicitud.setEstadoSolicitud(estado.trim());
-        solicitudBO.actualizar(solicitud);
-
-        return true;
+    public List<RequisitoRentaDTO> listarRequisitos() {
+        return solicitudRentaBO.consultarRequisitos();
     }
-    
-    public ResultadoCancelacionDTO cancelar(String folio, String motivo) throws NegocioException{
-        ResultadoCancelacionDTO resultado = new ResultadoCancelacionDTO();
-        if(folio == null || folio.isBlank() || motivo == null || motivo.isBlank()){
-            throw new NegocioException("El folio y el motivo son obligatorios.");
-        }
-        
-        SolicitudRentaDTO solicitud = temporal.get(folio);  
-        if(solicitud == null){
-            throw new NegocioException("La solicitud que quiere cancelar no existe.");
-        }
-        String estado = solicitud.getEstadoSolicitud();
-        if(estado != null && (estado.equalsIgnoreCase("Formalizada") || estado.equalsIgnoreCase("Cancelada") || estado.equalsIgnoreCase("Rechazada"))){
-            throw new NegocioException("La solicitud ya no se puede cancelar.");
-        }
-        solicitud.setEstadoSolicitud("Cancelada");
-        solicitud.setMotivoCancelacion(motivo);
-        CancelacionSolicitudDTO cancelacionSolicitud = new CancelacionSolicitudDTO();
-        cancelacionSolicitud.setFolio(folio);
-        cancelacionSolicitud.setMotivo(motivo);
-        cancelacionSolicitud.setFechaCancelacion(LocalDate.now());   
-        cancelacionSolicitud.setSolicitud(solicitud);
-        solicitud.setEstadoSolicitud("Cancelada");
-        solicitud.setMotivoCancelacion(cancelacionSolicitud.getMotivo());
-        solicitudBO.cancelarSolicitud(cancelacionSolicitud);
-        temporal.remove(folio);
-        resultado.setEstado("Cancelada");
-        resultado.setExitoso(true);
-        resultado.setMensaje("La solicitud se canceló correctamente");
-        return resultado;
+
+    // Se cobra también el día en que termina la renta: del 10 al 15 son 6 días
+    public int diasRenta(PeriodoSolicitadoDTO periodo) {
+        return (int) ChronoUnit.DAYS.between(periodo.getFechaInicio(), periodo.getFechaFin()) + 1;
     }
 }

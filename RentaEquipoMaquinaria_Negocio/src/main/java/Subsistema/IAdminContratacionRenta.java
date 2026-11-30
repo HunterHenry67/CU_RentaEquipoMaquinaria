@@ -1,69 +1,110 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Interface.java to edit this template
- */
 package Subsistema;
 
-import Excepciones.NegocioException;
 import java.util.List;
+import java.util.Map;
 import objetosdto.AccesorioDTO;
 import objetosdto.ClienteDTO;
 import objetosdto.ContratacionRentaDTO;
 import objetosdto.CotizacionDTO;
-import objetosdto.DecisionClienteDTO;
 import objetosdto.EquipoDTO;
-import objetosdto.EquipoSolicitadoDTO;
-import objetosdto.EvaluacionTecnicaDTO;
+import objetosdto.OrdenEntregaDTO;
 import objetosdto.PeriodoSolicitadoDTO;
 import objetosdto.RequerimientoTecnicoDTO;
 import objetosdto.RequisitoRentaDTO;
 import objetosdto.ResultadoCancelacionDTO;
+import objetosdto.ResultadoContratacionDTO;
 import objetosdto.SolicitudRentaDTO;
 import objetosdto.UnidadFisicaDTO;
 
 /**
- *
- * @author BALAMRUSH
+ * Contrato del subsistema: lo que el Control de Aplicación le puede pedir sobre la contratación de
+ * renta. Cómo se resuelve cada operación queda adentro del subsistema.
  */
 public interface IAdminContratacionRenta {
 
-    public abstract List<ClienteDTO> buscarCliente(String rfc, String nombre, String tipo, String telefono);
+    // Clientes
+    public abstract List<ClienteDTO> obtenerClientes();
 
-    public abstract boolean registrarClienteNuevo(ClienteDTO cliente) throws NegocioException;
-    
-    public abstract List<EquipoDTO> buscarEquipo(String nombreEquipo);
+    public abstract List<ClienteDTO> buscarClientes(String filtro, String texto);
 
-    public abstract SolicitudRentaDTO registrarSolcitud(SolicitudRentaDTO solicitud) throws NegocioException;
-    
-    public abstract SolicitudRentaDTO validarSolicitudRenta(String idSolicitud) throws NegocioException;
+    public abstract ClienteDTO buscarClientePorRfc(String rfc);
 
-    public abstract ResultadoCancelacionDTO cancelarSolicitudRenta(String folio, String motivo) throws NegocioException;
+    // Lanza IllegalArgumentException si ya hay un cliente con ese RFC
+    public abstract ClienteDTO registrarClienteNuevo(ClienteDTO cliente);
 
-    public abstract boolean agregarEquipoSolicitud(String folio, EquipoSolicitadoDTO equipo) throws NegocioException;
+    public abstract void actualizarCliente(ClienteDTO cliente);
 
-    public abstract List<EquipoDTO> buscarEquipoCompatibles(RequerimientoTecnicoDTO requerimiento);
-
-    public abstract boolean evaluarRequerimiento(EvaluacionTecnicaDTO evaluacionTecnica);
-
-    public abstract List<AccesorioDTO> obtenerAccesoriosDisponibles();
-
-    public abstract List<UnidadFisicaDTO> verificarDisponibilidadUnidades(EquipoDTO equipo, PeriodoSolicitadoDTO periodo);
-
-    public abstract boolean registrarSeleccionAccesorios(SolicitudRentaDTO solicitud, List<AccesorioDTO> accesorios) throws NegocioException;
-
-    public abstract CotizacionDTO generarCotizacion(SolicitudRentaDTO solicitudRenta);
+    // Si el RFC ya lo tiene otro cliente (registrado es el que se encontró con ese RFC, o null)
+    public abstract boolean rfcEnUso(ClienteDTO cliente, ClienteDTO registrado);
 
     public abstract boolean verificarRequisitosRenta(List<RequisitoRentaDTO> requisitos);
 
-    public abstract boolean aceptarPropuestaRenta(SolicitudRentaDTO solicitud, CotizacionDTO cotizacion) throws NegocioException;
+    // Solicitudes
+    public abstract String siguienteFolio();
 
-    public abstract boolean rechazarPropuestaRenta(SolicitudRentaDTO solicitud, DecisionClienteDTO motivo) throws NegocioException;
+    public abstract SolicitudRentaDTO registrarSolicitud(SolicitudRentaDTO solicitud);
 
-    public abstract boolean generarOrdenEntrega(SolicitudRentaDTO solicitud, ContratacionRentaDTO contratacion) throws NegocioException;
+    // Lanza IllegalArgumentException si no hay ninguna solicitud con ese folio
+    public abstract SolicitudRentaDTO consultarSolicitud(String folio);
 
-    public abstract EquipoSolicitadoDTO recuperarEquipoSeleccionado();
-    
-    public abstract ContratacionRentaDTO registrarContratacion(ContratacionRentaDTO contratacion)throws NegocioException;
-        
-    
+    public abstract void actualizarSolicitud(SolicitudRentaDTO solicitud);
+
+    public abstract ResultadoCancelacionDTO cancelarSolicitudRenta(SolicitudRentaDTO solicitud);
+
+    public abstract List<RequisitoRentaDTO> obtenerRequisitosRenta();
+
+    public abstract int diasRenta(PeriodoSolicitadoDTO periodo);
+
+    // Equipos
+    public abstract List<EquipoDTO> obtenerCatalogoEquipo();
+
+    public abstract List<EquipoDTO> buscarEquipos(String texto);
+
+    public abstract EquipoDTO buscarEquipoPorId(Long idEquipo);
+
+    // Cada equipo del catálogo con el motivo por el que no cumple (null si cumple)
+    public abstract Map<EquipoDTO, String> buscarEquiposCompatibles(List<RequerimientoTecnicoDTO> requerimientos);
+
+    // Los accesorios que se proponen con un equipo: los indispensables más los opcionales elegidos
+    public abstract List<AccesorioDTO> obtenerAccesoriosPropuestos(EquipoDTO equipo, List<AccesorioDTO> elegidos);
+
+    // Unidades
+    public abstract UnidadFisicaDTO buscarUnidadPorId(Long idUnidad);
+
+    // Las unidades del equipo con su estado en el periodo y solo las ocupaciones que caen en él.
+    // Lanza IllegalArgumentException si el equipo no tiene unidades
+    public abstract List<UnidadFisicaDTO> verificarDisponibilidadUnidades(EquipoDTO equipo, PeriodoSolicitadoDTO periodo);
+
+    public abstract boolean estaDisponible(UnidadFisicaDTO unidad);
+
+    // Aparta la unidad para el periodo y la deja registrada
+    public abstract UnidadFisicaDTO ocuparUnidad(UnidadFisicaDTO unidad, PeriodoSolicitadoDTO periodo);
+
+    // Cotización. Las dos primeras lanzan IllegalStateException si el equipo no tiene tarifa registrada
+    public abstract double tarifaDiaria(EquipoDTO equipo);
+
+    public abstract CotizacionDTO generarCotizacion(String folio, EquipoDTO equipo, int dias, List<AccesorioDTO> accesorios);
+
+    public abstract Double depositoGarantia(List<RequisitoRentaDTO> requisitos);
+
+    public abstract CotizacionDTO registrarCotizacion(CotizacionDTO cotizacion);
+
+    // null si la solicitud todavía no tiene cotización
+    public abstract CotizacionDTO consultarCotizacion(String folio);
+
+    public abstract void actualizarCotizacion(CotizacionDTO cotizacion);
+
+    // Contratación
+    public abstract List<AccesorioDTO> accesoriosAceptados(String tipoDecision, List<AccesorioDTO> propuestos);
+
+    public abstract String estadoContratacion(String tipoDecision);
+
+    public abstract String horarioEntrega();
+
+    public abstract ResultadoContratacionDTO registrarContratacion(ContratacionRentaDTO contratacion);
+
+    // null si la solicitud todavía no tiene contratación
+    public abstract ContratacionRentaDTO consultarContratacion(String folio);
+
+    public abstract OrdenEntregaDTO generarOrdenEntrega(SolicitudRentaDTO solicitud);
 }

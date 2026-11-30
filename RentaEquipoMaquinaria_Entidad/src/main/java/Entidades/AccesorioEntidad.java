@@ -9,7 +9,7 @@ package Entidades;
  * @author BALAMRUSH
  */
 public class AccesorioEntidad {
-    
+
     private Long idAccesorio;
     private String nombre;
     private String tipo;
@@ -66,6 +66,6 @@ public class AccesorioEntidad {
     public void setEsObligatorio(Boolean esObligatorio) {
         this.esObligatorio = esObligatorio;
     }
-    
-    
+
+
 }

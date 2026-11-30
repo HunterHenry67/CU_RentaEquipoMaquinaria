@@ -5,15 +5,14 @@
 package Entidades;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
  *
- * @author BALAMRUSH
+ * @author alejandromontijo
  */
 public class SolicitudRentaEntidad {
-    
+
     private Long idSolicitud;
     private String folio;
     private LocalDate fechaSolicitud;
@@ -24,10 +23,11 @@ public class SolicitudRentaEntidad {
     private String estadoSolicitud;
     private String motivoCancelacion;
     private ClienteEntidad cliente;
-    private LocalDate fechaInicio;
-    private LocalDate fechaFin;
-    private Integer diasRenta;
-    private List<EquipoSolicitadoEntidad> equiposSolicitados = new ArrayList<>();
+    private PeriodoSolicitado periodo;
+    private List<EquipoSolicitadoEntidad> equiposSolicitados;
+    private List<RequerimientoTecnico> requerimientos;
+    private List<RequisitoRenta> requisitos;
+    private UnidadFisica unidadSeleccionada;
 
     public SolicitudRentaEntidad() {
     }
@@ -112,28 +112,12 @@ public class SolicitudRentaEntidad {
         this.cliente = cliente;
     }
 
-    public LocalDate getFechaInicio() {
-        return fechaInicio;
+    public PeriodoSolicitado getPeriodo() {
+        return periodo;
     }
 
-    public void setFechaInicio(LocalDate fechaInicio) {
-        this.fechaInicio = fechaInicio;
-    }
-
-    public LocalDate getFechaFin() {
-        return fechaFin;
-    }
-
-    public void setFechaFin(LocalDate fechaFin) {
-        this.fechaFin = fechaFin;
-    }
-
-    public Integer getDiasRenta() {
-        return diasRenta;
-    }
-
-    public void setDiasRenta(Integer diasRenta) {
-        this.diasRenta = diasRenta;
+    public void setPeriodo(PeriodoSolicitado periodo) {
+        this.periodo = periodo;
     }
 
     public List<EquipoSolicitadoEntidad> getEquiposSolicitados() {
@@ -143,6 +127,28 @@ public class SolicitudRentaEntidad {
     public void setEquiposSolicitados(List<EquipoSolicitadoEntidad> equiposSolicitados) {
         this.equiposSolicitados = equiposSolicitados;
     }
-    
-    
+
+    public List<RequerimientoTecnico> getRequerimientos() {
+        return requerimientos;
+    }
+
+    public void setRequerimientos(List<RequerimientoTecnico> requerimientos) {
+        this.requerimientos = requerimientos;
+    }
+
+    public List<RequisitoRenta> getRequisitos() {
+        return requisitos;
+    }
+
+    public void setRequisitos(List<RequisitoRenta> requisitos) {
+        this.requisitos = requisitos;
+    }
+
+    public UnidadFisica getUnidadSeleccionada() {
+        return unidadSeleccionada;
+    }
+
+    public void setUnidadSeleccionada(UnidadFisica unidadSeleccionada) {
+        this.unidadSeleccionada = unidadSeleccionada;
+    }
 }

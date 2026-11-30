@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package almacentemporal;
 
 import Entidades.ClienteEntidad;
@@ -10,13 +6,13 @@ import Entidades.SolicitudRentaEntidad;
 import java.util.List;
 import objetosdto.ContratacionRentaDTO;
 import objetosdto.CotizacionDTO;
-import objetosdto.EquipoDTO;
+import objetosdto.OrdenEntregaDTO;
 import objetosdto.RequisitoRentaDTO;
 import objetosdto.UnidadFisicaDTO;
 
 /**
  * Almacén temporal: guarda la información mientras la aplicación está abierta, en lugar de la
- * base de datos. Solo registra, busca, consulta y actualiza DTO; no decide nada del negocio.
+ * base de datos. Solo registra, busca, consulta y actualiza datos; no decide nada del negocio.
  *
  * @author BALAMRUSH
  */
@@ -27,11 +23,11 @@ public interface IAlmacenTemporal {
 
     public abstract List<ClienteEntidad> buscarClientes(String filtro, String texto);
 
-    public abstract ClienteEntidad buscarClientePorId(Long idCliente);
-
     public abstract ClienteEntidad buscarClientePorRfc(String rfc);
 
     public abstract ClienteEntidad registrarCliente(ClienteEntidad cliente);
+
+    public abstract void actualizarCliente(ClienteEntidad cliente);
 
     // Equipos y unidades
     public abstract List<EquipoEntidad> obtenerCatalogoEquipo();
@@ -64,17 +60,15 @@ public interface IAlmacenTemporal {
 
     public abstract CotizacionDTO buscarCotizacionPorFolio(String folio);
 
-    public abstract List<CotizacionDTO> obtenerCotizaciones();
-
     public abstract ContratacionRentaDTO registrarContratacion(ContratacionRentaDTO contratacion);
 
     public abstract ContratacionRentaDTO buscarContratacionPorFolio(String folio);
 
     public abstract List<ContratacionRentaDTO> obtenerContrataciones();
 
+    public abstract OrdenEntregaDTO registrarOrdenEntrega(OrdenEntregaDTO orden);
+
     // Requisitos de la renta
     public abstract List<RequisitoRentaDTO> obtenerRequisitosRenta();
-    
-    public abstract void actualizarContratacion(ContratacionRentaDTO contratacion);
 
 }

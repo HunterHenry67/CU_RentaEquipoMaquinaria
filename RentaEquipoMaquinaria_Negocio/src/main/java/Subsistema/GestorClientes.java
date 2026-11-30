@@ -1,100 +1,76 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Subsistema;
 
-import BOs.IClienteBO;
 import Excepciones.NegocioException;
 import Utilidades.ValidadorCliente;
-import java.text.Normalizer;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import objetosdto.ClienteDTO;
 import objetosdto.ClienteEmpresaDTO;
 import objetosdto.RequisitoRentaDTO;
+import objetosnegocio.bo.ClienteBO;
+import objetosnegocio.bo.IClienteBO;
 
 /**
- *
- * @author BALAMRUSH
+ * Los clientes y si cumplen con los requisitos de la renta.
  */
-public class GestorClientes {
+class GestorClientes {
 
-    private IClienteBO clienteBO;
+    private final IClienteBO clienteBO = ClienteBO.getInstance();
 
-    public GestorClientes(IClienteBO clienteBO) {
-        this.clienteBO = clienteBO;
+    public List<ClienteDTO> listar() {
+        return clienteBO.consultarClientes();
     }
 
-    public List<ClienteDTO> buscarPorFiltro(String rfc, String nombre, String tipo, String telefono) {
-        List<ClienteDTO> clientesFiltrados = new ArrayList<>();
-        List<ClienteDTO> clientes = clienteBO.obtenerClientes();
-        for (ClienteDTO cliente : clientes) {
-            boolean clienteEncontrado = true;
-            if (rfc != null && !rfc.isBlank() && !cliente.getRfc().toLowerCase().contains(rfc.trim().toLowerCase())){
-                clienteEncontrado = false;
-            }
-            if (nombre != null && !nombre.isBlank()) {
-                String buscado = Normalizer.normalize(nombre.trim(), Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase();
-                String actual = Normalizer.normalize(cliente.getNombre(), Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase();
-                if (!actual.contains(buscado)) {
-                    clienteEncontrado = false;
-                }
-            }
-            if (telefono != null && !telefono.isEmpty() && !cliente.getTelefono().contains(telefono.trim())) {
-                clienteEncontrado = false;
-            }
-            if (tipo != null && !tipo.isBlank()) {
-                if (tipo.equalsIgnoreCase("Empresa") && !(cliente instanceof ClienteEmpresaDTO)) {
-                    clienteEncontrado = false;
-                }
-                if (tipo.equalsIgnoreCase("Particular") && cliente instanceof ClienteEmpresaDTO) {
-                    clienteEncontrado = false;
-                }
-            }
-            if (clienteEncontrado) {
-                clientesFiltrados.add(cliente);
-            }
-        }
-        return clientesFiltrados;
+    public List<ClienteDTO> buscarPorFiltro(String filtro, String texto) {
+        return clienteBO.buscarClientes(filtro, texto);
     }
 
-
-    public boolean registrar(ClienteDTO cliente) throws NegocioException {
-
-        if (!ValidadorCliente.correoValido(cliente.getCorreo())) {
-            throw new NegocioException("Favor de colocar un correo válido.");
-        }
-        if (!ValidadorCliente.telefonoValido(cliente.getTelefono())) {
-            throw new NegocioException("Favor de colocar un teléfono válido.");
-        }
-        if (!ValidadorCliente.rfcValido(cliente.getRfc())) {
-            throw new NegocioException("Favor de colocar un RFC válido.");
-        }
-        if (cliente instanceof ClienteEmpresaDTO empresa) {
-            if (!ValidadorCliente.telefonoValido(empresa.getTelefonoEncargadoEmpresa())) {
-                throw new NegocioException("Favor de colocar un teléfono válido.");
-            }
-            if (ValidadorCliente.textoVacio(empresa.getArchivoIdentificacionEncargado())) {
-                throw new NegocioException("Favor de colocar el archivo de su identificación.");
-            }
-        }
-        ClienteDTO clienteExistente = clienteBO.buscarPorRFC(cliente.getRfc());
-        if (clienteExistente != null) {
-            throw new NegocioException("El cliente con el RFC ingresado ya existe.");
-        }
-        clienteBO.registrar(cliente);
-        return true;
+    public ClienteDTO buscarPorRfc(String rfc) {
+        return clienteBO.consultarPorRfc(rfc);
     }
 
-    
+    public ClienteDTO registrar(ClienteDTO cliente) {
+        validarCliente(cliente);
+        if (clienteBO.consultarPorRfc(cliente.getRfc()) != null) {
+            throw new NegocioException("Ya hay un cliente registrado con el RFC " + cliente.getRfc() + ".");
+        }
+        return clienteBO.guardarCliente(cliente);
+    }
+
+    public void actualizar(ClienteDTO cliente) {
+        validarCliente(cliente);
+        if (rfcEnUso(cliente, clienteBO.consultarPorRfc(cliente.getRfc()))) {
+            throw new NegocioException("Ya hay un cliente registrado con el RFC " + cliente.getRfc() + ".");
+        }
+        clienteBO.actualizarCliente(cliente);
+    }
+
+    private void validarCliente(ClienteDTO cliente) {
+        if (cliente == null || !ValidadorCliente.faltantesCliente(cliente).isEmpty()) {
+            throw new NegocioException("Faltan datos del cliente.");
+        }
+        if (!ValidadorCliente.correoValido(cliente.getCorreo()) || !ValidadorCliente.telefonoValido(cliente.getTelefono())
+                || !ValidadorCliente.rfcValido(cliente.getRfc())) {
+            throw new NegocioException("Revisa el correo, el teléfono y el RFC del cliente.");
+        }
+        if (cliente instanceof ClienteEmpresaDTO empresa && (!ValidadorCliente.faltantesEncargado(empresa).isEmpty()
+                || !ValidadorCliente.telefonoValido(empresa.getTelefonoEncargadoEmpresa())
+                || ValidadorCliente.textoVacio(empresa.getArchivoIdentificacionEncargado()))) {
+            throw new NegocioException("Revisa los datos y la identificación del encargado.");
+        }
+    }
+
+    public boolean rfcEnUso(ClienteDTO cliente, ClienteDTO registrado) {
+        return registrado != null && !Objects.equals(registrado.getIdCliente(), cliente.getIdCliente());
+    }
+
+    // Con un requisito obligatorio pendiente la renta no puede continuar
     public boolean cumpleRequisitos(List<RequisitoRentaDTO> requisitos) {
-        if (requisitos == null) {
-            return false;
-        }
-        for (RequisitoRentaDTO requisito : requisitos) {
-            if (requisito.getEsObligatorio() && "Pendiente".equals(requisito.getEstadoRequisito())) {
-                return false;
+        if (requisitos != null) {
+            for (RequisitoRentaDTO requisito : requisitos) {
+                if (Boolean.TRUE.equals(requisito.getEsObligatorio()) && "Pendiente".equals(requisito.getEstadoRequisito())) {
+                    return false;
+                }
             }
         }
         return true;

@@ -1,50 +1,44 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package objetosdto;
 
 /**
- *
- * @author BALAMRUSH
+ * Lo que responde el subsistema al pedirle cancelar una solicitud: si se canceló y, si no, el motivo.
  */
 public class ResultadoCancelacionDTO {
-    private boolean exitoso;
-    private String estado;
-    private String mensaje;
+
+    private Boolean cancelada;
+    private String estadoSolicitud;
+    private String motivo;
 
     public ResultadoCancelacionDTO() {
     }
-    
-    public ResultadoCancelacionDTO(boolean exitoso, String estado, String mensaje) {
-        this.exitoso = exitoso;
-        this.estado = estado;
-        this.mensaje = mensaje;
+
+    public ResultadoCancelacionDTO(Boolean cancelada, String estadoSolicitud, String motivo) {
+        this.cancelada = cancelada;
+        this.estadoSolicitud = estadoSolicitud;
+        this.motivo = motivo;
     }
 
-    public boolean isExitoso() {
-        return exitoso;
+    public Boolean getCancelada() {
+        return cancelada;
     }
 
-    public void setExitoso(boolean exitoso) {
-        this.exitoso = exitoso;
+    public void setCancelada(Boolean cancelada) {
+        this.cancelada = cancelada;
     }
 
-    public String getEstado() {
-        return estado;
+    public String getEstadoSolicitud() {
+        return estadoSolicitud;
     }
 
-    public void setEstado(String estado) {
-        this.estado = estado;
+    public void setEstadoSolicitud(String estadoSolicitud) {
+        this.estadoSolicitud = estadoSolicitud;
     }
 
-    public String getMensaje() {
-        return mensaje;
+    public String getMotivo() {
+        return motivo;
     }
 
-    public void setMensaje(String mensaje) {
-        this.mensaje = mensaje;
+    public void setMotivo(String motivo) {
+        this.motivo = motivo;
     }
-    
-    
 }
