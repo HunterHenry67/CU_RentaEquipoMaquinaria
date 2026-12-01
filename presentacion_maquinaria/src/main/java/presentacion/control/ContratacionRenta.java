@@ -649,6 +649,11 @@ public class ContratacionRenta implements IContratacionRenta {
         if (!haySolicitud()) {
             return;
         }
+        if (!unidadSigueLibre(unidad)) {
+            coordinador.mostrarAviso(Mensaje.UNIDAD_NO_DISPONIBLE);
+            abrirVerificacionInventario();
+            return;
+        }
         solicitudActual.setUnidad(unidad);
         // antes de las condiciones se ven los días del periodo de la unidad elegida
         abrirCalendarioUnidad();
@@ -684,10 +689,38 @@ public class ContratacionRenta implements IContratacionRenta {
             abrirEquiposCompatibles();
             return;
         }
-        EvaluacionTecnicaDTO cambio = new EvaluacionTecnicaDTO();
-        cambio.setRecomendado(evaluacionActual.getAlternativo());
-        cambio.setAlternativo(evaluacionActual.getRecomendado());
-        pasarDatosSeleccionAccesorios(cambio);
+        EquipoDTO alternativo = evaluacionActual.getAlternativo();
+        EquipoDTO recomendado = evaluacionActual.getRecomendado();
+        String folio = solicitudActual.getFolio();
+        try {
+            if (!subsistemaAdminCon.agregarEquipoEvaluacion(folio, alternativo, true)
+                    || !subsistemaAdminCon.agregarEquipoEvaluacion(folio, recomendado, false)) {
+                coordinador.mostrarAviso(Mensaje.SIN_EQUIPO_COMPATIBLE);
+                return;
+            }
+            // a la alternativa se le proponen los mismos accesorios que se eligieron (y siempre sus indispensables)
+            EquipoDTO conSusAccesorios = equipoPorId(subsistemaAdminCon.obtenerAccesoriosDisponibles(folio), alternativo.getIdEquipo());
+            List<AccesorioDTO> elegidos = new ArrayList<>();
+            for (AccesorioDTO accesorio : conSusAccesorios == null ? new ArrayList<AccesorioDTO>() : conSusAccesorios.getAccesorios()) {
+                if (Boolean.TRUE.equals(accesorio.getEsObligatorio()) || equipoTieneAccesorio(evaluacionActual.getAccesorios(), accesorio)) {
+                    elegidos.add(accesorio);
+                }
+            }
+            if (!subsistemaAdminCon.registrarSeleccionAccesorios(folio, elegidos)) {
+                coordinador.mostrarAviso(Mensaje.ERROR_REGISTRAR_ACCESORIOS);
+                return;
+            }
+            EvaluacionTecnicaDTO terminada = subsistemaAdminCon.terminarEvaluacion(folio);
+            terminada.setMotivoIncumplimiento(evaluacionActual.getMotivoIncumplimiento());
+            evaluacionActual = terminada;
+            solicitudActual.setEquipoPropuesto(conAccesorios(terminada.getRecomendado(), terminada.getAccesorios()));
+            solicitudActual.setAccesoriosPropuestos(terminada.getAccesorios());
+            solicitudActual.setUnidad(null);
+            cotizacionActual = null;
+            abrirVerificacionInventario();
+        } catch (NegocioException ex) {
+            coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
+        }
     }
 
     @Override
@@ -730,15 +763,18 @@ public class ContratacionRenta implements IContratacionRenta {
         if (!haySolicitud()) {
             return;
         }
-        solicitudActual.setRequisitos(requisitos);
+        boolean cumple;
         try {
-            if (!subsistemaAdminCon.verificarRequisitosRenta(solicitudActual.getFolio(), requisitos)) {
-                coordinador.mostrarAviso(Mensaje.REQUISITOS_PENDIENTES);
-                coordinador.mostrarRequisitosPendientes();
-                return;
-            }
+            cumple = subsistemaAdminCon.verificarRequisitosRenta(solicitudActual.getFolio(), requisitos);
         } catch (NegocioException ex) {
             coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
+            return;
+        }
+        // lo que marcó el asesor se queda solo si el subsistema aceptó la lista
+        solicitudActual.setRequisitos(requisitos);
+        if (!cumple) {
+            coordinador.mostrarAviso(Mensaje.REQUISITOS_PENDIENTES);
+            coordinador.mostrarRequisitosPendientes();
             return;
         }
         coordinador.mostrarMensaje(Mensaje.REQUISITOS_VALIDADOS);
@@ -763,7 +799,8 @@ public class ContratacionRenta implements IContratacionRenta {
     // ================================================================ decisión del cliente y orden
     @Override
     public void pasarDatosDecisionCliente(DecisionClienteDTO decision) {
-        if (decision == null) {
+        if (decision == null || ValidadorPresentacion.textoVacio(decision.getTipoDecision())) {
+            coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, "Selecciona la decisión del cliente para continuar.");
             return;
         }
         String tipo = decision.getTipoDecision();
@@ -777,8 +814,14 @@ public class ContratacionRenta implements IContratacionRenta {
         decisionActual = decision;
         try {
             if ("RECHAZA".equals(tipo)) {
-                subsistemaAdminCon.rechazarPropuestaRenta(solicitudActual.getFolio(), decision.getObservaciones().trim());
+                OrdenEntregaDTO hojaRechazo = subsistemaAdminCon.rechazarPropuestaRenta(solicitudActual.getFolio(), decision.getObservaciones().trim());
+                if (hojaRechazo == null) {
+                    coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, "No se pudo registrar el rechazo de la propuesta.");
+                    return;
+                }
                 contratacionActual = contratacionParaMostrar("RECHAZADA", solicitudActual.getAccesoriosPropuestos());
+                contratacionActual.getOrdenEntrega().setIdOrdenEntrega(hojaRechazo.getIdOrdenEntrega());
+                contratacionActual.getOrdenEntrega().setFechaGeneracion(hojaRechazo.getFechaGeneracion());
                 cotizacionContratacion = cotizacionActual;
                 recordar();
                 coordinador.mostrarOrdenRechazada(solicitudActual, contratacionActual, cotizacionContratacion, decision.getObservaciones().trim());
@@ -914,6 +957,19 @@ public class ContratacionRenta implements IContratacionRenta {
             }
         }
         return lista;
+    }
+
+    private boolean unidadSigueLibre(UnidadFisicaDTO unidad) {
+        EquipoDTO equipo = solicitudActual.getEquipoPropuesto();
+        if (equipo == null) {
+            return false;
+        }
+        for (UnidadFisicaDTO libre : subsistemaAdminCon.verificarDisponibilidadUnidades(equipo, solicitudActual.getPeriodo())) {
+            if (Objects.equals(libre.getIdUnidad(), unidad.getIdUnidad())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void recordar() {

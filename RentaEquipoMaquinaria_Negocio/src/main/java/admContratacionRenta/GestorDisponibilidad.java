@@ -35,8 +35,9 @@ class GestorDisponibilidad {
         List<EquipoDTO> equipos = new ArrayList<>();
         for (EquipoDTO equipo : new EquipoDTO[]{evaluacion.getRecomendado(), evaluacion.getAlternativo()}) {
             if (equipo != null) {
-                equipo.setAccesorios(equipoBO.buscarAccesoriosPorEquipo(equipo.getIdEquipo()));
-                equipos.add(equipo);
+                equipos.add(new EquipoDTO(equipo.getIdEquipo(), equipo.getMarca(), equipo.getModelo(), equipo.getPotencia(),
+                        equipo.getPeso(), equipo.getAnchoOperacion(), equipo.getProfundidadExcavacion(), equipo.getCostoDiario(),
+                        equipoBO.buscarAccesoriosPorEquipo(equipo.getIdEquipo()), equipo.getDepositoGarantia()));
             }
         }
         return equipos;

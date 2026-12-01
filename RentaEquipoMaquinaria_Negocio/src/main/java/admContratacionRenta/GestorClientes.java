@@ -42,6 +42,9 @@ class GestorClientes {
         if (cliente == null) {
             throw new NegocioException("Faltan los datos del cliente.");
         }
+        if (textoVacio(cliente.getNombre())) {
+            throw new NegocioException("El nombre del cliente es obligatorio.");
+        }
         if (clienteBO.buscarPorRFC(cliente.getRfc()) != null) {
             throw new NegocioException("El cliente con el RFC ingresado ya existe.");
         }
@@ -55,6 +58,9 @@ class GestorClientes {
             throw new NegocioException("El RFC no es válido.");
         }
         if (cliente instanceof ClienteEmpresaDTO empresa) {
+            if (textoVacio(empresa.getNombreEncargadoEmpresa()) || textoVacio(empresa.getPuestoEncargadoEmpresa())) {
+                throw new NegocioException("El nombre y el puesto del encargado de la empresa son obligatorios.");
+            }
             if (!telefonoValido(empresa.getTelefonoEncargadoEmpresa())) {
                 throw new NegocioException("El teléfono del encargado debe tener 10 dígitos.");
             }

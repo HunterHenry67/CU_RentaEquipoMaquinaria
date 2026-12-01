@@ -134,6 +134,9 @@ class GestorSolicitud {
             throw new NegocioException("Los requisitos de la renta no son válidos");
         }
         List<RequisitoRentaDTO> aplican = determinarRequisitos(solicitud);
+        if (!requisitosConocidos(requisitos, aplican)) {
+            throw new NegocioException("La lista de requisitos trae valores repetidos o que no corresponden a la renta");
+        }
         boolean cumple = cumpleRequisitos(requisitos, aplican);
         asignarRequisitos(solicitud, requisitos);
         cambiarEstadoTemporal(solicitud.getFolio(), cumple ? REQUISITOS_CUMPLIDOS : REQUISITOS_PENDIENTES);
@@ -255,11 +258,30 @@ class GestorSolicitud {
                     capturado = requisito;
                 }
             }
-            if (capturado == null || vacio(capturado.getEstadoRequisito()) || "Pendiente".equalsIgnoreCase(capturado.getEstadoRequisito())) {
+            if (capturado == null || !estaCumplido(capturado)) {
                 return false;
             }
         }
         return true;
+    }
+
+    // Cada requisito capturado es uno de los que aplican y ninguno se repite
+    private boolean requisitosConocidos(List<RequisitoRentaDTO> requisitos, List<RequisitoRentaDTO> aplican) {
+        List<String> vistos = new ArrayList<>();
+        for (RequisitoRentaDTO requisito : requisitos) {
+            String descripcion = requisito == null || requisito.getDescripcion() == null ? "" : requisito.getDescripcion().trim().toLowerCase();
+            boolean aplica = aplican.stream().anyMatch(a -> a.getDescripcion().trim().equalsIgnoreCase(descripcion));
+            if (!aplica || vistos.contains(descripcion)) {
+                return false;
+            }
+            vistos.add(descripcion);
+        }
+        return true;
+    }
+
+    private boolean estaCumplido(RequisitoRentaDTO requisito) {
+        String estado = requisito.getEstadoRequisito() == null ? "" : requisito.getEstadoRequisito().trim();
+        return "Cumplida".equalsIgnoreCase(estado) || "Cubierto".equalsIgnoreCase(estado);
     }
 
     // ACEPTA si se quedan todos los accesorios propuestos; si quitó alguno, ACEPTA PARCIAL

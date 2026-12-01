@@ -83,11 +83,14 @@ class GestorEvaluacion {
         return guardarTemporal(evaluacion);
     }
 
+    // Regresa una copia: la evaluación temporal no se cambia desde afuera
     EvaluacionTecnicaDTO terminar(String folio) throws NegocioException {
         EvaluacionTecnicaDTO evaluacion = obtenerPorFolio(folio);
         marcarAceptada(evaluacion);
         guardarTemporal(evaluacion);
-        return evaluacion;
+        return new EvaluacionTecnicaDTO(evaluacion.getFolioSolicitud(), evaluacion.getResultado(), evaluacion.getMotivoIncumplimiento(),
+                evaluacion.getFechaEvaluacion(), copiar(evaluacion.getRecomendado()), copiar(evaluacion.getAlternativo()),
+                new ArrayList<>(evaluacion.getAccesorios()));
     }
 
     boolean formalizar(String folio) {
@@ -229,6 +232,15 @@ class GestorEvaluacion {
             evaluacionesTemporales.remove(anterior);
         }
         return evaluacionesTemporales.add(evaluacion);
+    }
+
+    private EquipoDTO copiar(EquipoDTO equipo) {
+        if (equipo == null) {
+            return null;
+        }
+        return new EquipoDTO(equipo.getIdEquipo(), equipo.getMarca(), equipo.getModelo(), equipo.getPotencia(), equipo.getPeso(),
+                equipo.getAnchoOperacion(), equipo.getProfundidadExcavacion(), equipo.getCostoDiario(),
+                new ArrayList<>(accesoriosDe(equipo)), equipo.getDepositoGarantia());
     }
 
     private EquipoDTO equipoDelCatalogo(Long idEquipo) {
