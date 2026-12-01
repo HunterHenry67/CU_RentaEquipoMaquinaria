@@ -24,9 +24,9 @@ public class SolicitudRentaEntidad {
     private String estadoSolicitud;
     private String motivoCancelacion;
     private ClienteEntidad cliente;
-    private LocalDate fechaInicio;
-    private LocalDate fechaFin;
-    private Integer diasRenta;
+    private PeriodoSolicitadoEntidad periodo;
+    private UnidadFisicaEntidad unidadSeleccionada;
+    private List<AccesorioEntidad> accesoriosAceptados = new ArrayList<>();
     private List<EquipoSolicitadoEntidad> equiposSolicitados = new ArrayList<>();
     private List<RequerimientoTecnicoEntidad> requerimientos = new ArrayList<>();
     private List<RequisitosRentaEntidad> requisitos = new ArrayList<>();
@@ -114,30 +114,6 @@ public class SolicitudRentaEntidad {
         this.cliente = cliente;
     }
 
-    public LocalDate getFechaInicio() {
-        return fechaInicio;
-    }
-
-    public void setFechaInicio(LocalDate fechaInicio) {
-        this.fechaInicio = fechaInicio;
-    }
-
-    public LocalDate getFechaFin() {
-        return fechaFin;
-    }
-
-    public void setFechaFin(LocalDate fechaFin) {
-        this.fechaFin = fechaFin;
-    }
-
-    public Integer getDiasRenta() {
-        return diasRenta;
-    }
-
-    public void setDiasRenta(Integer diasRenta) {
-        this.diasRenta = diasRenta;
-    }
-
     public List<EquipoSolicitadoEntidad> getEquiposSolicitados() {
         return equiposSolicitados;
     }
@@ -161,6 +137,34 @@ public class SolicitudRentaEntidad {
     public void setRequisitos(List<RequisitosRentaEntidad> requisitos) {
         this.requisitos = requisitos;
     }
+
+    public PeriodoSolicitadoEntidad getPeriodo() {
+        return periodo;
+    }
+
+    public void setPeriodo(PeriodoSolicitadoEntidad periodo) {
+        this.periodo = periodo;
+    }
+
+    public UnidadFisicaEntidad getUnidadSeleccionada() {
+        return unidadSeleccionada;
+    }
+
+    public void setUnidadSeleccionada(UnidadFisicaEntidad unidadSeleccionada) {
+        this.unidadSeleccionada = unidadSeleccionada;
+    }
+
+    public List<AccesorioEntidad> getAccesoriosAceptados() {
+        return accesoriosAceptados;
+    }
+
+    public void setAccesoriosAceptados(List<AccesorioEntidad> accesoriosAceptados) {
+        this.accesoriosAceptados = accesoriosAceptados;
+    }
+
+
+    
+    
     
     
 }
