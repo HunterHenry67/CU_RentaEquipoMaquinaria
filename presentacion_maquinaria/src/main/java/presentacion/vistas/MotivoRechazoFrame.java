@@ -1,7 +1,7 @@
 package presentacion.vistas;
 
 import java.time.LocalDate;
-import objetosdto.DecisionClienteDTO;
+import DTO_negocio.DecisionClienteDTO;
 import presentacion.control.IContratacionRenta;
 
 public class MotivoRechazoFrame extends javax.swing.JFrame {

@@ -2,10 +2,10 @@ package presentacion.vistas;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import objetosdto.ContratacionRentaDTO;
-import objetosdto.CotizacionDTO;
-import objetosdto.EquipoDTO;
-import objetosdto.SolicitudRentaDTO;
+import DTO_negocio.ContratacionRentaDTO;
+import DTO_negocio.CotizacionDTO;
+import DTO_negocio.EquipoDTO;
+import DTO_negocio.SolicitudRentaDTO;
 import presentacion.control.IContratacionRenta;
 
 public class VerificacionCondicionFrame extends javax.swing.JFrame {

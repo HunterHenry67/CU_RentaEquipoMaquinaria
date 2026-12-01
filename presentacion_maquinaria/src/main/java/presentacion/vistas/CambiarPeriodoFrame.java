@@ -4,8 +4,8 @@
  */
 package presentacion.vistas;
 
-import objetosdto.SolicitudRentaDTO;
-import objetosdto.PeriodoSolicitadoDTO;
+import DTO_negocio.SolicitudRentaDTO;
+import DTO_negocio.PeriodoSolicitadoDTO;
 import com.github.lgooddatepicker.components.DatePicker;
 import com.github.lgooddatepicker.components.DatePickerSettings;
 import java.time.LocalDate;

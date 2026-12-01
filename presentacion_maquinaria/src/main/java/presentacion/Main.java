@@ -4,12 +4,12 @@
  */
 package presentacion;
 
-import Infraestructura.CorreoServicio;
-import Infraestructura.ICorreoServicio;
-import Subsistema.AdminContratacionRenta;
-import Subsistema.IAdminContratacionRenta;
-import almacentemporal.AlmacenTemporal;
-import almacentemporal.IAlmacenTemporal;
+import servicioCorreo.CorreoServicio;
+import servicioCorreo.ICorreoServicio;
+import admContratacionRenta.AdminContratacionRenta;
+import admContratacionRenta.IAdminContratacionRenta;
+import DAO.AlmacenTemporal;
+import DAO.IAlmacenTemporal;
 import java.util.Locale;
 import javax.swing.UIManager;
 import presentacion.control.ContratacionRenta;

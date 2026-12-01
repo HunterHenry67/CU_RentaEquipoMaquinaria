@@ -7,8 +7,8 @@ package presentacion.vistas;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.table.DefaultTableModel;
-import objetosdto.ClienteDTO;
-import objetosdto.ClienteEmpresaDTO;
+import DTO_negocio.ClienteDTO;
+import DTO_negocio.ClienteEmpresaDTO;
 import presentacion.control.IContratacionRenta;
 
 /**

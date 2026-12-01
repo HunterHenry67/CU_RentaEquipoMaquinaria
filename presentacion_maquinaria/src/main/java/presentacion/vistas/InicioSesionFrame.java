@@ -4,7 +4,7 @@
  */
 package presentacion.vistas;
 
-import objetosdto.UsuarioDTO;
+import DTO_negocio.UsuarioDTO;
 import presentacion.control.IContratacionRenta;
 
 /**

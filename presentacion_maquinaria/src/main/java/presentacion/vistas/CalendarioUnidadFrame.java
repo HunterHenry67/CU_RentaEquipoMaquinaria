@@ -7,10 +7,10 @@ package presentacion.vistas;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import javax.swing.table.DefaultTableModel;
-import objetosdto.OcupacionUnidadDTO;
-import objetosdto.PeriodoSolicitadoDTO;
-import objetosdto.SolicitudRentaDTO;
-import objetosdto.UnidadFisicaDTO;
+import DTO_negocio.OcupacionUnidadDTO;
+import DTO_negocio.PeriodoSolicitadoDTO;
+import DTO_negocio.SolicitudRentaDTO;
+import DTO_negocio.UnidadFisicaDTO;
 import presentacion.control.IContratacionRenta;
 
 /**

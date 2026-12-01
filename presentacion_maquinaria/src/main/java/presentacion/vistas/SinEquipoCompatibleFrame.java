@@ -4,8 +4,8 @@
  */
 package presentacion.vistas;
 
-import objetosdto.EvaluacionTecnicaDTO;
-import objetosdto.SolicitudRentaDTO;
+import DTO_negocio.EvaluacionTecnicaDTO;
+import DTO_negocio.SolicitudRentaDTO;
 import presentacion.control.IContratacionRenta;
 
 /**

@@ -1,10 +1,10 @@
 package presentacion.vistas;
 
 import java.util.List;
-import objetosdto.AccesorioDTO;
-import objetosdto.CotizacionDTO;
-import objetosdto.DetalleCotizacionDTO;
-import objetosdto.RequisitoRentaDTO;
+import DTO_negocio.AccesorioDTO;
+import DTO_negocio.CotizacionDTO;
+import DTO_negocio.DetalleCotizacionDTO;
+import DTO_negocio.RequisitoRentaDTO;
 
 /**
  * Lee los importes de la cotización que armó el control para mostrarlos. Las pantallas no

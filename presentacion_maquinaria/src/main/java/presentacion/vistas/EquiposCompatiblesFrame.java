@@ -10,9 +10,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import javax.swing.table.DefaultTableModel;
-import objetosdto.EquipoDTO;
-import objetosdto.EvaluacionTecnicaDTO;
-import objetosdto.SolicitudRentaDTO;
+import DTO_negocio.EquipoDTO;
+import DTO_negocio.EvaluacionTecnicaDTO;
+import DTO_negocio.SolicitudRentaDTO;
 import presentacion.control.IContratacionRenta;
 
 /**

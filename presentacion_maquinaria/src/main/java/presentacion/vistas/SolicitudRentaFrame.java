@@ -10,10 +10,10 @@ import java.awt.CardLayout;
 import java.time.LocalDate;
 import java.util.List;
 import javax.swing.table.DefaultTableModel;
-import objetosdto.ClienteDTO;
-import objetosdto.EquipoSolicitadoDTO;
-import objetosdto.PeriodoSolicitadoDTO;
-import objetosdto.SolicitudRentaDTO;
+import DTO_negocio.ClienteDTO;
+import DTO_negocio.EquipoSolicitadoDTO;
+import DTO_negocio.PeriodoSolicitadoDTO;
+import DTO_negocio.SolicitudRentaDTO;
 import presentacion.control.IContratacionRenta;
 import presentacion.control.ValidadorPresentacion;
 
@@ -130,7 +130,7 @@ public class SolicitudRentaFrame extends javax.swing.JFrame {
     public void cargarEquiposSolicitadosEnTabla(List<EquipoSolicitadoDTO> listaEquipos) {
         DefaultTableModel modelo = (DefaultTableModel) tableEquipoSoli.getModel();
         modelo.setRowCount(0);
-        for (objetosdto.EquipoSolicitadoDTO eq : listaEquipos) {
+        for (DTO_negocio.EquipoSolicitadoDTO eq : listaEquipos) {
             Object[] fila = {eq.getDescripcionEquipo(), eq.getCantidad()
             };
             modelo.addRow(fila);

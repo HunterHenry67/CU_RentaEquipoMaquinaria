@@ -8,9 +8,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import javax.swing.table.DefaultTableModel;
-import objetosdto.AccesorioDTO;
-import objetosdto.EquipoDTO;
-import objetosdto.SolicitudRentaDTO;
+import DTO_negocio.AccesorioDTO;
+import DTO_negocio.EquipoDTO;
+import DTO_negocio.SolicitudRentaDTO;
 import presentacion.control.IContratacionRenta;
 
 /**

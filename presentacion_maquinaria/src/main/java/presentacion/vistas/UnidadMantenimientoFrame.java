@@ -5,9 +5,9 @@
 package presentacion.vistas;
 
 import java.time.format.DateTimeFormatter;
-import objetosdto.OcupacionUnidadDTO;
-import objetosdto.SolicitudRentaDTO;
-import objetosdto.UnidadFisicaDTO;
+import DTO_negocio.OcupacionUnidadDTO;
+import DTO_negocio.SolicitudRentaDTO;
+import DTO_negocio.UnidadFisicaDTO;
 import presentacion.control.IContratacionRenta;
 
 /**

@@ -6,19 +6,19 @@ package presentacion.control;
 
 import Excepciones.NegocioException;
 import java.util.List;
-import objetosdto.AccesorioDTO;
-import objetosdto.ClienteDTO;
-import objetosdto.ContratacionRentaDTO;
-import objetosdto.CotizacionDTO;
-import objetosdto.DecisionClienteDTO;
-import objetosdto.EquipoSolicitadoDTO;
-import objetosdto.EvaluacionTecnicaDTO;
-import objetosdto.PeriodoSolicitadoDTO;
-import objetosdto.RequerimientoTecnicoDTO;
-import objetosdto.RequisitoRentaDTO;
-import objetosdto.SolicitudRentaDTO;
-import objetosdto.UnidadFisicaDTO;
-import objetosdto.UsuarioDTO;
+import DTO_negocio.AccesorioDTO;
+import DTO_negocio.ClienteDTO;
+import DTO_negocio.ContratacionRentaDTO;
+import DTO_negocio.CotizacionDTO;
+import DTO_negocio.DecisionClienteDTO;
+import DTO_negocio.EquipoSolicitadoDTO;
+import DTO_negocio.EvaluacionTecnicaDTO;
+import DTO_negocio.PeriodoSolicitadoDTO;
+import DTO_negocio.RequerimientoTecnicoDTO;
+import DTO_negocio.RequisitoRentaDTO;
+import DTO_negocio.SolicitudRentaDTO;
+import DTO_negocio.UnidadFisicaDTO;
+import DTO_negocio.UsuarioDTO;
 
 /**
  * Lo que las pantallas le piden al Control de Aplicación. Las pantallas solo conocen esta

@@ -5,10 +5,10 @@
 package presentacion.vistas;
 
 import java.time.format.DateTimeFormatter;
-import objetosdto.CotizacionDTO;
-import objetosdto.DetalleCotizacionDTO;
-import objetosdto.PeriodoSolicitadoDTO;
-import objetosdto.SolicitudRentaDTO;
+import DTO_negocio.CotizacionDTO;
+import DTO_negocio.DetalleCotizacionDTO;
+import DTO_negocio.PeriodoSolicitadoDTO;
+import DTO_negocio.SolicitudRentaDTO;
 import presentacion.control.IContratacionRenta;
 
 /**

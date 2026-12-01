@@ -1,10 +1,10 @@
 package presentacion.vistas;
 
 import java.time.LocalDate;
-import objetosdto.AccesorioDTO;
-import objetosdto.DecisionClienteDTO;
-import objetosdto.EquipoDTO;
-import objetosdto.SolicitudRentaDTO;
+import DTO_negocio.AccesorioDTO;
+import DTO_negocio.DecisionClienteDTO;
+import DTO_negocio.EquipoDTO;
+import DTO_negocio.SolicitudRentaDTO;
 import presentacion.control.IContratacionRenta;
 
 public class PropuestaPendienteFrame extends javax.swing.JFrame {

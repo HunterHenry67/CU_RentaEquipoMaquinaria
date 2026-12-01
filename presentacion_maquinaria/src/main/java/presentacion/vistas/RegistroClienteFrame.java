@@ -5,8 +5,8 @@
 package presentacion.vistas;
 
 import javax.swing.ButtonGroup;
-import objetosdto.ClienteDTO;
-import objetosdto.ClienteEmpresaDTO;
+import DTO_negocio.ClienteDTO;
+import DTO_negocio.ClienteEmpresaDTO;
 import presentacion.control.IContratacionRenta;
 
 /**

@@ -5,10 +5,10 @@
 package presentacion.vistas;
 
 import javax.swing.table.DefaultTableModel;
-import objetosdto.AccesorioDTO;
-import objetosdto.EquipoDTO;
-import objetosdto.EvaluacionTecnicaDTO;
-import objetosdto.SolicitudRentaDTO;
+import DTO_negocio.AccesorioDTO;
+import DTO_negocio.EquipoDTO;
+import DTO_negocio.EvaluacionTecnicaDTO;
+import DTO_negocio.SolicitudRentaDTO;
 import presentacion.control.IContratacionRenta;
 
 /**

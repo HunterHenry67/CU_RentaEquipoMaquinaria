@@ -6,8 +6,8 @@ package presentacion.vistas;
 
 import java.util.List;
 import javax.swing.table.DefaultTableModel;
-import objetosdto.EquipoDTO;
-import objetosdto.EquipoSolicitadoDTO;
+import DTO_negocio.EquipoDTO;
+import DTO_negocio.EquipoSolicitadoDTO;
 import presentacion.control.IContratacionRenta;
 
 /**
@@ -35,7 +35,7 @@ public class BusquedaEquipoFrame extends javax.swing.JFrame {
     public void mostrarEquipos(List<EquipoDTO> listaEquipos) {
         DefaultTableModel modelo = (DefaultTableModel) tableEquipoCatalogo.getModel();
         modelo.setRowCount(0);
-        for (objetosdto.EquipoDTO e : listaEquipos) {
+        for (DTO_negocio.EquipoDTO e : listaEquipos) {
             Object[] fila = {e.getMarca() + " " + e.getModelo(), (e.getCostoDiario() == null ? "Sin tarifa" : String.format("Costo diario: $%,.0f", e.getCostoDiario()))};
             modelo.addRow(fila);
         }

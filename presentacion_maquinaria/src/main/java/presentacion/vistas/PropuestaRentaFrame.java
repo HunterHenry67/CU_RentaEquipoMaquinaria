@@ -2,12 +2,12 @@ package presentacion.vistas;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import objetosdto.AccesorioDTO;
-import objetosdto.CotizacionDTO;
-import objetosdto.DecisionClienteDTO;
-import objetosdto.EquipoDTO;
-import objetosdto.SolicitudRentaDTO;
-import objetosdto.UnidadFisicaDTO;
+import DTO_negocio.AccesorioDTO;
+import DTO_negocio.CotizacionDTO;
+import DTO_negocio.DecisionClienteDTO;
+import DTO_negocio.EquipoDTO;
+import DTO_negocio.SolicitudRentaDTO;
+import DTO_negocio.UnidadFisicaDTO;
 import presentacion.control.IContratacionRenta;
 
 public class PropuestaRentaFrame extends javax.swing.JFrame {

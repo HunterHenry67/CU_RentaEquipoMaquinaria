@@ -6,10 +6,10 @@ package presentacion.vistas;
 
 import java.util.ArrayList;
 import java.util.List;
-import objetosdto.EquipoDTO;
-import objetosdto.OcupacionUnidadDTO;
-import objetosdto.SolicitudRentaDTO;
-import objetosdto.UnidadFisicaDTO;
+import DTO_negocio.EquipoDTO;
+import DTO_negocio.OcupacionUnidadDTO;
+import DTO_negocio.SolicitudRentaDTO;
+import DTO_negocio.UnidadFisicaDTO;
 import presentacion.control.IContratacionRenta;
 
 /**

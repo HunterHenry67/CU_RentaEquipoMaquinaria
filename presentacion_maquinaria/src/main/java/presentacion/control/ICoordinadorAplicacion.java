@@ -2,14 +2,14 @@ package presentacion.control;
 
 import java.util.List;
 import java.util.Map;
-import objetosdto.AccesorioDTO;
-import objetosdto.ClienteDTO;
-import objetosdto.ContratacionRentaDTO;
-import objetosdto.CotizacionDTO;
-import objetosdto.EquipoDTO;
-import objetosdto.EquipoSolicitadoDTO;
-import objetosdto.SolicitudRentaDTO;
-import objetosdto.UnidadFisicaDTO;
+import DTO_negocio.AccesorioDTO;
+import DTO_negocio.ClienteDTO;
+import DTO_negocio.ContratacionRentaDTO;
+import DTO_negocio.CotizacionDTO;
+import DTO_negocio.EquipoDTO;
+import DTO_negocio.EquipoSolicitadoDTO;
+import DTO_negocio.SolicitudRentaDTO;
+import DTO_negocio.UnidadFisicaDTO;
 import presentacion.mensajes.Mensaje;
 
 /**

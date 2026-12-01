@@ -6,8 +6,8 @@ package presentacion.vistas;
 
 import java.util.ArrayList;
 import java.util.List;
-import objetosdto.RequerimientoTecnicoDTO;
-import objetosdto.SolicitudRentaDTO;
+import DTO_negocio.RequerimientoTecnicoDTO;
+import DTO_negocio.SolicitudRentaDTO;
 import presentacion.control.IContratacionRenta;
 import presentacion.control.ValidadorPresentacion;
 

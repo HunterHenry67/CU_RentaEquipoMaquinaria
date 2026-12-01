@@ -5,12 +5,12 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import objetosdto.ClienteDTO;
-import objetosdto.ClienteEmpresaDTO;
-import objetosdto.PeriodoSolicitadoDTO;
-import objetosdto.RequerimientoTecnicoDTO;
-import objetosdto.SolicitudRentaDTO;
-import objetosdto.UsuarioDTO;
+import DTO_negocio.ClienteDTO;
+import DTO_negocio.ClienteEmpresaDTO;
+import DTO_negocio.PeriodoSolicitadoDTO;
+import DTO_negocio.RequerimientoTecnicoDTO;
+import DTO_negocio.SolicitudRentaDTO;
+import DTO_negocio.UsuarioDTO;
 
 /**
  * Validaciones propias de la presentación: que lo capturado tenga un formato correcto.

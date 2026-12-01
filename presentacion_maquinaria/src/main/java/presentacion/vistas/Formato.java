@@ -1,10 +1,10 @@
 package presentacion.vistas;
 
 import java.time.format.DateTimeFormatter;
-import objetosdto.EquipoDTO;
-import objetosdto.EvaluacionTecnicaDTO;
-import objetosdto.PeriodoSolicitadoDTO;
-import objetosdto.SolicitudRentaDTO;
+import DTO_negocio.EquipoDTO;
+import DTO_negocio.EvaluacionTecnicaDTO;
+import DTO_negocio.PeriodoSolicitadoDTO;
+import DTO_negocio.SolicitudRentaDTO;
 
 /**
  * Textos que varias pantallas muestran igual a partir de la solicitud que les pasa el

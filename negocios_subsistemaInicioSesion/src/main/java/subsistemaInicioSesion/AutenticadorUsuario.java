@@ -1,6 +1,6 @@
 package subsistemaInicioSesion;
 
-import objetosdto.UsuarioDTO;
+import DTO_negocio.UsuarioDTO;
 
 class AutenticadorUsuario {
 
