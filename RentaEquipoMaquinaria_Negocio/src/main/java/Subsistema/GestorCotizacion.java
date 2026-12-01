@@ -24,7 +24,7 @@ import objetosdto.RequisitoRentaDTO;
  *
  * @author BALAMRUSH
  */
-public class GestorCotizacion {
+class GestorCotizacion {
 
     private static final double IVA = 0.16;
     private static final int DIAS_VIGENCIA = 15;
@@ -154,11 +154,11 @@ public class GestorCotizacion {
         if (folio == null || folio.isBlank() || cotizacion == null) {
             throw new NegocioException("No se pudo guardar correctamente la cotización.");
         }
-        cotizacion.setFolioSolicitud(folio.trim());
-        if (!guardarTemporal(folio.trim(), cotizacion)) {
+        CotizacionDTO registrada = cotizacionBO.registrarCotizacion(folio.trim(), cotizacion);
+        if (registrada == null || !guardarTemporal(folio.trim(), registrada)) {
             throw new NegocioException("No se pudo guardar correctamente la cotización.");
         }
-        return cotizacion;
+        return registrada;
     }
 
     public boolean guardarTemporal(String folio, CotizacionDTO cotizacion) {

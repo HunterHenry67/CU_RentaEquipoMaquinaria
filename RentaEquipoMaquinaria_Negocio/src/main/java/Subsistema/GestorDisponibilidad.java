@@ -24,7 +24,7 @@ import objetosdto.PeriodoSolicitadoDTO;
 import objetosdto.AccesorioDTO;
 import objetosdto.OcupacionUnidadDTO;
 
-public class GestorDisponibilidad {
+class GestorDisponibilidad {
 
     private static final String DISPONIBLE = "Disponible";
     private static final String EN_MANTENIMIENTO = "En mantenimiento";

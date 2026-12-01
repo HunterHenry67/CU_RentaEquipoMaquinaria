@@ -83,18 +83,8 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     }
 
     @Override
-    public SolicitudRentaDTO validarSolicitudRenta(String idSolicitud) throws NegocioException {
-        return gestorSolicitud.buscarPorId(idSolicitud);
-    }
-
-    @Override
     public ResultadoCancelacionDTO cancelarSolicitudRenta(String folio, String motivo) throws NegocioException {
         return gestorSolicitud.cancelar(folio, motivo);
-    }
-
-    @Override
-    public ResultadoCancelacionDTO cancelarBorrador(SolicitudRentaDTO solicitud) throws NegocioException {
-        return gestorSolicitud.cancelarBorrador(solicitud);
     }
 
     @Override
@@ -105,16 +95,6 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     @Override
     public List<EquipoDTO> buscarEquipoCompatibles(RequerimientoTecnicoDTO requerimiento) {
         return gestorEvaluacion.buscarPorRequerimiento(requerimiento);
-    }
-
-    @Override
-    public boolean evaluarRequerimiento(EvaluacionTecnicaDTO evaluacionTecnica) {
-        return gestorEvaluacion.evaluacionValida(evaluacionTecnica);
-    }
-
-    @Override
-    public List<AccesorioDTO> obtenerAccesoriosDisponibles() {
-        return gestorEvaluacion.obtenerAccesoriosDisponiblesActuales();
     }
 
     @Override
@@ -131,43 +111,12 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     }
 
     @Override
-    public CotizacionDTO generarCotizacion(String folio) throws NegocioException {
-        SolicitudRentaDTO solicitud = gestorSolicitud.obtenerPorFolio(folio);
-        if (!gestorSolicitud.puedeCotizarse(solicitud)) {
-            throw new NegocioException("La solicitud no tiene propuesta o ya no se puede cotizar.");
-        }
-        EquipoDTO recomendado = solicitud.getEquiposSolicitados().get(0).getEvaluacion().getRecomendado();
-        CondicionesRentaDTO condiciones = gestorCotizacion.determinarCondiciones(recomendado, solicitud.getPeriodo(), recomendado.getAccesorios());
-        List<DetalleCotizacionDTO> detalles = gestorCotizacion.calcularDetalle(condiciones);
-        CotizacionDTO cotizacion = gestorCotizacion.calcularTotal(detalles);
-        Double deposito = null;
-        for (RequisitoRentaDTO requisito : gestorSolicitud.determinarRequisitos(solicitud)) {
-            if (requisito.getMonto() != null) {
-                deposito = requisito.getMonto();
-            }
-        }
-        cotizacion.setDepositoGarantia(deposito);
-        cotizacion = gestorCotizacion.guardar(solicitud.getFolio(), cotizacion);
-        gestorSolicitud.actualizarEstado(solicitud.getFolio(), "COTIZADA");
-        return cotizacion;
-    }
-
-    @Override
     public boolean verificarRequisitosRenta(String folio, List<RequisitoRentaDTO> requisitos) throws NegocioException {
         SolicitudRentaDTO solicitud = gestorSolicitud.obtenerPorFolio(folio);
         if (!gestorSolicitud.puedeVerificarRequisitos(solicitud)) {
             throw new NegocioException("La solicitud todavía no está cotizada.");
         }
         return gestorSolicitud.registrarRequisitos(solicitud, requisitos);
-    }
-
-    @Override
-    public boolean aceptarPropuestaRenta(SolicitudRentaDTO solicitud, CotizacionDTO cotizacion) throws NegocioException {
-        boolean decisionGuardada = gestorContratacion.registrarDecision(solicitud.getFolio(), cotizacion.getDecision());
-    if (!decisionGuardada) {
-        return false;
-    }
-    return gestorContratacion.crearContratacion(solicitud.getFolio(), solicitud.getUnidadSeleccionada()) != null;
     }
 
     @Override
@@ -194,11 +143,6 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     }
 
     @Override
-    public EquipoSolicitadoDTO recuperarEquipoSeleccionado() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    }
-
-    @Override
     public ContratacionRentaDTO registrarContratacion(ContratacionRentaDTO contratacion) throws NegocioException {
         return gestorContratacion.registarContratacion(contratacion);
     }
@@ -214,11 +158,6 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     }
 
     @Override
-    public boolean agregarEquipoEvaluacion(String folio, EquipoDTO equipo, boolean esRecomendado) throws NegocioException {
-        return gestorEvaluacion.agregarEquipo(folio, equipo, esRecomendado);
-    }
-
-    @Override
     public List<EquipoDTO> obtenerAccesoriosDisponibles(String folio) throws NegocioException {
         return gestorEvaluacion.obtenerAccesoriosDisponibles(folio);
     }
@@ -229,58 +168,12 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     }
 
     @Override
-    public EvaluacionTecnicaDTO terminarEvaluacion(String folio) throws NegocioException {
-        return gestorEvaluacion.terminar(folio);
-    }
-
-    @Override
-    public void guardarEvaluacionFormalizada(SolicitudRentaDTO solicitud) {
-        gestorSolicitud.guardarSolicitudFormalizada(solicitud);
-    }
-
-    @Override
     public List<AccesorioDTO> obtenerAccesoriosPropuestos(EquipoDTO equipo, List<AccesorioDTO> elegidos) {
         return gestorDisponibilidad.accesoriosPropuestos(equipo, elegidos);
-    }
-
-    @Override
-    public boolean estaDisponible(UnidadFisicaDTO unidad) {
-        return gestorDisponibilidad.estaDisponible(unidad);
-    }
-
-    @Override
-    public UnidadFisicaDTO ocuparUnidad(UnidadFisicaDTO unidad, PeriodoSolicitadoDTO periodo) throws NegocioException {
-        return gestorDisponibilidad.ocupar(unidad, periodo);
-    }
-
-    @Override
-    public double tarifaDiaria(EquipoDTO equipo) {
-        return gestorCotizacion.tarifaDiaria(equipo);
     }
 
     @Override
     public CotizacionDTO generarCotizacion(String folio, EquipoDTO equipo, int dias, List<AccesorioDTO> accesorios) {
         return gestorCotizacion.calcularCotizacion(folio, equipo, dias, accesorios);
     }
-
-    @Override
-    public Double depositoGarantia(List<RequisitoRentaDTO> requisitos) {
-        return gestorCotizacion.depositoGarantia(requisitos);
-    }
-
-    @Override
-    public List<AccesorioDTO> accesoriosAceptados(String tipoDecision, List<AccesorioDTO> propuestos) {
-        return gestorContratacion.accesoriosAceptados(tipoDecision, propuestos);
-    }
-
-    @Override
-    public String estadoContratacion(String tipoDecision) {
-        return gestorContratacion.estadoContratacion(tipoDecision);
-    }
-
-    @Override
-    public OrdenEntregaDTO crearOrdenEntrega(SolicitudRentaDTO solicitud, ContratacionRentaDTO contratacion) throws NegocioException {
-        return gestorContratacion.crearOrdenEntrega(solicitud, contratacion);
-    }
-
 }

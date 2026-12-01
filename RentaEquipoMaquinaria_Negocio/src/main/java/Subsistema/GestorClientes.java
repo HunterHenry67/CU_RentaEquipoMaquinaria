@@ -17,7 +17,7 @@ import objetosdto.ClienteEmpresaDTO;
  *
  * @author BALAMRUSH
  */
-public class GestorClientes {
+class GestorClientes {
 
     private IClienteBO clienteBO;
 

@@ -30,7 +30,7 @@ import objetosdto.UnidadFisicaDTO;
  *
  * @author BALAMRUSH
  */
-public class GestorContratacion {
+class GestorContratacion {
 
     private static final String HORARIO_ENTREGA = "antes de las 8:00 AM";
     

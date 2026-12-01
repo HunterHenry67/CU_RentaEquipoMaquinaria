@@ -19,7 +19,7 @@ import objetosdto.RequerimientoTecnicoDTO;
 import objetosdto.SolicitudRentaDTO;
 
 /** Mantiene en memoria las evaluaciones técnicas hasta que el flujo las formaliza. */
-public class GestorEvaluacion {
+class GestorEvaluacion {
 
     private static final String PREFIJO_TERRENO = "Tipo de terreno:";
     private final IEquipoBO equipoBO;
