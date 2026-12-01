@@ -5,6 +5,7 @@
 package Mappers;
 
 import Entidades.EquipoSolicitadoEntidad;
+import Entidades.PeriodoSolicitadoEntidad;
 import Entidades.RequerimientoTecnicoEntidad;
 import Entidades.RequisitosRentaEntidad;
 import Entidades.SolicitudRentaEntidad;
@@ -38,9 +39,11 @@ public class SolicitudRentaMapper {
         entidad.setMotivoCancelacion(dto.getMotivoCancelacion());
         entidad.setCliente(ClienteMapper.aEntidad(dto.getCliente()));
         if (dto.getPeriodo() != null) {
-            entidad.setFechaInicio(dto.getPeriodo().getFechaInicio());
-            entidad.setFechaFin(dto.getPeriodo().getFechaFin());
-            entidad.setDiasRenta(dto.getPeriodo().getDiasRenta());
+            PeriodoSolicitadoEntidad periodo = new PeriodoSolicitadoEntidad();
+            periodo.setFechaInicio(dto.getPeriodo().getFechaInicio());
+            periodo.setFechaFin(dto.getPeriodo().getFechaFin());
+            periodo.setDiasRenta(dto.getPeriodo().getDiasRenta());
+            entidad.setPeriodo(periodo);
         }
         List<EquipoSolicitadoEntidad> equipos = new ArrayList<>();
         if (dto.getEquiposSolicitados() != null) {
@@ -91,9 +94,11 @@ public class SolicitudRentaMapper {
         dto.setMotivoCancelacion(solicitudRenta.getMotivoCancelacion());
         dto.setCliente(ClienteMapper.aDTO(solicitudRenta.getCliente()));
         PeriodoSolicitadoDTO periodo = new PeriodoSolicitadoDTO();
-        periodo.setFechaInicio(solicitudRenta.getFechaInicio());
-        periodo.setFechaFin(solicitudRenta.getFechaFin());
-        periodo.setDiasRenta(solicitudRenta.getDiasRenta());
+        if (solicitudRenta.getPeriodo() != null) {
+            periodo.setFechaInicio(solicitudRenta.getPeriodo().getFechaInicio());
+            periodo.setFechaFin(solicitudRenta.getPeriodo().getFechaFin());
+            periodo.setDiasRenta(solicitudRenta.getPeriodo().getDiasRenta());
+        }
         dto.setPeriodo(periodo);
         List<EquipoSolicitadoDTO> equipos = new ArrayList<>();
         if (solicitudRenta.getEquiposSolicitados() != null) {
