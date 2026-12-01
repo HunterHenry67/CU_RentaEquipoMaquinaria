@@ -28,7 +28,7 @@ public class EvaluacionTecnicaFrame extends javax.swing.JFrame {
     }
 
     // El coordinador la llama cada vez que se abre la pantalla: muestra lo que se decidió en F2
-    public void cargarEvaluacion(SolicitudRentaDTO solicitud) {
+    public void cargarEvaluacion(SolicitudRentaDTO solicitud, EvaluacionTecnicaDTO evaluacion) {
         this.solicitud = solicitud;
         lblFolio.setText("Folio: " + Formato.texto(solicitud.getFolio()));
         lblCliente.setText("Cliente: " + Formato.nombreCliente(solicitud));
@@ -37,7 +37,6 @@ public class EvaluacionTecnicaFrame extends javax.swing.JFrame {
         String direccion = Formato.texto(solicitud.getDireccionObra());
         lblUbicacion.setText("Ubicación: " + (obra.isEmpty() || direccion.isEmpty() ? obra + direccion : obra + " · " + direccion));
 
-        EvaluacionTecnicaDTO evaluacion = Formato.evaluacion(solicitud);
         EquipoDTO recomendado = evaluacion == null ? null : evaluacion.getRecomendado();
         EquipoDTO alternativa = evaluacion == null ? null : evaluacion.getAlternativo();
         lblRecomendado.setText("Equipo recomendado: " + (recomendado == null ? "" : recomendado.getModelo()));
@@ -45,8 +44,9 @@ public class EvaluacionTecnicaFrame extends javax.swing.JFrame {
 
         DefaultTableModel modelo = (DefaultTableModel) tableAccesorios.getModel();
         modelo.setRowCount(0);
-        if (recomendado != null && recomendado.getAccesorios() != null) {
-            for (AccesorioDTO accesorio : recomendado.getAccesorios()) {
+        // los accesorios que se eligieron para la propuesta
+        if (evaluacion != null && evaluacion.getAccesorios() != null) {
+            for (AccesorioDTO accesorio : evaluacion.getAccesorios()) {
                 modelo.addRow(new Object[]{accesorio.getNombre(),
                     Boolean.TRUE.equals(accesorio.getEsObligatorio()) ? "Indispensable" : "Opcional"});
             }

@@ -8,7 +8,7 @@ package DTO_negocio;
  *
  * @author alejandromontijo
  */
-public class RequerimientoTecnicoDTO {
+public class RequerimientoTecnicoDTO implements java.io.Serializable {
 
     private String caracteristica;
     private Double valorRequerido;

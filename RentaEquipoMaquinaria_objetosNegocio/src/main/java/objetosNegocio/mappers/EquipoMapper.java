@@ -4,33 +4,24 @@
  */
 package objetosNegocio.mappers;
 
-import dominio.AccesorioEntidad;
+import DTO_negocio.EquipoDTO;
 import dominio.EquipoEntidad;
 import java.util.ArrayList;
 import java.util.List;
-import DTO_negocio.AccesorioDTO;
-import DTO_negocio.EquipoDTO;
 
-/**
- *
- * @author BALAMRUSH
- */
 public class EquipoMapper {
+
+    private EquipoMapper() {
+    }
 
     public static EquipoEntidad aEntidad(EquipoDTO dto) {
         if (dto == null) {
             return null;
         }
-        EquipoEntidad entidad = new EquipoEntidad();
-        entidad.setIdEquipo(dto.getIdEquipo());
-        entidad.setMarca(dto.getMarca());
-        entidad.setModelo(dto.getModelo());
-        entidad.setPotencia(dto.getPotencia());
-        entidad.setPeso(dto.getPeso());
-        entidad.setAnchoOperacion(dto.getAnchoOperacion());
-        entidad.setProfundidadExcavacion(dto.getProfundidadExcavacion());
-        entidad.setCostoDiario(dto.getCostoDiario());
-        entidad.setAccesorios(accesoriosAEntidad(dto.getAccesorios()));
+        EquipoEntidad entidad = new EquipoEntidad(dto.getIdEquipo(), dto.getMarca(), dto.getModelo(), dto.getPotencia(),
+                dto.getPeso(), dto.getAnchoOperacion(), dto.getProfundidadExcavacion(), dto.getCostoDiario(),
+                AccesorioMapper.aEntidadLista(dto.getAccesorios()));
+        entidad.setDepositoGarantia(dto.getDepositoGarantia());
         return entidad;
     }
 
@@ -38,45 +29,28 @@ public class EquipoMapper {
         if (equipo == null) {
             return null;
         }
-        EquipoDTO dto = new EquipoDTO();
-        dto.setIdEquipo(equipo.getIdEquipo());
-        dto.setMarca(equipo.getMarca());
-        dto.setModelo(equipo.getModelo());
-        dto.setPotencia(equipo.getPotencia());
-        dto.setPeso(equipo.getPeso());
-        dto.setAnchoOperacion(equipo.getAnchoOperacion());
-        dto.setProfundidadExcavacion(equipo.getProfundidadExcavacion());
-        dto.setCostoDiario(equipo.getCostoDiario());
-        dto.setAccesorios(accesoriosADTO(equipo.getAccesorios()));
-        return dto;
-
+        return new EquipoDTO(equipo.getIdEquipo(), equipo.getMarca(), equipo.getModelo(), equipo.getPotencia(),
+                equipo.getPeso(), equipo.getAnchoOperacion(), equipo.getProfundidadExcavacion(), equipo.getCostoDiario(),
+                AccesorioMapper.aDTOLista(equipo.getAccesorios()), equipo.getDepositoGarantia());
     }
 
-    public static List<AccesorioEntidad> accesoriosAEntidad(List<AccesorioDTO> dtos) {
-        List<AccesorioEntidad> accesorios = new ArrayList<>();
+    public static List<EquipoDTO> aDTOLista(List<EquipoEntidad> equipos) {
+        List<EquipoDTO> lista = new ArrayList<>();
+        if (equipos != null) {
+            for (EquipoEntidad entidad : equipos) {
+                lista.add(aDTO(entidad));
+            }
+        }
+        return lista;
+    }
+
+    public static List<EquipoEntidad> aEntidadLista(List<EquipoDTO> dtos) {
+        List<EquipoEntidad> lista = new ArrayList<>();
         if (dtos != null) {
-            for (AccesorioDTO accesorio : dtos) {
-                accesorios.add(accesorioEntidad(accesorio));
+            for (EquipoDTO dto : dtos) {
+                lista.add(aEntidad(dto));
             }
         }
-        return accesorios;
-    }
-
-    public static List<AccesorioDTO> accesoriosADTO(List<AccesorioEntidad> entidades) {
-        List<AccesorioDTO> accesorios = new ArrayList<>();
-        if (entidades != null) {
-            for (AccesorioEntidad accesorio : entidades) {
-                accesorios.add(accesorioDTO(accesorio));
-            }
-        }
-        return accesorios;
-    }
-
-    public static AccesorioEntidad accesorioEntidad(AccesorioDTO dto) {
-        return AccesorioMapper.aEntidad(dto);
-    }
-
-    public static AccesorioDTO accesorioDTO(AccesorioEntidad accesorio) {
-        return AccesorioMapper.aDTO(accesorio);
+        return lista;
     }
 }

@@ -10,7 +10,7 @@ import java.util.List;
  *
  * @author alejandromontijo
  */
-public class UnidadFisicaDTO {
+public class UnidadFisicaDTO implements java.io.Serializable {
 
     private Long idUnidad;
     private String numeroEconomico;

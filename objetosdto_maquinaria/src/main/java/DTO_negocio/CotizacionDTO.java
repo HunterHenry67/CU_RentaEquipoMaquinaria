@@ -5,13 +5,10 @@
 package DTO_negocio;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
-/**
- *
- * @author rafaelgb
- */
-public class CotizacionDTO {
+public class CotizacionDTO implements java.io.Serializable {
 
     private Long idCotizacion;
     private LocalDate fechaEmision;
@@ -19,15 +16,14 @@ public class CotizacionDTO {
     private Double subtotal;
     private Double iva;
     private Double total;
-    private List<DetalleCotizacionDTO> detalles;
+    private List<DetalleCotizacionDTO> detalles = new ArrayList<>();
     private DecisionClienteDTO decision;
     private Double depositoGarantia;
-    private String folioSolicitud;
 
     public CotizacionDTO() {
     }
 
-    public CotizacionDTO(Long idCotizacion, LocalDate fechaEmision, LocalDate vigencia, Double subtotal, Double iva, Double total, List<DetalleCotizacionDTO> detalles, DecisionClienteDTO decision) {
+    public CotizacionDTO(Long idCotizacion, LocalDate fechaEmision, LocalDate vigencia, Double subtotal, Double iva, Double total, List<DetalleCotizacionDTO> detalles, DecisionClienteDTO decision, Double depositoGarantia) {
         this.idCotizacion = idCotizacion;
         this.fechaEmision = fechaEmision;
         this.vigencia = vigencia;
@@ -36,6 +32,7 @@ public class CotizacionDTO {
         this.total = total;
         this.detalles = detalles;
         this.decision = decision;
+        this.depositoGarantia = depositoGarantia;
     }
 
     public Long getIdCotizacion() {
@@ -108,13 +105,5 @@ public class CotizacionDTO {
 
     public void setDepositoGarantia(Double depositoGarantia) {
         this.depositoGarantia = depositoGarantia;
-    }
-
-    public String getFolioSolicitud() {
-        return folioSolicitud;
-    }
-
-    public void setFolioSolicitud(String folioSolicitud) {
-        this.folioSolicitud = folioSolicitud;
     }
 }

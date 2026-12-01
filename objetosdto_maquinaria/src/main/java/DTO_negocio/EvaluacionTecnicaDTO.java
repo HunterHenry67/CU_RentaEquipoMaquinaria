@@ -5,28 +5,38 @@
 package DTO_negocio;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
-/**
- *
- * @author alejandromontijo
- */
-public class EvaluacionTecnicaDTO {
+public class EvaluacionTecnicaDTO implements java.io.Serializable {
 
+    private String folioSolicitud;
     private String resultado;
     private String motivoIncumplimiento;
     private LocalDate fechaEvaluacion;
     private EquipoDTO recomendado;
     private EquipoDTO alternativo;
+    private List<AccesorioDTO> accesorios = new ArrayList<>();
 
     public EvaluacionTecnicaDTO() {
     }
 
-    public EvaluacionTecnicaDTO(String resultado, String motivoIncumplimiento, LocalDate fechaEvaluacion, EquipoDTO recomendado, EquipoDTO alternativo) {
+    public EvaluacionTecnicaDTO(String folioSolicitud, String resultado, String motivoIncumplimiento, LocalDate fechaEvaluacion, EquipoDTO recomendado, EquipoDTO alternativo, List<AccesorioDTO> accesorios) {
+        this.folioSolicitud = folioSolicitud;
         this.resultado = resultado;
         this.motivoIncumplimiento = motivoIncumplimiento;
         this.fechaEvaluacion = fechaEvaluacion;
         this.recomendado = recomendado;
         this.alternativo = alternativo;
+        this.accesorios = accesorios;
+    }
+
+    public String getFolioSolicitud() {
+        return folioSolicitud;
+    }
+
+    public void setFolioSolicitud(String folioSolicitud) {
+        this.folioSolicitud = folioSolicitud;
     }
 
     public String getResultado() {
@@ -69,4 +79,11 @@ public class EvaluacionTecnicaDTO {
         this.alternativo = alternativo;
     }
 
+    public List<AccesorioDTO> getAccesorios() {
+        return accesorios;
+    }
+
+    public void setAccesorios(List<AccesorioDTO> accesorios) {
+        this.accesorios = accesorios;
+    }
 }

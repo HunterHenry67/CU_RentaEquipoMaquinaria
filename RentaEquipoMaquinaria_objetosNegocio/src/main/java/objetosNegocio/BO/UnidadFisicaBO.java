@@ -4,35 +4,85 @@
  */
 package objetosNegocio.BO;
 
+import DAO.AlmacenTemporal;
 import DAO.IAlmacenTemporal;
-import java.util.List;
+import DTO_negocio.PeriodoSolicitadoDTO;
 import DTO_negocio.UnidadFisicaDTO;
+import dominio.OcupacionUnidadEntidad;
+import dominio.UnidadFisicaEntidad;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import objetosNegocio.mappers.UnidadFisicaMapper;
 
-/**
- *
- * @author BALAMRUSH
- */
 public class UnidadFisicaBO implements IUnidadFisicaBO {
 
-    private IAlmacenTemporal almacenTemporal;
+    private final IAlmacenTemporal almacen;
 
-    public UnidadFisicaBO(IAlmacenTemporal almacenTemporal) {
-        this.almacenTemporal = almacenTemporal;
+    public UnidadFisicaBO() {
+        this.almacen = AlmacenTemporal.getInstance();
+    }
+
+    // Las unidades del equipo que no tienen ninguna ocupación vigente dentro del periodo
+    @Override
+    public List<UnidadFisicaDTO> buscarUnidadesDisponibles(Long idEquipo, PeriodoSolicitadoDTO periodo) {
+        List<UnidadFisicaDTO> disponibles = new ArrayList<>();
+        for (UnidadFisicaEntidad unidad : almacen.obtenerUnidadesDeEquipo(idEquipo)) {
+            if (libre(unidad, periodo)) {
+                disponibles.add(UnidadFisicaMapper.aDTO(unidad));
+            }
+        }
+        return disponibles;
     }
 
     @Override
-    public List<UnidadFisicaDTO> obtenerUnidadesDeEquipo(Long idEquipo) {
-        return almacenTemporal.obtenerUnidadesDeEquipo(idEquipo);
+    public boolean estaDisponible(Long idUnidad, PeriodoSolicitadoDTO periodo) {
+        UnidadFisicaEntidad unidad = almacen.buscarUnidadPorId(idUnidad);
+        return unidad != null && libre(unidad, periodo);
     }
 
     @Override
-    public UnidadFisicaDTO buscarPorId(Long idUnidad) {
-        return almacenTemporal.buscarUnidadPorId(idUnidad);
+    public boolean apartarUnidad(Long idUnidad, PeriodoSolicitadoDTO periodo) {
+        UnidadFisicaEntidad unidad = almacen.buscarUnidadPorId(idUnidad);
+        if (unidad == null || !libre(unidad, periodo)) {
+            return false;
+        }
+        OcupacionUnidadEntidad renta = new OcupacionUnidadEntidad();
+        renta.setFechaInicio(periodo.getFechaInicio());
+        renta.setFechaFin(periodo.getFechaFin());
+        renta.setMotivoOcupacion("Renta");
+        renta.setEstadoOcupacion("Confirmada");
+        unidad.getOcupaciones().add(renta);
+        almacen.actualizarUnidad(unidad);
+        return true;
     }
 
     @Override
-    public void actualizar(UnidadFisicaDTO unidad) {
-        almacenTemporal.actualizarUnidad(unidad);
+    public boolean liberarUnidad(Long idUnidad, PeriodoSolicitadoDTO periodo) {
+        UnidadFisicaEntidad unidad = almacen.buscarUnidadPorId(idUnidad);
+        if (unidad == null || periodo == null) {
+            return false;
+        }
+        boolean quitada = unidad.getOcupaciones().removeIf(o -> "Renta".equals(o.getMotivoOcupacion())
+                && Objects.equals(o.getFechaInicio(), periodo.getFechaInicio()) && Objects.equals(o.getFechaFin(), periodo.getFechaFin()));
+        almacen.actualizarUnidad(unidad);
+        return quitada;
     }
 
+    private boolean libre(UnidadFisicaEntidad unidad, PeriodoSolicitadoDTO periodo) {
+        if (periodo == null || periodo.getFechaInicio() == null || periodo.getFechaFin() == null) {
+            return false;
+        }
+        for (OcupacionUnidadEntidad ocupacion : unidad.getOcupaciones()) {
+            if (cruza(ocupacion.getFechaInicio(), ocupacion.getFechaFin(), periodo.getFechaInicio(), periodo.getFechaFin())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean cruza(LocalDate inicio, LocalDate fin, LocalDate desde, LocalDate hasta) {
+        return inicio != null && fin != null && !inicio.isAfter(hasta) && !fin.isBefore(desde);
+    }
 }

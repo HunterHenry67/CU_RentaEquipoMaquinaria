@@ -4,32 +4,29 @@
  */
 package objetosNegocio.BO;
 
+import DAO.AlmacenTemporal;
 import DAO.IAlmacenTemporal;
 import DTO_negocio.ContratacionRentaDTO;
-import DTO_negocio.DecisionClienteDTO;
+import objetosNegocio.mappers.ContratacionRentaMapper;
 
-/**
- *
- * @author gaelc
- */
-public class ContratacionRentaBO implements IContratacionRentaBO{
+public class ContratacionRentaBO implements IContratacionRentaBO {
 
-    private final IAlmacenTemporal almacenTemporal;
+    private final IAlmacenTemporal almacen;
 
-    public ContratacionRentaBO(IAlmacenTemporal almacenTemporal) {
-        this.almacenTemporal = almacenTemporal;
-    }
-    
-    @Override
-    public void guardarDecision(DecisionClienteDTO decision) {
-        almacenTemporal.guardarDecision(decision);
+    public ContratacionRentaBO() {
+        this.almacen = AlmacenTemporal.getInstance();
     }
 
     @Override
-    public ContratacionRentaDTO guardarContratacion(ContratacionRentaDTO contratacion) {
-        almacenTemporal.guardarContratacion(contratacion);
-        return contratacion;
+    public ContratacionRentaDTO registrarContratacion(ContratacionRentaDTO contratacion) {
+        if (contratacion == null) {
+            return null;
+        }
+        return ContratacionRentaMapper.aDTO(almacen.registrarContratacion(ContratacionRentaMapper.aEntidad(null, contratacion)));
     }
 
-    
+    @Override
+    public boolean cancelarContratacion(Long idContratacion) {
+        return almacen.eliminarContratacion(idContratacion);
+    }
 }

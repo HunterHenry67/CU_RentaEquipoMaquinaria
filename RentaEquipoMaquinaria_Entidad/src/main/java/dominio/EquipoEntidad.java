@@ -20,6 +20,7 @@ public class EquipoEntidad {
     private Double anchoOperacion;
     private Double profundidadExcavacion;
     private Double costoDiario;
+    private Double depositoGarantia;
     private List<AccesorioEntidad> accesorios;
 
     public EquipoEntidad() {
@@ -110,4 +111,11 @@ public class EquipoEntidad {
     }
     
     
+    public Double getDepositoGarantia() {
+        return depositoGarantia;
+    }
+
+    public void setDepositoGarantia(Double depositoGarantia) {
+        this.depositoGarantia = depositoGarantia;
+    }
 }

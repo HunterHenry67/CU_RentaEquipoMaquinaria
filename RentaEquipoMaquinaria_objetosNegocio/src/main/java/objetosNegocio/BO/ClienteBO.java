@@ -4,43 +4,32 @@
  */
 package objetosNegocio.BO;
 
-import dominio.ClienteEntidad;
-import objetosNegocio.mappers.ClienteMapper;
+import DAO.AlmacenTemporal;
 import DAO.IAlmacenTemporal;
-import java.util.ArrayList;
-import java.util.List;
 import DTO_negocio.ClienteDTO;
+import java.util.List;
+import objetosNegocio.mappers.ClienteMapper;
 
-/**
- *
- * @author BALAMRUSH
- */
-public class ClienteBO implements IClienteBO{
+public class ClienteBO implements IClienteBO {
 
-    private IAlmacenTemporal almacenTemporal;
-    
-    public ClienteBO(IAlmacenTemporal almacenTemporal){
-        this.almacenTemporal = almacenTemporal;
+    private final IAlmacenTemporal almacen;
+
+    public ClienteBO() {
+        this.almacen = AlmacenTemporal.getInstance();
     }
-    
+
     @Override
     public List<ClienteDTO> obtenerClientes() {
-        List<ClienteDTO> clientes = new ArrayList<>();
-        for(ClienteEntidad entidad: almacenTemporal.obtenerClientes()){
-            clientes.add(ClienteMapper.aDTO(entidad));
-        }
-        return clientes;
+        return ClienteMapper.aDTOLista(almacen.obtenerClientes());
     }
 
     @Override
     public ClienteDTO buscarPorRFC(String rfc) {
-        return ClienteMapper.aDTO(almacenTemporal.buscarClientePorRfc(rfc));
+        return ClienteMapper.aDTO(almacen.buscarClientePorRfc(rfc));
     }
 
     @Override
     public ClienteDTO registrar(ClienteDTO cliente) {
-        ClienteEntidad entidad = ClienteMapper.aEntidad(cliente);
-        return ClienteMapper.aDTO(almacenTemporal.registrarCliente(entidad));
+        return ClienteMapper.aDTO(almacen.registrarCliente(ClienteMapper.aEntidad(cliente)));
     }
-    
 }

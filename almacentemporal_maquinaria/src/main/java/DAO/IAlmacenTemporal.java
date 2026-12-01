@@ -1,85 +1,68 @@
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Interface.java to edit this template
  */
 package DAO;
 
+import dominio.CancelacionEntidad;
 import dominio.ClienteEntidad;
+import dominio.ContratacionRentaEntidad;
+import dominio.CotizacionEntidad;
+import dominio.DecisionClienteEntidad;
 import dominio.EquipoEntidad;
+import dominio.EvaluacionTecnicaEntidad;
+import dominio.OrdenEntregaEntidad;
 import dominio.SolicitudRentaEntidad;
+import dominio.UnidadFisicaEntidad;
 import java.util.List;
-import DTO_negocio.ContratacionRentaDTO;
-import DTO_negocio.CotizacionDTO;
-import DTO_negocio.DecisionClienteDTO;
-import DTO_negocio.OrdenEntregaDTO;
-import DTO_negocio.RequisitoRentaDTO;
-import DTO_negocio.UnidadFisicaDTO;
 
 /**
- * Almacén temporal: guarda la información mientras la aplicación está abierta, en lugar de la
- * base de datos. Solo registra, busca, consulta y actualiza DTO; no decide nada del negocio.
- *
- * @author BALAMRUSH
+ * Almacén temporal del caso de uso. Solo guarda entidades del dominio; los objetos de negocio lo usan y convierten
+ * con los mappers.
  */
 public interface IAlmacenTemporal {
 
-    // Clientes
-    public abstract List<ClienteEntidad> obtenerClientes();
+    List<ClienteEntidad> obtenerClientes();
 
-    public abstract List<ClienteEntidad> buscarClientes(String filtro, String texto);
+    ClienteEntidad buscarClientePorRfc(String rfc);
 
-    public abstract ClienteEntidad buscarClientePorId(Long idCliente);
+    ClienteEntidad registrarCliente(ClienteEntidad cliente);
 
-    public abstract ClienteEntidad buscarClientePorRfc(String rfc);
+    List<EquipoEntidad> obtenerCatalogoEquipo();
 
-    public abstract ClienteEntidad registrarCliente(ClienteEntidad cliente);
+    List<EquipoEntidad> buscarEquipos(String texto);
 
-    // Equipos y unidades
-    public abstract List<EquipoEntidad> obtenerCatalogoEquipo();
+    EquipoEntidad buscarEquipoPorId(Long idEquipo);
 
-    public abstract List<EquipoEntidad> buscarEquipos(String texto);
+    List<UnidadFisicaEntidad> obtenerUnidadesDeEquipo(Long idEquipo);
 
-    public abstract EquipoEntidad buscarEquipoPorId(Long idEquipo);
+    UnidadFisicaEntidad buscarUnidadPorId(Long idUnidad);
 
-    public abstract List<UnidadFisicaDTO> obtenerUnidadesDeEquipo(Long idEquipo);
+    void actualizarUnidad(UnidadFisicaEntidad unidad);
 
-    public abstract UnidadFisicaDTO buscarUnidadPorId(Long idUnidad);
+    SolicitudRentaEntidad registrarSolicitud(SolicitudRentaEntidad solicitud);
 
-    public abstract void actualizarUnidad(UnidadFisicaDTO unidad);
+    SolicitudRentaEntidad buscarSolicitudPorFolio(String folio);
 
-    // Solicitudes
-    public abstract String siguienteFolio();
+    boolean eliminarSolicitud(String folio);
 
-    public abstract SolicitudRentaEntidad registrarSolicitud(SolicitudRentaEntidad solicitud);
+    CancelacionEntidad registrarCancelacion(CancelacionEntidad cancelacion);
 
-    public abstract void actualizarSolicitud(SolicitudRentaEntidad solicitud);
+    EvaluacionTecnicaEntidad registrarEvaluacion(String folio, EvaluacionTecnicaEntidad evaluacion);
 
-    public abstract SolicitudRentaEntidad buscarSolicitudPorFolio(String folio);
+    boolean eliminarEvaluacion(String folio);
 
-    public abstract List<SolicitudRentaEntidad> obtenerSolicitudes();
+    CotizacionEntidad registrarCotizacion(CotizacionEntidad cotizacion);
 
-    // Cotizaciones y contrataciones
-    public abstract CotizacionDTO registrarCotizacion(CotizacionDTO cotizacion);
+    boolean eliminarCotizacion(String folio);
 
-    public abstract void actualizarCotizacion(CotizacionDTO cotizacion);
+    DecisionClienteEntidad registrarDecision(String folio, DecisionClienteEntidad decision);
 
-    public abstract CotizacionDTO buscarCotizacionPorFolio(String folio);
+    ContratacionRentaEntidad registrarContratacion(ContratacionRentaEntidad contratacion);
 
-    public abstract List<CotizacionDTO> obtenerCotizaciones();
+    boolean eliminarContratacion(Long idContratacion);
 
-    public abstract ContratacionRentaDTO registrarContratacion(ContratacionRentaDTO contratacion);
+    OrdenEntregaEntidad registrarOrden(Long idContratacion, OrdenEntregaEntidad orden);
 
-    public abstract ContratacionRentaDTO buscarContratacionPorFolio(String folio);
-
-    public abstract List<ContratacionRentaDTO> obtenerContrataciones();
-
-    // Requisitos de la renta
-    public abstract List<RequisitoRentaDTO> obtenerRequisitosRenta();
-    
-    public abstract void actualizarContratacion(ContratacionRentaDTO contratacion);
-    
-    public void guardarDecision(DecisionClienteDTO decision);
-    public void guardarContratacion(ContratacionRentaDTO contratacion);
-    public void guardarOrdenEntrega(OrdenEntregaDTO orden);
-
+    OrdenEntregaEntidad registrarOrdenRechazo(String folio, OrdenEntregaEntidad orden);
 }

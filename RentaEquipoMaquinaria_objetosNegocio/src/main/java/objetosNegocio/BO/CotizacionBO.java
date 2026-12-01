@@ -4,43 +4,31 @@
  */
 package objetosNegocio.BO;
 
+import DAO.AlmacenTemporal;
 import DAO.IAlmacenTemporal;
 import DTO_negocio.CotizacionDTO;
+import objetosNegocio.mappers.CotizacionMapper;
 
-/**
- * 
- *
- * @author rafaelgb
- */
 public class CotizacionBO implements ICotizacionBO {
 
-    private IAlmacenTemporal almacenTemporal;
+    private final IAlmacenTemporal almacen;
 
-    public CotizacionBO(IAlmacenTemporal almacenTemporal) {
-        this.almacenTemporal = almacenTemporal;
+    public CotizacionBO() {
+        this.almacen = AlmacenTemporal.getInstance();
     }
 
     @Override
     public CotizacionDTO registrarCotizacion(String folio, CotizacionDTO cotizacion) {
-        if (folio == null || folio.isBlank() || cotizacion == null) {
+        if (folio == null || cotizacion == null) {
             return null;
         }
-        cotizacion.setFolioSolicitud(folio);
-        CotizacionDTO anterior = almacenTemporal.buscarCotizacionPorFolio(folio);
-        if (anterior == null) {
-            return almacenTemporal.registrarCotizacion(cotizacion);
-        }
-        cotizacion.setIdCotizacion(anterior.getIdCotizacion());
-        almacenTemporal.actualizarCotizacion(cotizacion);
-        return almacenTemporal.buscarCotizacionPorFolio(folio);
+        CotizacionDTO guardada = CotizacionMapper.aDTO(almacen.registrarCotizacion(CotizacionMapper.aEntidad(folio, cotizacion)));
+        guardada.setDecision(cotizacion.getDecision());
+        return guardada;
     }
 
     @Override
-    public CotizacionDTO buscarPorFolio(String folio) {
-        if (folio == null || folio.isBlank()) {
-            return null;
-        }
-        return almacenTemporal.buscarCotizacionPorFolio(folio);
+    public boolean descartarCotizacion(String folio) {
+        return almacen.eliminarCotizacion(folio);
     }
-
 }

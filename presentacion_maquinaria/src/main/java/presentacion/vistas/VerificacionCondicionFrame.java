@@ -417,9 +417,13 @@ public class VerificacionCondicionFrame extends javax.swing.JFrame {
         lblEquipo.setText(nombreEquipo);
         lblAccesorios.setText(nombresAccesorios);
         lblPeriodo.setText(inicio.format(formato) + " - " + fin.format(formato));
-        lblTarifa.setText(String.format("$%,.0f", renta) + " MXN");
+        // en la aceptación parcial el subsistema recalcula los importes al generar la orden
+        boolean sinImportes = cotizacion == null;
+        double tarifaDia = equipo == null || equipo.getCostoDiario() == null ? 0 : equipo.getCostoDiario();
+        lblTarifa.setText(sinImportes ? String.format("$%,.0f", tarifaDia) + " MXN por día" : String.format("$%,.0f", renta) + " MXN");
         lblDepositoValor.setText(String.format("$%,.0f", deposito) + " MXN");
-        lblTotal.setText("Total de la renta: " + String.format("$%,.0f", total) + " (renta, accesorios e impuestos)");
+        lblTotal.setText(sinImportes ? "Total de la renta: se recalcula con los accesorios aceptados al generar la orden"
+                : "Total de la renta: " + String.format("$%,.0f", total) + " (renta, accesorios e impuestos)");
         lblEntrega.setText("<html>Entrega confirmada: " + inicio.format(formato) + ", en "
                 + solicitud.getDireccionObra() + ".<br>Al generar la orden, la unidad " + unidad
                 + " queda ocupada del " + inicio.format(DateTimeFormatter.ofPattern("dd")) + " al "

@@ -8,6 +8,6 @@ public class SubsistemaInicioSesion implements ISubsistemaInicioSesion {
 
     @Override
     public UsuarioDTO autenticarUsuario(String correo, String contrasenia) {
-        return autenticador.validarCredenciales(correo, contrasenia);
+        return autenticador.autenticar(correo, contrasenia);
     }
 }

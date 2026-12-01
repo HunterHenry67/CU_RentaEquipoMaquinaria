@@ -5,13 +5,8 @@
 package DTO_negocio;
 
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 
-/**
- *
- * @author alejandromontijo
- */
-public class PeriodoSolicitadoDTO {
+public class PeriodoSolicitadoDTO implements java.io.Serializable {
 
     private LocalDate fechaInicio;
     private LocalDate fechaFin;
@@ -49,9 +44,4 @@ public class PeriodoSolicitadoDTO {
     public void setDiasRenta(Integer diasRenta) {
         this.diasRenta = diasRenta;
     }
-
-    public int calcularDiasRenta() {
-        return Math.toIntExact(ChronoUnit.DAYS.between(fechaInicio, fechaFin) + 1);
-    }
-
 }

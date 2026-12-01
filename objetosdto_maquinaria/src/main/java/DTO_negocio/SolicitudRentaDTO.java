@@ -8,11 +8,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- *
- * @author alejandromontijo
- */
-public class SolicitudRentaDTO {
+public class SolicitudRentaDTO implements java.io.Serializable {
 
     private Long idSolicitud;
     private String folio;
@@ -22,26 +18,37 @@ public class SolicitudRentaDTO {
     private String descripcionActividad;
     private String condicionesEspeciales;
     private String estadoSolicitud;
-    private String motivoCancelacion;
     private ClienteDTO cliente;
     private PeriodoSolicitadoDTO periodo;
-    private List<EquipoSolicitadoDTO> equiposSolicitados;
-    private List<RequerimientoTecnicoDTO> requerimientos;
-    private List<RequisitoRentaDTO> requisitos;
-    private UnidadFisicaDTO unidadSeleccionada;
+    private List<EquipoSolicitadoDTO> equiposSolicitados = new ArrayList<>();
+    private List<RequerimientoTecnicoDTO> requerimientos = new ArrayList<>();
+    private List<RequisitoRentaDTO> requisitos = new ArrayList<>();
+    private EquipoDTO equipoPropuesto;
+    private List<AccesorioDTO> accesoriosPropuestos = new ArrayList<>();
+    private UnidadFisicaDTO unidad;
+    private List<AccesorioDTO> accesoriosAceptados = new ArrayList<>();
 
     public SolicitudRentaDTO() {
-        this.equiposSolicitados = new ArrayList<>();
-        this.requerimientos = new ArrayList<>();
-        this.requisitos = new ArrayList<>();
     }
 
-    public UnidadFisicaDTO getUnidadSeleccionada() {
-        return unidadSeleccionada;
-    }
-
-    public void setUnidadSeleccionada(UnidadFisicaDTO unidadSeleccionada) {
-        this.unidadSeleccionada = unidadSeleccionada;
+    public SolicitudRentaDTO(Long idSolicitud, String folio, LocalDate fechaSolicitud, String nombreObra, String direccionObra, String descripcionActividad, String condicionesEspeciales, String estadoSolicitud, ClienteDTO cliente, PeriodoSolicitadoDTO periodo, List<EquipoSolicitadoDTO> equiposSolicitados, List<RequerimientoTecnicoDTO> requerimientos, List<RequisitoRentaDTO> requisitos, EquipoDTO equipoPropuesto, List<AccesorioDTO> accesoriosPropuestos, UnidadFisicaDTO unidad, List<AccesorioDTO> accesoriosAceptados) {
+        this.idSolicitud = idSolicitud;
+        this.folio = folio;
+        this.fechaSolicitud = fechaSolicitud;
+        this.nombreObra = nombreObra;
+        this.direccionObra = direccionObra;
+        this.descripcionActividad = descripcionActividad;
+        this.condicionesEspeciales = condicionesEspeciales;
+        this.estadoSolicitud = estadoSolicitud;
+        this.cliente = cliente;
+        this.periodo = periodo;
+        this.equiposSolicitados = equiposSolicitados;
+        this.requerimientos = requerimientos;
+        this.requisitos = requisitos;
+        this.equipoPropuesto = equipoPropuesto;
+        this.accesoriosPropuestos = accesoriosPropuestos;
+        this.unidad = unidad;
+        this.accesoriosAceptados = accesoriosAceptados;
     }
 
     public Long getIdSolicitud() {
@@ -108,14 +115,6 @@ public class SolicitudRentaDTO {
         this.estadoSolicitud = estadoSolicitud;
     }
 
-    public String getMotivoCancelacion() {
-        return motivoCancelacion;
-    }
-
-    public void setMotivoCancelacion(String motivoCancelacion) {
-        this.motivoCancelacion = motivoCancelacion;
-    }
-
     public ClienteDTO getCliente() {
         return cliente;
     }
@@ -156,6 +155,35 @@ public class SolicitudRentaDTO {
         this.requisitos = requisitos;
     }
 
-    
-    
+    public EquipoDTO getEquipoPropuesto() {
+        return equipoPropuesto;
+    }
+
+    public void setEquipoPropuesto(EquipoDTO equipoPropuesto) {
+        this.equipoPropuesto = equipoPropuesto;
+    }
+
+    public List<AccesorioDTO> getAccesoriosPropuestos() {
+        return accesoriosPropuestos;
+    }
+
+    public void setAccesoriosPropuestos(List<AccesorioDTO> accesoriosPropuestos) {
+        this.accesoriosPropuestos = accesoriosPropuestos;
+    }
+
+    public UnidadFisicaDTO getUnidad() {
+        return unidad;
+    }
+
+    public void setUnidad(UnidadFisicaDTO unidad) {
+        this.unidad = unidad;
+    }
+
+    public List<AccesorioDTO> getAccesoriosAceptados() {
+        return accesoriosAceptados;
+    }
+
+    public void setAccesoriosAceptados(List<AccesorioDTO> accesoriosAceptados) {
+        this.accesoriosAceptados = accesoriosAceptados;
+    }
 }

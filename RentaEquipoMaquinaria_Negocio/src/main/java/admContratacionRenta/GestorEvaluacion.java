@@ -1,354 +1,119 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
 package admContratacionRenta;
 
-import objetosNegocio.BO.IEquipoBO;
-import Excepciones.NegocioException;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
-import java.util.function.Function;
 import DTO_negocio.AccesorioDTO;
 import DTO_negocio.EquipoDTO;
 import DTO_negocio.EvaluacionTecnicaDTO;
 import DTO_negocio.RequerimientoTecnicoDTO;
-import DTO_negocio.SolicitudRentaDTO;
+import Excepciones.NegocioException;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import objetosNegocio.BO.IEquipoBO;
+import objetosNegocio.BO.IEvaluacionTecnicaBO;
 
-/** Mantiene en memoria las evaluaciones técnicas hasta que el flujo las formaliza. */
+/**
+ * La evaluación técnica de una solicitud: equipos que cumplen, recomendado, alternativa y accesorios.
+ * Queda en la lista temporal hasta que se formaliza la contratación.
+ */
 class GestorEvaluacion {
 
-    private static final String PREFIJO_TERRENO = "Tipo de terreno:";
+    private static final String PREFIJO_TERRENO = "Tipo de terreno";
+
+    private final IEvaluacionTecnicaBO evaluacionTecnicaBO;
     private final IEquipoBO equipoBO;
-    private final Map<String, EvaluacionTemporal> evaluacionesTemporales = new LinkedHashMap<>();
-    private final Set<String> foliosRegistrados = new HashSet<>();
-    private List<RequerimientoTecnicoDTO> requerimientosActuales;
-    private String folioActivo;
+    private final List<EvaluacionTecnicaDTO> evaluacionesTemporales = new ArrayList<>();
 
-    public GestorEvaluacion(IEquipoBO equipoBO) {
-        this.equipoBO = Objects.requireNonNull(equipoBO);
+    GestorEvaluacion(IEvaluacionTecnicaBO evaluacionTecnicaBO, IEquipoBO equipoBO) {
+        this.evaluacionTecnicaBO = evaluacionTecnicaBO;
+        this.equipoBO = equipoBO;
     }
 
-    public void registrarSolicitud(SolicitudRentaDTO solicitud) throws NegocioException {
-        if (solicitud == null || solicitud.getFolio() == null || solicitud.getFolio().isBlank()) {
-            throw new NegocioException("La solicitud debe tener folio antes de iniciar la evaluación técnica.");
-        }
-        foliosRegistrados.add(solicitud.getFolio().trim().toUpperCase());
-    }
-
-    public Map<EquipoDTO, String> evaluarCatalogo(List<RequerimientoTecnicoDTO> requerimientos) throws NegocioException {
+    List<EquipoDTO> buscarCompatibles(List<RequerimientoTecnicoDTO> requerimientos) throws NegocioException {
         Map<Criterio, Double> limites = validarRequerimientos(requerimientos);
-        requerimientosActuales = copiarRequerimientos(requerimientos);
-
-        List<EquipoDTO> catalogo = equipoBO.buscarEquiposPorNombre("");
-        if (catalogo == null || catalogo.isEmpty()) {
-            throw new NegocioException("No hay equipos registrados en el catálogo.");
-        }
-
-        Map<EquipoDTO, String> resultados = new LinkedHashMap<>();
-        for (EquipoDTO equipo : catalogo) {
-            if (equipo != null) {
-                resultados.put(equipo, motivoIncumplimiento(equipo, limites));
+        List<EquipoDTO> compatibles = new ArrayList<>();
+        for (EquipoDTO equipo : equipoBO.obtenerCatalogo()) {
+            if (cumpleRequerimientos(equipo, limites)) {
+                compatibles.add(equipo);
             }
         }
-        return resultados;
+        return compatibles;
     }
 
-    public List<EquipoDTO> buscarCompatibles(List<RequerimientoTecnicoDTO> requerimientos) throws NegocioException {
-        return evaluarCatalogo(requerimientos).entrySet().stream()
-                .filter(entrada -> entrada.getValue() == null)
-                .map(Map.Entry::getKey)
-                .toList();
-    }
-
-    public List<EquipoDTO> buscarPorRequerimiento(RequerimientoTecnicoDTO requerimiento) {
-        if (requerimiento == null) {
-            return List.of();
+    boolean agregarEquipo(String folio, EquipoDTO equipo, boolean esRecomendado) {
+        EvaluacionTecnicaDTO evaluacion = obtenerEvaluacion(folio);
+        if (evaluacion == null) {
+            evaluacion = nuevaEvaluacion(folio);
         }
-        String nombre = nombreCaracteristica(requerimiento.getCaracteristica());
-        Criterio criterio = Criterio.porNombre(nombre);
-        Double valor = requerimiento.getValorRequerido();
-        if (criterio == null || valor == null || !Double.isFinite(valor) || valor <= 0
-                || !criterio.unidad.equalsIgnoreCase(requerimiento.getUnidadMedida())
-                || !tipoLimite(criterio).equalsIgnoreCase(requerimiento.getTipoLimite())) {
-            return List.of();
-        }
-        List<EquipoDTO> catalogo = equipoBO.buscarEquiposPorNombre("");
-        if (catalogo == null) {
-            return List.of();
-        }
-        return catalogo.stream()
-                .filter(equipo -> equipo != null && cumpleRequerimiento(equipo, requerimiento))
-                .toList();
-    }
-
-    public boolean agregarEquipo(String folio, EquipoDTO equipo, boolean esRecomendado) throws NegocioException {
-        String clave = folioNormalizado(folio);
-        EvaluacionTemporal temporal = evaluacionTemporal(clave);
-        folioActivo = clave;
-
-        if (equipo == null) {
-            if (!esRecomendado) {
-                temporal.evaluacion.setAlternativo(null);
-                guardarTemporal(clave, temporal);
-                return true;
-            }
+        if (!incluirEquipo(evaluacion, equipo, esRecomendado)) {
             return false;
         }
-
-        EquipoDTO delCatalogo = equipo.getIdEquipo() == null ? null : equipoBO.buscarEquipoPorId(equipo.getIdEquipo());
-        if (delCatalogo == null || !cumpleRequerimientos(delCatalogo, temporal.requerimientos)) {
-            return false;
-        }
-
-        if (esRecomendado) {
-            EquipoDTO anterior = temporal.evaluacion.getRecomendado();
-            if (!Objects.equals(idEquipo(anterior), delCatalogo.getIdEquipo())) {
-                temporal.evaluacion.setRecomendado(delCatalogo);
-                if (Objects.equals(idEquipo(temporal.evaluacion.getAlternativo()), delCatalogo.getIdEquipo())) {
-                    temporal.evaluacion.setAlternativo(null);
-                }
-            }
-        } else {
-            EquipoDTO recomendado = temporal.evaluacion.getRecomendado();
-            if (recomendado == null || Objects.equals(recomendado.getIdEquipo(), delCatalogo.getIdEquipo())) {
-                return false;
-            }
-            temporal.evaluacion.setAlternativo(delCatalogo);
-        }
-
-        temporal.evaluacion.setResultado("En evaluación");
-        guardarTemporal(clave, temporal);
-        return true;
+        return guardarTemporal(evaluacion);
     }
 
-    public EvaluacionTecnicaDTO obtenerPorFolio(String folio) throws NegocioException {
-        String clave = folioNormalizado(folio);
-        folioActivo = clave;
-        return obtenerEvaluacion(clave).evaluacion;
-    }
-
-    public List<EquipoDTO> obtenerAccesoriosDisponibles(String folio) throws NegocioException {
-        EvaluacionTecnicaDTO evaluacion = obtenerEvaluacion(folioNormalizado(folio)).evaluacion;
-        if (evaluacion.getRecomendado() == null) {
-            throw new NegocioException("La evaluación no existe o no tiene equipo recomendado.");
+    EvaluacionTecnicaDTO obtenerPorFolio(String folio) throws NegocioException {
+        EvaluacionTecnicaDTO evaluacion = obtenerEvaluacion(folio);
+        if (evaluacion == null || evaluacion.getRecomendado() == null) {
+            throw new NegocioException("La evaluación no existe o no tiene equipo recomendado");
         }
-
-        List<EquipoDTO> equipos = new ArrayList<>();
-        equipos.add(equipoDelCatalogo(evaluacion.getRecomendado()));
-        if (evaluacion.getAlternativo() != null) {
-            equipos.add(equipoDelCatalogo(evaluacion.getAlternativo()));
-        }
-        return equipos;
-    }
-
-    public List<AccesorioDTO> obtenerAccesoriosDisponiblesActuales() {
-        if (folioActivo == null) {
-            return List.of();
-        }
-        EvaluacionTemporal temporal = evaluacionesTemporales.get(folioActivo);
-        if (temporal == null || temporal.evaluacion.getRecomendado() == null) {
-            return List.of();
-        }
-        EquipoDTO recomendado = equipoBO.buscarEquipoPorId(temporal.evaluacion.getRecomendado().getIdEquipo());
-        return recomendado == null || recomendado.getAccesorios() == null
-                ? List.of() : new ArrayList<>(recomendado.getAccesorios());
-    }
-
-    public boolean agregarAccesorios(String folio, List<AccesorioDTO> accesorios) throws NegocioException {
-        EvaluacionTecnicaDTO evaluacion = obtenerEvaluacion(folioNormalizado(folio)).evaluacion;
-        EquipoDTO recomendado = evaluacion.getRecomendado();
-        if (recomendado == null) {
-            throw new NegocioException("La evaluación no existe o no tiene equipo recomendado.");
-        }
-
-        EquipoDTO catalogo = equipoDelCatalogo(recomendado);
-        List<AccesorioDTO> confirmados = accesoriosConfirmados(catalogo, accesorios);
-        if (confirmados == null) {
-            return false;
-        }
-        recomendado.setAccesorios(confirmados);
-        return true;
-    }
-
-    public boolean evaluacionValida(EvaluacionTecnicaDTO evaluacion) {
-        return evaluacionValida(evaluacion, requerimientosActuales);
-    }
-
-    private boolean evaluacionValida(EvaluacionTecnicaDTO evaluacion, List<RequerimientoTecnicoDTO> requerimientos) {
-        if (evaluacion == null || evaluacion.getRecomendado() == null || requerimientos == null) {
-            return false;
-        }
-        if (!equipoCompatible(evaluacion.getRecomendado(), requerimientos)) {
-            return false;
-        }
-        return evaluacion.getAlternativo() == null
-                || (!Objects.equals(evaluacion.getRecomendado().getIdEquipo(), evaluacion.getAlternativo().getIdEquipo())
-                && equipoCompatible(evaluacion.getAlternativo(), requerimientos));
-    }
-
-    public EvaluacionTecnicaDTO terminar(String folio) throws NegocioException {
-        String clave = folioNormalizado(folio);
-        EvaluacionTemporal temporal = obtenerEvaluacion(clave);
-        EvaluacionTecnicaDTO evaluacion = temporal.evaluacion;
-        if (!evaluacionValida(evaluacion, temporal.requerimientos)) {
-            throw new NegocioException("La selección ya no cumple los requerimientos actuales.");
-        }
-        if (!incluyeObligatorios(evaluacion.getRecomendado(), evaluacion.getRecomendado().getAccesorios())) {
-            throw new NegocioException("Revisa los accesorios obligatorios del equipo recomendado.");
-        }
-
-        evaluacion.setResultado("Cumple");
-        evaluacion.setFechaEvaluacion(LocalDate.now());
-        guardarTemporal(clave, temporal);
-        folioActivo = clave;
         return evaluacion;
     }
 
-    private EvaluacionTemporal evaluacionTemporal(String folio) throws NegocioException {
-        validarSolicitudRegistrada(folio);
-        EvaluacionTemporal temporal = evaluacionesTemporales.get(folio);
-        if (temporal != null && !mismosRequerimientos(temporal.requerimientos, requerimientosActuales)) {
-            temporal = null;
-        }
-        if (temporal == null) {
-            if (requerimientosActuales == null || requerimientosActuales.isEmpty()) {
-                throw new NegocioException("Primero captura y valida los requerimientos técnicos.");
-            }
-            temporal = new EvaluacionTemporal(copiarRequerimientos(requerimientosActuales), new EvaluacionTecnicaDTO());
-        }
-        return temporal;
-    }
-
-    private EvaluacionTemporal obtenerEvaluacion(String folio) throws NegocioException {
-        validarSolicitudRegistrada(folio);
-        EvaluacionTemporal temporal = evaluacionesTemporales.get(folio);
-        if (temporal == null) {
-            throw new NegocioException("La evaluación no existe para ese folio.");
-        }
-        return temporal;
-    }
-
-    private void guardarTemporal(String folio, EvaluacionTemporal temporal) {
-        evaluacionesTemporales.put(folio, temporal);
-    }
-
-    private EquipoDTO equipoDelCatalogo(EquipoDTO seleccionado) throws NegocioException {
-        EquipoDTO equipo = equipoBO.buscarEquipoPorId(seleccionado.getIdEquipo());
-        if (equipo == null) {
-            throw new NegocioException("El equipo seleccionado ya no aparece en el catálogo.");
-        }
-        return equipo;
-    }
-
-    private List<AccesorioDTO> accesoriosConfirmados(EquipoDTO equipo, List<AccesorioDTO> seleccion) {
-        if (equipo == null || seleccion == null) {
-            return null;
-        }
-        List<AccesorioDTO> disponibles = equipo.getAccesorios() == null ? List.of() : equipo.getAccesorios();
-        Set<Long> ids = new HashSet<>();
-        for (AccesorioDTO accesorio : seleccion) {
-            if (accesorio == null || accesorio.getIdAccesorio() == null || !ids.add(accesorio.getIdAccesorio())) {
-                return null;
-            }
-        }
-
-        List<AccesorioDTO> confirmados = new ArrayList<>();
-        for (AccesorioDTO disponible : disponibles) {
-            if (ids.remove(disponible.getIdAccesorio())) {
-                confirmados.add(disponible);
-            } else if (Boolean.TRUE.equals(disponible.getEsObligatorio())) {
-                return null;
-            }
-        }
-        return ids.isEmpty() ? confirmados : null;
-    }
-
-    private boolean incluyeObligatorios(EquipoDTO equipo, List<AccesorioDTO> seleccion) {
-        return accesoriosConfirmados(equipo, seleccion) != null;
-    }
-
-    private boolean equipoCompatible(EquipoDTO equipo, List<RequerimientoTecnicoDTO> requerimientos) {
-        return cumpleRequerimientos(equipo, requerimientos);
-    }
-
-    private boolean evaluacionValidaEquipo(EquipoDTO equipo, List<RequerimientoTecnicoDTO> requerimientos) {
-        try {
-            Map<Criterio, Double> limites = validarRequerimientos(requerimientos);
-            for (Map.Entry<Criterio, Double> entrada : limites.entrySet()) {
-                Double valor = entrada.getKey().valorEquipo.apply(equipo);
-                if (valor == null || !Double.isFinite(valor)
-                        || (entrada.getKey().minimo ? valor < entrada.getValue() : valor > entrada.getValue())) {
-                    return false;
-                }
-            }
-            return true;
-        } catch (NegocioException ex) {
+    boolean agregarAccesorios(String folio, List<AccesorioDTO> accesorios) throws NegocioException {
+        EvaluacionTecnicaDTO evaluacion = obtenerPorFolio(folio);
+        if (accesorios == null) {
             return false;
         }
-    }
-
-    private boolean cumpleRequerimientos(EquipoDTO equipo, List<RequerimientoTecnicoDTO> requerimientos) {
-        return evaluacionValidaEquipo(equipo, requerimientos);
-    }
-
-    private boolean cumpleRequerimiento(EquipoDTO equipo, RequerimientoTecnicoDTO requerimiento) {
-        Criterio criterio = Criterio.porNombre(nombreCaracteristica(requerimiento.getCaracteristica()));
-        if (criterio == null) {
-            return false;
-        }
-        Double real = criterio.valorEquipo.apply(equipo);
-        Double limite = requerimiento.getValorRequerido();
-        if (real == null) {
-            return false;
-        }
-        return criterio.minimo ? real >= limite : real <= limite;
-    }
-
-    private String nombreCaracteristica(String nombre) {
-        if (nombre == null) {
-            return null;
-        }
-        int separador = nombre.indexOf(':');
-        return (separador < 0 ? nombre : nombre.substring(0, separador)).trim();
-    }
-
-    private String tipoLimite(Criterio criterio) {
-        return criterio.minimo ? "Mínimo" : "Máximo";
-    }
-
-    private String motivoIncumplimiento(EquipoDTO equipo, Map<Criterio, Double> limites) {
-        List<String> motivos = new ArrayList<>();
-        for (Map.Entry<Criterio, Double> entrada : limites.entrySet()) {
-            Criterio criterio = entrada.getKey();
-            Double valor = criterio.valorEquipo.apply(equipo);
-            double limite = entrada.getValue();
-            if (valor == null || !Double.isFinite(valor)) {
-                motivos.add(criterio.nombre + ": sin dato en el catálogo");
-            } else if (criterio.minimo ? valor < limite : valor > limite) {
-                motivos.add(criterio.nombre + ": " + valor + " " + criterio.unidad
-                        + " (" + (criterio.minimo ? "mínimo " : "máximo ") + limite + " " + criterio.unidad + ")");
+        for (AccesorioDTO accesorio : accesorios) {
+            if (!perteneceAlEquipo(accesorio, evaluacion.getRecomendado())) {
+                return false;
             }
         }
-        return motivos.isEmpty() ? null : String.join(", ", motivos);
+        if (!incluyeObligatorios(accesorios, evaluacion.getRecomendado())) {
+            return false;
+        }
+        incluirAccesorios(evaluacion, accesorios);
+        return guardarTemporal(evaluacion);
     }
 
+    EvaluacionTecnicaDTO terminar(String folio) throws NegocioException {
+        EvaluacionTecnicaDTO evaluacion = obtenerPorFolio(folio);
+        marcarAceptada(evaluacion);
+        guardarTemporal(evaluacion);
+        return evaluacion;
+    }
+
+    boolean formalizar(String folio) {
+        EvaluacionTecnicaDTO evaluacion = obtenerEvaluacion(folio);
+        return evaluacion != null && evaluacionTecnicaBO.registrarEvaluacion(evaluacion) != null;
+    }
+
+    boolean descartarFormalizacion(String folio) {
+        return evaluacionTecnicaBO.descartarEvaluacion(folio);
+    }
+
+    // ---------------------------------------------------------------- privados
+    // Se piden las cuatro características con su unidad y su límite, y el tipo de terreno
     private Map<Criterio, Double> validarRequerimientos(List<RequerimientoTecnicoDTO> requerimientos) throws NegocioException {
         if (requerimientos == null) {
-            throw new NegocioException("Faltan requerimientos técnicos.");
+            throw new NegocioException("Faltan requerimientos técnicos");
         }
         Map<Criterio, Double> limites = new EnumMap<>(Criterio.class);
         boolean terrenoCapturado = false;
         for (RequerimientoTecnicoDTO requerimiento : requerimientos) {
             if (requerimiento == null || requerimiento.getCaracteristica() == null) {
-                throw new NegocioException("Hay un requerimiento técnico incompleto.");
+                throw new NegocioException("Hay un requerimiento técnico incompleto");
             }
             String caracteristica = requerimiento.getCaracteristica().trim();
             if (caracteristica.regionMatches(true, 0, PREFIJO_TERRENO, 0, PREFIJO_TERRENO.length())) {
-                terrenoCapturado = !caracteristica.substring(PREFIJO_TERRENO.length()).isBlank();
+                terrenoCapturado = !caracteristica.substring(PREFIJO_TERRENO.length()).replace(":", "").isBlank();
                 continue;
             }
             Criterio criterio = Criterio.porNombre(caracteristica);
@@ -360,49 +125,135 @@ class GestorEvaluacion {
             if (limites.containsKey(criterio) || valor == null || !Double.isFinite(valor) || valor <= 0
                     || !criterio.unidad.equalsIgnoreCase(requerimiento.getUnidadMedida())
                     || !limiteEsperado.equalsIgnoreCase(requerimiento.getTipoLimite())) {
-                throw new NegocioException("Revisa el valor, la unidad y el límite de " + criterio.nombre + ".");
+                throw new NegocioException("Revisa el valor, la unidad y el límite de " + criterio.nombre);
             }
             limites.put(criterio, valor);
         }
         if (limites.size() != Criterio.values().length) {
-            throw new NegocioException("Faltan requerimientos técnicos.");
+            throw new NegocioException("Faltan requerimientos técnicos");
         }
         if (!terrenoCapturado) {
-            throw new NegocioException("Falta capturar el tipo de terreno.");
+            throw new NegocioException("Falta capturar el tipo de terreno");
         }
         return limites;
     }
 
-    private List<RequerimientoTecnicoDTO> copiarRequerimientos(List<RequerimientoTecnicoDTO> requerimientos) {
-        return requerimientos.stream()
-                .map(requerimiento -> new RequerimientoTecnicoDTO(requerimiento.getCaracteristica(),
-                        requerimiento.getValorRequerido(), requerimiento.getUnidadMedida(), requerimiento.getTipoLimite()))
-                .toList();
-    }
-
-    private boolean mismosRequerimientos(List<RequerimientoTecnicoDTO> primero, List<RequerimientoTecnicoDTO> segundo) {
-        return primero != null && segundo != null && primero.size() == segundo.size()
-                && primero.stream().allMatch(a -> segundo.stream().anyMatch(b -> Objects.equals(a.getCaracteristica(), b.getCaracteristica())
-                && Objects.equals(a.getValorRequerido(), b.getValorRequerido())
-                && Objects.equals(a.getUnidadMedida(), b.getUnidadMedida())
-                && Objects.equals(a.getTipoLimite(), b.getTipoLimite())));
-    }
-
-    private String folioNormalizado(String folio) throws NegocioException {
-        if (folio == null || folio.isBlank()) {
-            throw new NegocioException("El folio de la evaluación es obligatorio.");
+    // Lo que el catálogo no tiene registrado no cumple
+    private boolean cumpleRequerimientos(EquipoDTO equipo, Map<Criterio, Double> limites) {
+        for (Map.Entry<Criterio, Double> limite : limites.entrySet()) {
+            Double valor = limite.getKey().valorEquipo.apply(equipo);
+            if (valor == null || (limite.getKey().minimo ? valor < limite.getValue() : valor > limite.getValue())) {
+                return false;
+            }
         }
-        return folio.trim().toUpperCase();
+        return true;
     }
 
-    private void validarSolicitudRegistrada(String folio) throws NegocioException {
-        if (!foliosRegistrados.contains(folio)) {
-            throw new NegocioException("La solicitud no existe para ese folio.");
+    private boolean perteneceAlEquipo(AccesorioDTO accesorio, EquipoDTO equipo) {
+        return accesorio != null && contiene(accesoriosDe(equipo), accesorio);
+    }
+
+    private boolean incluyeObligatorios(List<AccesorioDTO> accesorios, EquipoDTO equipo) {
+        for (AccesorioDTO delEquipo : accesoriosDe(equipo)) {
+            if (Boolean.TRUE.equals(delEquipo.getEsObligatorio()) && !contiene(accesorios, delEquipo)) {
+                return false;
+            }
         }
+        return true;
     }
 
-    private Long idEquipo(EquipoDTO equipo) {
-        return equipo == null ? null : equipo.getIdEquipo();
+    private EvaluacionTecnicaDTO obtenerEvaluacion(String folio) {
+        if (folio == null) {
+            return null;
+        }
+        for (EvaluacionTecnicaDTO evaluacion : evaluacionesTemporales) {
+            if (evaluacion.getFolioSolicitud().equalsIgnoreCase(folio.trim())) {
+                return evaluacion;
+            }
+        }
+        return null;
+    }
+
+    private EvaluacionTecnicaDTO nuevaEvaluacion(String folio) {
+        EvaluacionTecnicaDTO evaluacion = new EvaluacionTecnicaDTO();
+        evaluacion.setFolioSolicitud(folio == null ? null : folio.trim().toUpperCase());
+        evaluacion.setResultado("En evaluación");
+        return evaluacion;
+    }
+
+    // El equipo se toma del catálogo para que traiga sus accesorios; la alternativa puede quedar vacía
+    private boolean incluirEquipo(EvaluacionTecnicaDTO evaluacion, EquipoDTO equipo, boolean esRecomendado) {
+        if (evaluacion.getFolioSolicitud() == null) {
+            return false;
+        }
+        EquipoDTO delCatalogo = equipo == null ? null : equipoDelCatalogo(equipo.getIdEquipo());
+        if (esRecomendado) {
+            if (delCatalogo == null) {
+                return false;
+            }
+            evaluacion.setRecomendado(delCatalogo);
+            evaluacion.setAccesorios(new ArrayList<>());
+            if (evaluacion.getAlternativo() != null && Objects.equals(evaluacion.getAlternativo().getIdEquipo(), delCatalogo.getIdEquipo())) {
+                evaluacion.setAlternativo(null);
+            }
+            return true;
+        }
+        if (delCatalogo != null && evaluacion.getRecomendado() != null
+                && Objects.equals(evaluacion.getRecomendado().getIdEquipo(), delCatalogo.getIdEquipo())) {
+            return false;
+        }
+        evaluacion.setAlternativo(delCatalogo);
+        return true;
+    }
+
+    private boolean incluirAccesorios(EvaluacionTecnicaDTO evaluacion, List<AccesorioDTO> accesorios) {
+        List<AccesorioDTO> delEquipo = new ArrayList<>();
+        for (AccesorioDTO accesorio : accesoriosDe(evaluacion.getRecomendado())) {
+            if (contiene(accesorios, accesorio)) {
+                delEquipo.add(accesorio);
+            }
+        }
+        evaluacion.setAccesorios(delEquipo);
+        return true;
+    }
+
+    private boolean marcarAceptada(EvaluacionTecnicaDTO evaluacion) {
+        evaluacion.setResultado("Aceptada");
+        evaluacion.setFechaEvaluacion(LocalDate.now());
+        return true;
+    }
+
+    private boolean guardarTemporal(EvaluacionTecnicaDTO evaluacion) {
+        EvaluacionTecnicaDTO anterior = obtenerEvaluacion(evaluacion.getFolioSolicitud());
+        if (anterior != null) {
+            evaluacionesTemporales.remove(anterior);
+        }
+        return evaluacionesTemporales.add(evaluacion);
+    }
+
+    private EquipoDTO equipoDelCatalogo(Long idEquipo) {
+        for (EquipoDTO equipo : equipoBO.obtenerCatalogo()) {
+            if (Objects.equals(equipo.getIdEquipo(), idEquipo)) {
+                return equipo;
+            }
+        }
+        return null;
+    }
+
+    private List<AccesorioDTO> accesoriosDe(EquipoDTO equipo) {
+        return equipo == null || equipo.getAccesorios() == null ? new ArrayList<>() : equipo.getAccesorios();
+    }
+
+    private boolean contiene(List<AccesorioDTO> lista, AccesorioDTO buscado) {
+        if (lista == null || buscado == null) {
+            return false;
+        }
+        for (AccesorioDTO accesorio : lista) {
+            if (accesorio != null && Objects.equals(accesorio.getIdAccesorio(), buscado.getIdAccesorio())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private enum Criterio {
@@ -424,22 +275,13 @@ class GestorEvaluacion {
         }
 
         private static Criterio porNombre(String nombre) {
+            String buscado = nombre == null ? "" : (nombre.contains(":") ? nombre.substring(0, nombre.indexOf(':')) : nombre).trim();
             for (Criterio criterio : values()) {
-                if (criterio.nombre.equalsIgnoreCase(nombre)) {
+                if (criterio.nombre.equalsIgnoreCase(buscado)) {
                     return criterio;
                 }
             }
             return null;
-        }
-    }
-
-    private static final class EvaluacionTemporal {
-        private final List<RequerimientoTecnicoDTO> requerimientos;
-        private final EvaluacionTecnicaDTO evaluacion;
-
-        private EvaluacionTemporal(List<RequerimientoTecnicoDTO> requerimientos, EvaluacionTecnicaDTO evaluacion) {
-            this.requerimientos = requerimientos;
-            this.evaluacion = evaluacion;
         }
     }
 }

@@ -8,7 +8,7 @@ package DTO_negocio;
  *
  * @author alejandromontijo
  */
-public class AccesorioDTO {
+public class AccesorioDTO implements java.io.Serializable {
 
     private Long idAccesorio;
     private String nombre;

@@ -4,86 +4,97 @@
  */
 package admContratacionRenta;
 
-import objetosNegocio.BO.IClienteBO;
+import DTO_negocio.ClienteDTO;
+import DTO_negocio.ClienteEmpresaDTO;
 import Excepciones.NegocioException;
-import admContratacionRenta.ValidadorCliente;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
-import DTO_negocio.ClienteDTO;
-import DTO_negocio.ClienteEmpresaDTO;
+import objetosNegocio.BO.IClienteBO;
 
 /**
- *
- * @author BALAMRUSH
+ * Búsqueda y registro de clientes.
  */
 class GestorClientes {
 
-    private IClienteBO clienteBO;
+    private static final String CORREO = "^[\\w.-]+@([\\w-]+\\.)+[\\w-]{2,}$";
+    private static final String RFC = "^[A-ZÑ&]{3,4}\\d{6}[A-Z0-9]{3}$";
+    private static final String TELEFONO = "^\\d{10}$";
 
-    public GestorClientes(IClienteBO clienteBO) {
+    private final IClienteBO clienteBO;
+
+    GestorClientes(IClienteBO clienteBO) {
         this.clienteBO = clienteBO;
     }
 
-    public List<ClienteDTO> buscarPorFiltro(String rfc, String nombre, String tipo, String telefono) {
-        List<ClienteDTO> clientesFiltrados = new ArrayList<>();
-        List<ClienteDTO> clientes = clienteBO.obtenerClientes();
-        for (ClienteDTO cliente : clientes) {
-            boolean clienteEncontrado = true;
-            if (rfc != null && !rfc.isBlank() && !cliente.getRfc().toLowerCase().contains(rfc.trim().toLowerCase())){
-                clienteEncontrado = false;
-            }
-            if (nombre != null && !nombre.isBlank()) {
-                String buscado = Normalizer.normalize(nombre.trim(), Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase();
-                String actual = Normalizer.normalize(cliente.getNombre(), Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase();
-                if (!actual.contains(buscado)) {
-                    clienteEncontrado = false;
-                }
-            }
-            if (telefono != null && !telefono.isEmpty() && !cliente.getTelefono().contains(telefono.trim())) {
-                clienteEncontrado = false;
-            }
-            if (tipo != null && !tipo.isBlank()) {
-                if (tipo.equalsIgnoreCase("Empresa") && !(cliente instanceof ClienteEmpresaDTO)) {
-                    clienteEncontrado = false;
-                }
-                if (tipo.equalsIgnoreCase("Particular") && cliente instanceof ClienteEmpresaDTO) {
-                    clienteEncontrado = false;
-                }
-            }
-            if (clienteEncontrado) {
-                clientesFiltrados.add(cliente);
+    List<ClienteDTO> buscarPorFiltro(String rfc, String nombre, String tipo, String telefono) {
+        List<ClienteDTO> filtrados = new ArrayList<>();
+        for (ClienteDTO cliente : clienteBO.obtenerClientes()) {
+            if (coincide(cliente.getRfc(), rfc) && coincide(cliente.getNombre(), nombre)
+                    && coincide(cliente.getTipoCliente(), tipo) && coincide(cliente.getTelefono(), telefono)) {
+                filtrados.add(cliente);
             }
         }
-        return clientesFiltrados;
+        return filtrados;
     }
 
-
-    public boolean registrar(ClienteDTO cliente) throws NegocioException {
-
-        if (!ValidadorCliente.correoValido(cliente.getCorreo())) {
-            throw new NegocioException("Favor de colocar un correo válido.");
+    ClienteDTO registrar(ClienteDTO cliente) throws NegocioException {
+        if (cliente == null) {
+            throw new NegocioException("Faltan los datos del cliente.");
         }
-        if (!ValidadorCliente.telefonoValido(cliente.getTelefono())) {
-            throw new NegocioException("Favor de colocar un teléfono válido.");
-        }
-        if (!ValidadorCliente.rfcValido(cliente.getRfc())) {
-            throw new NegocioException("Favor de colocar un RFC válido.");
-        }
-        if (cliente instanceof ClienteEmpresaDTO empresa) {
-            if (!ValidadorCliente.telefonoValido(empresa.getTelefonoEncargadoEmpresa())) {
-                throw new NegocioException("Favor de colocar un teléfono válido.");
-            }
-            if (ValidadorCliente.textoVacio(empresa.getArchivoIdentificacionEncargado())) {
-                throw new NegocioException("Favor de colocar el archivo de su identificación.");
-            }
-        }
-        ClienteDTO clienteExistente = clienteBO.buscarPorRFC(cliente.getRfc());
-        if (clienteExistente != null) {
+        if (clienteBO.buscarPorRFC(cliente.getRfc()) != null) {
             throw new NegocioException("El cliente con el RFC ingresado ya existe.");
         }
-        clienteBO.registrar(cliente);
-        return true;
+        if (!correoValido(cliente.getCorreo())) {
+            throw new NegocioException("El correo del cliente no es válido.");
+        }
+        if (!telefonoValido(cliente.getTelefono())) {
+            throw new NegocioException("El teléfono debe tener 10 dígitos.");
+        }
+        if (!rfcValido(cliente.getRfc())) {
+            throw new NegocioException("El RFC no es válido.");
+        }
+        if (cliente instanceof ClienteEmpresaDTO empresa) {
+            if (!telefonoValido(empresa.getTelefonoEncargadoEmpresa())) {
+                throw new NegocioException("El teléfono del encargado debe tener 10 dígitos.");
+            }
+            if (textoVacio(empresa.getArchivoIdentificacionEncargado())) {
+                throw new NegocioException("Falta la identificación del encargado.");
+            }
+        }
+        cliente.setRfc(cliente.getRfc().trim().toUpperCase());
+        ClienteDTO registrado = clienteBO.registrar(cliente);
+        if (registrado == null) {
+            throw new NegocioException("No se pudo registrar el cliente.");
+        }
+        return registrado;
     }
 
+    private boolean correoValido(String correo) {
+        return correo != null && correo.trim().matches(CORREO);
+    }
+
+    private boolean telefonoValido(String telefono) {
+        return telefono != null && telefono.trim().matches(TELEFONO);
+    }
+
+    private boolean rfcValido(String rfc) {
+        return rfc != null && rfc.trim().toUpperCase().matches(RFC);
+    }
+
+    private boolean textoVacio(String texto) {
+        return texto == null || texto.isBlank();
+    }
+
+    // Un filtro vacío deja pasar a todos; si no, se busca sin acentos ni mayúsculas
+    private boolean coincide(String dato, String filtro) {
+        return textoVacio(filtro) || sinAcentos(dato).contains(sinAcentos(filtro));
+    }
+
+    private String sinAcentos(String texto) {
+        if (texto == null) {
+            return "";
+        }
+        return Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase().trim();
+    }
 }

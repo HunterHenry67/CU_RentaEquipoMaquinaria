@@ -35,7 +35,7 @@ public class CondicionesContratacionFrame extends javax.swing.JFrame {
 
         EquipoDTO equipo = Formato.equipoRecomendado(solicitud);
 
-        UnidadFisicaDTO unidad = solicitud.getUnidadSeleccionada();
+        UnidadFisicaDTO unidad = solicitud.getUnidad();
         String numero = unidad == null ? "" : Formato.texto(unidad.getNumeroEconomico());
         String modelo = equipo == null ? "" : Formato.texto(equipo.getModelo());
         lblUnidad.setText("Unidad propuesta: " + numero + (modelo.isEmpty() ? "" : " · " + modelo));

@@ -10,7 +10,7 @@ import java.time.LocalDate;
  *
  * @author alejandromontijo
  */
-public class DecisionClienteDTO {
+public class DecisionClienteDTO implements java.io.Serializable {
 
     private LocalDate fechaDecision;
     private String tipoDecision;

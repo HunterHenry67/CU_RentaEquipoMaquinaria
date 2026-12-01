@@ -9,6 +9,7 @@ import DTO_negocio.ClienteDTO;
 import DTO_negocio.ContratacionRentaDTO;
 import DTO_negocio.CotizacionDTO;
 import DTO_negocio.EquipoDTO;
+import DTO_negocio.EvaluacionTecnicaDTO;
 import DTO_negocio.EquipoSolicitadoDTO;
 import DTO_negocio.SolicitudRentaDTO;
 import DTO_negocio.UnidadFisicaDTO;
@@ -209,14 +210,14 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
     }
 
     @Override
-    public void mostrarEquiposCompatibles(SolicitudRentaDTO solicitud, Map<EquipoDTO, String> evaluados, EquipoDTO pedido) {
-        equiposCompatiblesFrame.cargarEquipos(solicitud, evaluados, pedido);
+    public void mostrarEquiposCompatibles(SolicitudRentaDTO solicitud, EvaluacionTecnicaDTO evaluacion, Map<EquipoDTO, String> evaluados, EquipoDTO pedido) {
+        equiposCompatiblesFrame.cargarEquipos(solicitud, evaluacion, evaluados, pedido);
         mostrar(equiposCompatiblesFrame);
     }
 
     @Override
-    public void mostrarSinEquipoCompatible(SolicitudRentaDTO solicitud) {
-        sinEquipoCompatibleFrame.cargarSolicitud(solicitud);
+    public void mostrarSinEquipoCompatible(SolicitudRentaDTO solicitud, EvaluacionTecnicaDTO evaluacion) {
+        sinEquipoCompatibleFrame.cargarSolicitud(solicitud, evaluacion);
         mostrar(sinEquipoCompatibleFrame);
     }
 
@@ -227,8 +228,8 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
     }
 
     @Override
-    public void mostrarEvaluacionTecnica(SolicitudRentaDTO solicitud) {
-        evaluacionTecnicaFrame.cargarEvaluacion(solicitud);
+    public void mostrarEvaluacionTecnica(SolicitudRentaDTO solicitud, EvaluacionTecnicaDTO evaluacion) {
+        evaluacionTecnicaFrame.cargarEvaluacion(solicitud, evaluacion);
         mostrar(evaluacionTecnicaFrame);
     }
 

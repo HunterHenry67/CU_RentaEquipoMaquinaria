@@ -4,38 +4,25 @@
  */
 package DTO_negocio;
 
-/**
- *
- * @author BALAMRUSH
- */
-public class ResultadoCancelacionDTO {
-    private boolean exitoso;
-    private String estado;
+public class ResultadoCancelacionDTO implements java.io.Serializable {
+
+    private Boolean exito;
     private String mensaje;
 
     public ResultadoCancelacionDTO() {
     }
-    
-    public ResultadoCancelacionDTO(boolean exitoso, String estado, String mensaje) {
-        this.exitoso = exitoso;
-        this.estado = estado;
+
+    public ResultadoCancelacionDTO(Boolean exito, String mensaje) {
+        this.exito = exito;
         this.mensaje = mensaje;
     }
 
-    public boolean isExitoso() {
-        return exitoso;
+    public Boolean getExito() {
+        return exito;
     }
 
-    public void setExitoso(boolean exitoso) {
-        this.exitoso = exitoso;
-    }
-
-    public String getEstado() {
-        return estado;
-    }
-
-    public void setEstado(String estado) {
-        this.estado = estado;
+    public void setExito(Boolean exito) {
+        this.exito = exito;
     }
 
     public String getMensaje() {
@@ -45,6 +32,4 @@ public class ResultadoCancelacionDTO {
     public void setMensaje(String mensaje) {
         this.mensaje = mensaje;
     }
-    
-    
 }

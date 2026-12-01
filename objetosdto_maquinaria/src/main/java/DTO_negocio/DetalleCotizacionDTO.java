@@ -8,7 +8,7 @@ package DTO_negocio;
  *
  * @author rafaelgb
  */
-public class DetalleCotizacionDTO {
+public class DetalleCotizacionDTO implements java.io.Serializable {
 
     private String tipoConcepto;
     private String descripcion;

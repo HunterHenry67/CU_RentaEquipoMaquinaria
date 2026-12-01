@@ -31,7 +31,7 @@ public class CalendarioUnidadFrame extends javax.swing.JFrame {
     // Los días del periodo para la unidad que se eligió en Verificación de inventario
     public void cargarDatos(SolicitudRentaDTO solicitud) {
         DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        UnidadFisicaDTO unidad = solicitud.getUnidadSeleccionada();
+        UnidadFisicaDTO unidad = solicitud.getUnidad();
         PeriodoSolicitadoDTO periodo = solicitud.getPeriodo();
         lblUnidad.setText("Unidad: " + (unidad != null && unidad.getNumeroEconomico() != null ? unidad.getNumeroEconomico() : "sin elegir"));
 

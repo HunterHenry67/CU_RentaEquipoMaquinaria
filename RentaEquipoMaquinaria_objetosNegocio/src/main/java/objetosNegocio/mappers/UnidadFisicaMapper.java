@@ -4,46 +4,18 @@
  */
 package objetosNegocio.mappers;
 
-import dominio.OcupacionUnidadEntidad;
+import DTO_negocio.UnidadFisicaDTO;
 import dominio.UnidadFisicaEntidad;
 import java.util.ArrayList;
 import java.util.List;
-import DTO_negocio.OcupacionUnidadDTO;
-import DTO_negocio.UnidadFisicaDTO;
 
-/**
- *
- * @author BALAMRUSH
- */
 public class UnidadFisicaMapper {
-    
-    public static UnidadFisicaDTO aDTO(UnidadFisicaEntidad unidadFisica){
-        if(unidadFisica == null){
-            return null;
-        }
-        UnidadFisicaDTO dto = new UnidadFisicaDTO();
-        dto.setIdUnidad(unidadFisica.getIdUnidad());
-        dto.setNumeroEconomico(unidadFisica.getNumeroEconomico());
-        dto.setEstadoUnidad(unidadFisica.getEstadoUnidad());
-        dto.setUbicacion(unidadFisica.getUbicacion());
-        dto.setHorasUso(unidadFisica.getHorasUso());
-        List<OcupacionUnidadDTO> ocupaciones = new ArrayList<>();
-        if(unidadFisica.getOcupaciones() != null){
-            for(OcupacionUnidadEntidad entidad : unidadFisica.getOcupaciones()){
-                OcupacionUnidadDTO oe = new OcupacionUnidadDTO();
-                oe.setFechaInicio(entidad.getFechaInicio());
-                oe.setFechaFin(entidad.getFechaFin());
-                oe.setMotivoOcupacion(entidad.getMotivoOcupacion());
-                oe.setEstadoOcupacion(entidad.getEstadoOcupacion());
-                ocupaciones.add(oe);
-            }
-        }
-        dto.setOcupaciones(ocupaciones);
-        return dto;   
+
+    private UnidadFisicaMapper() {
     }
-    
-    public static UnidadFisicaEntidad aEntidad(UnidadFisicaDTO dto){
-        if(dto == null){
+
+    public static UnidadFisicaEntidad aEntidad(UnidadFisicaDTO dto) {
+        if (dto == null) {
             return null;
         }
         UnidadFisicaEntidad entidad = new UnidadFisicaEntidad();
@@ -52,18 +24,35 @@ public class UnidadFisicaMapper {
         entidad.setEstadoUnidad(dto.getEstadoUnidad());
         entidad.setUbicacion(dto.getUbicacion());
         entidad.setHorasUso(dto.getHorasUso());
-        List<OcupacionUnidadEntidad> ocupaciones = new ArrayList<>();
-        if(dto.getOcupaciones() !=  null){
-            for(OcupacionUnidadDTO oDTO : dto.getOcupaciones()){
-                OcupacionUnidadEntidad oe = new OcupacionUnidadEntidad();
-                oe.setFechaInicio(oDTO.getFechaInicio());
-                oe.setFechaFin(oDTO.getFechaFin());
-                oe.setMotivoOcupacion(oDTO.getMotivoOcupacion());
-                oe.setEstadoOcupacion(oDTO.getEstadoOcupacion());
-                ocupaciones.add(oe);
+        entidad.setOcupaciones(OcupacionMapper.aEntidadLista(dto.getOcupaciones()));
+        return entidad;
+    }
+
+    public static UnidadFisicaDTO aDTO(UnidadFisicaEntidad unidad) {
+        if (unidad == null) {
+            return null;
+        }
+        return new UnidadFisicaDTO(unidad.getIdUnidad(), unidad.getNumeroEconomico(), unidad.getEstadoUnidad(),
+                unidad.getUbicacion(), unidad.getHorasUso(), OcupacionMapper.aDTOLista(unidad.getOcupaciones()));
+    }
+
+    public static List<UnidadFisicaDTO> aDTOLista(List<UnidadFisicaEntidad> unidades) {
+        List<UnidadFisicaDTO> lista = new ArrayList<>();
+        if (unidades != null) {
+            for (UnidadFisicaEntidad entidad : unidades) {
+                lista.add(aDTO(entidad));
             }
         }
-        entidad.setOcupaciones(ocupaciones);
-        return entidad;
+        return lista;
+    }
+
+    public static List<UnidadFisicaEntidad> aEntidadLista(List<UnidadFisicaDTO> dtos) {
+        List<UnidadFisicaEntidad> lista = new ArrayList<>();
+        if (dtos != null) {
+            for (UnidadFisicaDTO dto : dtos) {
+                lista.add(aEntidad(dto));
+            }
+        }
+        return lista;
     }
 }

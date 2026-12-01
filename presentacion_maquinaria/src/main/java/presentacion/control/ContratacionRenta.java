@@ -4,21 +4,6 @@
  */
 package presentacion.control;
 
-import Excepciones.NegocioException;
-import DTO_infraestructura.CorreoDTO;
-import servicioCorreo.ICorreoServicio;
-import admContratacionRenta.IAdminContratacionRenta;
-import DAO.IAlmacenTemporal;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.concurrent.CompletableFuture;
-import javax.swing.SwingUtilities;
 import DTO_negocio.AccesorioDTO;
 import DTO_negocio.ClienteDTO;
 import DTO_negocio.ClienteEmpresaDTO;
@@ -33,38 +18,55 @@ import DTO_negocio.PeriodoSolicitadoDTO;
 import DTO_negocio.RequerimientoTecnicoDTO;
 import DTO_negocio.RequisitoRentaDTO;
 import DTO_negocio.ResultadoCancelacionDTO;
+import DTO_negocio.ResultadoContratacionDTO;
 import DTO_negocio.SolicitudRentaDTO;
 import DTO_negocio.UnidadFisicaDTO;
 import DTO_negocio.UsuarioDTO;
+import Excepciones.NegocioException;
+import admContratacionRenta.IAdminContratacionRenta;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import presentacion.mensajes.Mensaje;
 import subsistemaInicioSesion.ISubsistemaInicioSesion;
 
 /**
- * @author Home
+ * Control de aplicación: valida lo que captura el asesor, arma los DTO y le pide al subsistema cada operación.
+ * Al coordinador le pide qué pantalla mostrar.
  */
 public class ContratacionRenta implements IContratacionRenta {
 
     // Las condiciones que el asesor revisa antes de generar la orden (las casillas de la pantalla)
     private static final List<String> CONDICIONES = Arrays.asList("Cliente", "Equipo y Unidad", "Accesorios aceptados", "Periodo", "Tarifa");
+    // Los requisitos que la pantalla le muestra al asesor para que los marque
+    private static final String IDENTIFICACION = "Identificación oficial";
+    private static final String DEPOSITO = "Depósito de garantía";
+    // El horario de entrega que se le confirma al cliente en Verificación de condiciones
+    private static final String HORARIO_ENTREGA = "antes de las 8:00 AM";
+
     private final IAdminContratacionRenta subsistemaAdminCon;
-    private final IAlmacenTemporal almacen;
     private final ISubsistemaInicioSesion subsistemaSesion;
-    private final ICorreoServicio correo;
     private ICoordinadorAplicacion coordinador;
     private UsuarioDTO usuario;
     private ClienteDTO clienteActual;
     private SolicitudRentaDTO solicitudActual;
+    private EvaluacionTecnicaDTO evaluacionActual;
     private CotizacionDTO cotizacionActual;
     private ContratacionRentaDTO contratacionActual;
     private CotizacionDTO cotizacionContratacion;
+    private DecisionClienteDTO decisionActual;
     private Map<EquipoDTO, String> equiposEvaluados = new LinkedHashMap<>();
+    // Lo que se mostró en esta sesión, para consultarlo desde el menú por folio
+    private final Map<String, Object[]> consultados = new HashMap<>();
 
-    public ContratacionRenta(IAlmacenTemporal almacen, IAdminContratacionRenta subsistemaAdminCon,
-            ISubsistemaInicioSesion subsistemaSesion, ICorreoServicio correo) {
-        this.almacen = almacen;
+    public ContratacionRenta(IAdminContratacionRenta subsistemaAdminCon, ISubsistemaInicioSesion subsistemaSesion) {
         this.subsistemaAdminCon = subsistemaAdminCon;
         this.subsistemaSesion = subsistemaSesion;
-        this.correo = Objects.requireNonNull(correo);
     }
 
     public void setCoordinador(ICoordinadorAplicacion coordinador) {
@@ -80,9 +82,11 @@ public class ContratacionRenta implements IContratacionRenta {
     @Override
     public void abrirMenuPrincipal() {
         solicitudActual = null;
+        evaluacionActual = null;
         cotizacionActual = null;
         contratacionActual = null;
         cotizacionContratacion = null;
+        decisionActual = null;
         clienteActual = null;
         equiposEvaluados = new LinkedHashMap<>();
         coordinador.mostrarMenuPrincipal();
@@ -118,6 +122,7 @@ public class ContratacionRenta implements IContratacionRenta {
         coordinador.mostrarSolicitudDatosFaltantes(solicitudActual);
     }
 
+    // Los equipos que cumplen y, si no cumple, el que pidió el cliente
     @Override
     public void abrirEquiposCompatibles() {
         if (!haySolicitud()) {
@@ -125,12 +130,15 @@ public class ContratacionRenta implements IContratacionRenta {
         }
         try {
             List<EquipoDTO> compatibles = subsistemaAdminCon.buscarEquipoCompatibles(solicitudActual.getRequerimientos());
-            equiposEvaluados = subsistemaAdminCon.buscarEquiposCompatibles(solicitudActual.getRequerimientos());
-            long compatiblesEvaluados = equiposEvaluados.values().stream().filter(Objects::isNull).count();
-            if (compatibles.size() != compatiblesEvaluados) {
-                throw new NegocioException("No se pudo completar la evaluación de compatibilidad.");
+            equiposEvaluados = new LinkedHashMap<>();
+            for (EquipoDTO equipo : compatibles) {
+                equiposEvaluados.put(equipo, null);
             }
-            coordinador.mostrarEquiposCompatibles(solicitudActual, equiposEvaluados, equipoPedido());
+            EquipoDTO pedido = equipoPedido();
+            if (pedido != null && equipoPorId(compatibles, pedido.getIdEquipo()) == null) {
+                equiposEvaluados.put(pedido, "no cumple con los requerimientos técnicos");
+            }
+            coordinador.mostrarEquiposCompatibles(solicitudActual, evaluacionActual, equiposEvaluados, pedido);
         } catch (NegocioException ex) {
             coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
         }
@@ -140,7 +148,7 @@ public class ContratacionRenta implements IContratacionRenta {
         if (!haySolicitud()) {
             return;
         }
-        coordinador.mostrarSinEquipoCompatible(solicitudActual);
+        coordinador.mostrarSinEquipoCompatible(solicitudActual, evaluacionActual);
     }
 
     @Override
@@ -148,7 +156,8 @@ public class ContratacionRenta implements IContratacionRenta {
         if (!haySolicitud()) {
             return;
         }
-        coordinador.mostrarSeleccionAccesorios(solicitudActual, accesoriosDelRecomendado());
+        EquipoDTO recomendado = evaluacionActual == null ? null : evaluacionActual.getRecomendado();
+        coordinador.mostrarSeleccionAccesorios(solicitudActual, recomendado == null ? new ArrayList<>() : recomendado.getAccesorios());
     }
 
     @Override
@@ -156,7 +165,7 @@ public class ContratacionRenta implements IContratacionRenta {
         if (!haySolicitud()) {
             return;
         }
-        coordinador.mostrarEvaluacionTecnica(solicitudActual);
+        coordinador.mostrarEvaluacionTecnica(solicitudActual, evaluacionActual);
     }
 
     @Override
@@ -172,7 +181,9 @@ public class ContratacionRenta implements IContratacionRenta {
         if (!haySolicitud()) {
             return;
         }
-        coordinador.mostrarVerificacionInventario(solicitudActual, unidadesDelRecomendado());
+        EquipoDTO equipo = solicitudActual.getEquipoPropuesto();
+        coordinador.mostrarVerificacionInventario(solicitudActual, equipo == null ? new ArrayList<>()
+                : subsistemaAdminCon.verificarDisponibilidadUnidades(equipo, solicitudActual.getPeriodo()));
     }
 
     private void abrirCalendarioUnidad() {
@@ -280,30 +291,13 @@ public class ContratacionRenta implements IContratacionRenta {
             coordinador.mostrarAviso(Mensaje.TELEFONO_BUSQUEDA_INVALIDO);
             return;
         }
-        String valor = ValidadorPresentacion.textoVacio(texto) ? null : texto.trim();
-        String nombre = null;
-        String rfc = null;
-        String tipo = null;
-        String telefono = null;
-
-        if (valor != null) {
-            switch (filtro) {
-                case "RFC":
-                    rfc = valor;
-                    break;
-                case "Nombre":
-                    nombre = valor;
-                    break;
-                case "Tipo":
-                    tipo = valor;
-                    break;
-                case "Teléfono":
-                    telefono = valor;
-                    break;
-                default:
-                    return;
-            }
-
+        String valor = texto.trim();
+        String rfc = "RFC".equals(filtro) ? valor : null;
+        String nombre = "Nombre".equals(filtro) ? valor : null;
+        String tipo = "Tipo".equals(filtro) ? valor : null;
+        String telefono = "Teléfono".equals(filtro) ? valor : null;
+        if (rfc == null && nombre == null && tipo == null && telefono == null) {
+            return;
         }
         List<ClienteDTO> encontrados = subsistemaAdminCon.buscarCliente(rfc, nombre, tipo, telefono);
         coordinador.mostrarClientesEncontrados(encontrados);
@@ -319,6 +313,7 @@ public class ContratacionRenta implements IContratacionRenta {
             return;
         }
         this.clienteActual = cliente;
+        this.solicitudActual = null;
         coordinador.mostrarSolicitudNueva(cliente, "");
     }
 
@@ -359,7 +354,6 @@ public class ContratacionRenta implements IContratacionRenta {
             return;
         }
         cliente.setRfc(cliente.getRfc().trim().toUpperCase());
-
         if (cliente.getIdCliente() == null) {
             try {
                 subsistemaAdminCon.registrarClienteNuevo(cliente);
@@ -373,7 +367,6 @@ public class ContratacionRenta implements IContratacionRenta {
             }
         }
         coordinador.mostrarMensaje(empresa != null ? Mensaje.EMPRESA_REGISTRADA : Mensaje.CLIENTE_REGISTRADO);
-        this.clienteActual = cliente;
         pasarDatosSolicitudRenta(cliente);
     }
 
@@ -386,30 +379,39 @@ public class ContratacionRenta implements IContratacionRenta {
         }
     }
 
+    // ================================================================ solicitud
+    // Antes de registrarla, el equipo se agrega a la captura; ya registrada, se le pide al subsistema
     @Override
     public void pasarDatosEquipoSolicitado(EquipoSolicitadoDTO equipo) {
         if (!ValidadorPresentacion.seleccionValida(equipo)) {
             coordinador.mostrarAviso(Mensaje.EQUIPO_SIN_SELECCIONAR);
             return;
         }
-        if (this.solicitudActual == null) {
-            this.solicitudActual = new SolicitudRentaDTO();
+        if (solicitudActual == null) {
+            solicitudActual = new SolicitudRentaDTO();
         }
-        boolean yaEsta = false;
+        if (!ValidadorPresentacion.textoVacio(solicitudActual.getFolio())) {
+            try {
+                subsistemaAdminCon.agregarEquipoSolicitud(solicitudActual.getFolio(), equipo);
+            } catch (NegocioException ex) {
+                coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
+                return;
+            }
+        }
         EquipoSolicitadoDTO existente = null;
-        for (EquipoSolicitadoDTO ya : this.solicitudActual.getEquiposSolicitados()) {
+        for (EquipoSolicitadoDTO ya : solicitudActual.getEquiposSolicitados()) {
             if (Objects.equals(ya.getDescripcionEquipo(), equipo.getDescripcionEquipo())) {
                 existente = ya;
             }
         }
         if (existente == null) {
-            this.solicitudActual.getEquiposSolicitados().add(equipo);
+            solicitudActual.getEquiposSolicitados().add(equipo);
         } else {
             int actual = existente.getCantidad() == null ? 1 : existente.getCantidad();
             int nueva = equipo.getCantidad() == null ? 1 : equipo.getCantidad();
             existente.setCantidad(actual + nueva);
         }
-        coordinador.mostrarEquiposSolicitados(this.solicitudActual.getEquiposSolicitados());
+        coordinador.mostrarEquiposSolicitados(solicitudActual.getEquiposSolicitados());
         coordinador.mostrarSolicitudRenta();
     }
 
@@ -431,53 +433,49 @@ public class ContratacionRenta implements IContratacionRenta {
         if (solicitud.getCliente() == null) {
             solicitud.setCliente(clienteActual);
         }
-        solicitud.setFechaSolicitud(LocalDate.now());
-        solicitud.setEstadoSolicitud("Pendiente");
         conservarLoCapturado(solicitud);
-        // con el mismo folio se actualiza: un segundo clic no crea otra solicitud
-        solicitudActual = solicitud;
+        // con el mismo folio el subsistema actualiza la misma solicitud: un segundo clic no crea otra
+        try {
+            solicitudActual = subsistemaAdminCon.registrarSolicitudRenta(solicitud);
+        } catch (NegocioException ex) {
+            coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
+            return;
+        }
         cotizacionActual = null;
-        guardarSolicitud();
         coordinador.mostrarMensaje(Mensaje.SOLICITUD_REGISTRADA);
         abrirAnalisisRequerimiento();
     }
 
+    // Sin folio todavía no hay nada registrado: solo se deja la captura
     @Override
-    public void pasarDatosCancelacion(SolicitudRentaDTO solicitud) {
-        try {
-            procesarDatosCancelacion(solicitud);
-        } catch (NegocioException ex) {
-            coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
-        }
-    }
-
-    public void procesarDatosCancelacion(SolicitudRentaDTO solicitud) throws NegocioException {
-        if (ValidadorPresentacion.textoVacio(solicitud.getMotivoCancelacion())) {
+    public void pasarDatosCancelacion(String motivo) {
+        if (ValidadorPresentacion.textoVacio(motivo)) {
             coordinador.mostrarAviso(Mensaje.FALTA_RAZON_CANCELACION);
             return;
         }
         if (!coordinador.confirmar(Mensaje.CONFIRMAR_REGISTRAR_CANCELACION)) {
             return;
         }
-        String folio = solicitudActual == null ? solicitud.getFolio() : solicitudActual.getFolio();
-        ResultadoCancelacionDTO resultado;
+        String folio = solicitudActual == null ? null : solicitudActual.getFolio();
         if (ValidadorPresentacion.textoVacio(folio)) {
-            if (solicitud.getCliente() == null) {
-                solicitud.setCliente(clienteActual);
-            }
-            resultado = subsistemaAdminCon.cancelarBorrador(solicitud);
-            folio = solicitud.getFolio();
-        } else {
-            resultado = subsistemaAdminCon.cancelarSolicitudRenta(folio, solicitud.getMotivoCancelacion());
+            abrirMenuPrincipal();
+            return;
         }
-        if (resultado == null || !resultado.isExitoso()) {
-            coordinador.mostrarMensaje(Mensaje.FOLIO_NO_ENCONTRADO, folio);
+        try {
+            ResultadoCancelacionDTO resultado = subsistemaAdminCon.cancelarSolicitudRenta(folio, motivo.trim());
+            if (resultado == null || !Boolean.TRUE.equals(resultado.getExito())) {
+                coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, resultado == null ? "" : resultado.getMensaje());
+                return;
+            }
+        } catch (NegocioException ex) {
+            coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
             return;
         }
         coordinador.mostrarMensaje(Mensaje.CANCELACION_REGISTRADA, folio);
         abrirMenuPrincipal();
     }
 
+    // ================================================================ evaluación técnica
     @Override
     public void pasarDatosAnalisisRequerimientos(List<RequerimientoTecnicoDTO> requerimientos) {
         if (!haySolicitud() || !requerimientosValidos(requerimientos, Mensaje.NUMERO_INVALIDO_DATOS_FALTANTES)) {
@@ -489,8 +487,6 @@ public class ContratacionRenta implements IContratacionRenta {
             return;
         }
         solicitudActual.setRequerimientos(requerimientos);
-        solicitudActual.setEstadoSolicitud("En evaluación técnica");
-        guardarSolicitud();
         abrirAnalisisRequerimiento();
     }
 
@@ -500,8 +496,6 @@ public class ContratacionRenta implements IContratacionRenta {
             return;
         }
         solicitudActual.setRequerimientos(requerimientos);
-        solicitudActual.setEstadoSolicitud("En espera de información");
-        guardarSolicitud();
         abrirSolicitudDatosFaltantes();
     }
 
@@ -515,7 +509,6 @@ public class ContratacionRenta implements IContratacionRenta {
             return;
         }
         solicitudActual.setRequerimientos(requerimientos);
-        guardarSolicitud();
         abrirEquiposCompatibles();
     }
 
@@ -527,12 +520,11 @@ public class ContratacionRenta implements IContratacionRenta {
         if (equiposEvaluados.containsValue(null) && !coordinador.confirmar(Mensaje.CONFIRMAR_NINGUNO_CUMPLE)) {
             return;
         }
-        EvaluacionTecnicaDTO evaluacion = evaluacionParaGuardar();
-        evaluacion.setResultado("Sin equipo compatible");
-        evaluacion.setRecomendado(null);
-        evaluacion.setAlternativo(null);
-        evaluacion.setFechaEvaluacion(LocalDate.now());
-        evaluacion.setMotivoIncumplimiento(resumenIncumplimientos());
+        evaluacionActual = new EvaluacionTecnicaDTO();
+        evaluacionActual.setFolioSolicitud(solicitudActual.getFolio());
+        evaluacionActual.setResultado("Sin equipo compatible");
+        evaluacionActual.setFechaEvaluacion(LocalDate.now());
+        evaluacionActual.setMotivoIncumplimiento(resumenIncumplimientos());
         abrirSinEquipoCompatible();
     }
 
@@ -541,16 +533,14 @@ public class ContratacionRenta implements IContratacionRenta {
         if (!haySolicitud()) {
             return;
         }
-        if (ValidadorPresentacion.textoVacio(capturada.getMotivoIncumplimiento())) {
+        if (capturada == null || ValidadorPresentacion.textoVacio(capturada.getMotivoIncumplimiento())) {
             coordinador.mostrarAviso(Mensaje.FALTA_MOTIVO_EVALUACION);
             return;
         }
-        evaluacionParaGuardar().setMotivoIncumplimiento(capturada.getMotivoIncumplimiento());
-        solicitudActual.setEstadoSolicitud("Sin solución técnica");
-        guardarSolicitud();
         abrirMenuPrincipal();
     }
 
+    // El recomendado y la alternativa pasan a la evaluación; después se piden sus accesorios
     @Override
     public void pasarDatosSeleccionAccesorios(EvaluacionTecnicaDTO seleccion) {
         if (!haySolicitud()) {
@@ -575,69 +565,73 @@ public class ContratacionRenta implements IContratacionRenta {
                 coordinador.mostrarAviso(Mensaje.EQUIPOS_IGUALES);
                 return;
             }
-
             List<EquipoDTO> opciones = subsistemaAdminCon.obtenerAccesoriosDisponibles(folio);
             EquipoDTO recomendado = equipoPorId(opciones, seleccion.getRecomendado().getIdEquipo());
             if (recomendado == null) {
                 coordinador.mostrarAviso(Mensaje.SIN_EQUIPO_COMPATIBLE);
                 return;
             }
-            EvaluacionTecnicaDTO evaluacion = evaluacionParaGuardar();
-            evaluacion.setResultado("En evaluación");
-            evaluacion.setMotivoIncumplimiento(motivoDelPedido());
-            evaluacion.setFechaEvaluacion(null);
-            evaluacion.setRecomendado(recomendado);
-            evaluacion.setAlternativo(seleccion.getAlternativo() == null
-                    ? null : equipoPorId(opciones, seleccion.getAlternativo().getIdEquipo()));
-            guardarSolicitud();
+            evaluacionActual = new EvaluacionTecnicaDTO();
+            evaluacionActual.setFolioSolicitud(folio);
+            evaluacionActual.setResultado("En evaluación");
+            evaluacionActual.setMotivoIncumplimiento(motivoDelPedido());
+            evaluacionActual.setRecomendado(recomendado);
+            evaluacionActual.setAlternativo(seleccion.getAlternativo() == null ? null
+                    : equipoPorId(opciones, seleccion.getAlternativo().getIdEquipo()));
+            solicitudActual.setEquipoPropuesto(recomendado);
+            cotizacionActual = null;
             coordinador.mostrarSeleccionAccesorios(solicitudActual, recomendado.getAccesorios());
         } catch (NegocioException ex) {
             coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
         }
     }
 
+    // La pantalla manda los opcionales que eligió el asesor; los indispensables del equipo siempre van
     @Override
     public void pasarDatosEvaluacionTecnica(List<AccesorioDTO> opcionalesElegidos) {
         if (!haySolicitud()) {
             return;
         }
-        EvaluacionTecnicaDTO evaluacion = evaluacionDe(solicitudActual);
-        if (evaluacion == null || !ValidadorPresentacion.seleccionValida(evaluacion.getRecomendado())) {
+        if (evaluacionActual == null || !ValidadorPresentacion.seleccionValida(evaluacionActual.getRecomendado())) {
             coordinador.mostrarAviso(Mensaje.FALTA_RECOMENDADO);
             abrirEquiposCompatibles();
             return;
         }
+        List<AccesorioDTO> elegidos = new ArrayList<>();
+        for (AccesorioDTO accesorio : evaluacionActual.getRecomendado().getAccesorios()) {
+            if (Boolean.TRUE.equals(accesorio.getEsObligatorio()) || equipoTieneAccesorio(opcionalesElegidos, accesorio)) {
+                elegidos.add(accesorio);
+            }
+        }
         try {
-            List<AccesorioDTO> propuestos = subsistemaAdminCon.obtenerAccesoriosPropuestos(
-                    evaluacion.getRecomendado(), opcionalesElegidos);
-            boolean registrado = subsistemaAdminCon.registrarSeleccionAccesorios(solicitudActual.getFolio(), propuestos);
-            if (!registrado) {
+            if (!subsistemaAdminCon.registrarSeleccionAccesorios(solicitudActual.getFolio(), elegidos)) {
                 coordinador.mostrarAviso(Mensaje.ERROR_REGISTRAR_ACCESORIOS);
                 return;
             }
-            evaluacion.getRecomendado().setAccesorios(propuestos);
-            guardarSolicitud();
-            cotizacionActual = null;
-            abrirEvaluacionTecnica();
         } catch (NegocioException ex) {
             coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
             return;
         }
+        evaluacionActual.setAccesorios(elegidos);
+        solicitudActual.setAccesoriosPropuestos(elegidos);
+        cotizacionActual = null;
+        abrirEvaluacionTecnica();
     }
 
+    // Se termina la evaluación: la solicitud queda con su propuesta (equipo y accesorios)
     @Override
     public void pasarDatosVerificacionInventario(SolicitudRentaDTO solicitud) {
-        if (solicitud == null || solicitud.getEquiposSolicitados() == null || solicitud.getEquiposSolicitados().isEmpty()) {
-            coordinador.mostrarAviso(Mensaje.FALTA_EQUIPO_SOLICITUD);
+        if (!haySolicitud()) {
             return;
         }
-        this.solicitudActual = solicitud;
         try {
-            EvaluacionTecnicaDTO evaluacion = subsistemaAdminCon.terminarEvaluacion(solicitud.getFolio());
-            evaluacion.setMotivoIncumplimiento(motivoDelPedido());
-            solicitud.getEquiposSolicitados().get(0).setEvaluacion(evaluacion);
-            solicitud.setEstadoSolicitud("En verificación de disponibilidad");
-            guardarSolicitud();
+            EvaluacionTecnicaDTO terminada = subsistemaAdminCon.terminarEvaluacion(solicitudActual.getFolio());
+            terminada.setMotivoIncumplimiento(motivoDelPedido());
+            evaluacionActual = terminada;
+            solicitudActual.setEquipoPropuesto(conAccesorios(terminada.getRecomendado(), terminada.getAccesorios()));
+            solicitudActual.setAccesoriosPropuestos(terminada.getAccesorios());
+            solicitudActual.setUnidad(null);
+            cotizacionActual = null;
             coordinador.mostrarMensaje(Mensaje.EVALUACION_REGISTRADA);
             abrirVerificacionInventario();
         } catch (NegocioException ex) {
@@ -645,22 +639,17 @@ public class ContratacionRenta implements IContratacionRenta {
         }
     }
 
+    // ================================================================ disponibilidad
     @Override
     public void pasarDatosUnidadSeleccionada(UnidadFisicaDTO unidad) {
         if (!ValidadorPresentacion.seleccionValida(unidad)) {
             coordinador.mostrarAviso(Mensaje.UNIDAD_SIN_SELECCIONAR);
             return;
         }
-        if (!subsistemaAdminCon.estaDisponible(unidad)) {
-            coordinador.mostrarAviso(Mensaje.UNIDAD_NO_DISPONIBLE);
-            return;
-        }
         if (!haySolicitud()) {
             return;
         }
-        solicitudActual.setUnidadSeleccionada(unidad);
-        solicitudActual.setEstadoSolicitud("Unidad seleccionada");
-        guardarSolicitud();
+        solicitudActual.setUnidad(unidad);
         // antes de las condiciones se ven los días del periodo de la unidad elegida
         abrirCalendarioUnidad();
     }
@@ -684,29 +673,21 @@ public class ContratacionRenta implements IContratacionRenta {
         }
     }
 
-    // Unidad en mantenimiento u ocupada: se toma el equipo alternativo de la evaluación y se buscan sus unidades
+    // Sin unidad para el recomendado se toma la alternativa: se vuelve a evaluar con ella como recomendado
     @Override
     public void usarEquipoAlternativo() {
         if (!haySolicitud()) {
             return;
         }
-        EvaluacionTecnicaDTO evaluacion = evaluacionDe(solicitudActual);
-        if (evaluacion == null || evaluacion.getAlternativo() == null) {
+        if (evaluacionActual == null || evaluacionActual.getAlternativo() == null) {
             coordinador.mostrarMensaje(Mensaje.SIN_ALTERNATIVA);
             abrirEquiposCompatibles();
             return;
         }
-        EquipoDTO recomendado = evaluacion.getRecomendado();
-        EquipoDTO alternativo = evaluacion.getAlternativo();
-        // al alternativo se le proponen los mismos accesorios que se eligieron para el recomendado
-        alternativo.setAccesorios(subsistemaAdminCon.obtenerAccesoriosPropuestos(alternativo,
-                recomendado == null ? null : recomendado.getAccesorios()));
-        evaluacion.setRecomendado(alternativo);
-        evaluacion.setAlternativo(recomendado);
-        solicitudActual.setUnidadSeleccionada(null);
-        cotizacionActual = null;
-        guardarSolicitud();
-        abrirVerificacionInventario();
+        EvaluacionTecnicaDTO cambio = new EvaluacionTecnicaDTO();
+        cambio.setRecomendado(evaluacionActual.getAlternativo());
+        cambio.setAlternativo(evaluacionActual.getRecomendado());
+        pasarDatosSeleccionAccesorios(cambio);
     }
 
     @Override
@@ -722,17 +703,25 @@ public class ContratacionRenta implements IContratacionRenta {
         if (!haySolicitud()) {
             return;
         }
-        periodo.setDiasRenta(periodo.calcularDiasRenta());
+        EquipoDTO propuesto = solicitudActual.getEquipoPropuesto();
+        List<AccesorioDTO> propuestos = solicitudActual.getAccesoriosPropuestos();
         solicitudActual.setPeriodo(periodo);
-        solicitudActual.setUnidadSeleccionada(null);
+        try {
+            solicitudActual = subsistemaAdminCon.registrarSolicitudRenta(solicitudActual);
+        } catch (NegocioException ex) {
+            coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
+            return;
+        }
+        solicitudActual.setEquipoPropuesto(propuesto);
+        solicitudActual.setAccesoriosPropuestos(propuestos);
+        solicitudActual.setUnidad(null);
         cotizacionActual = null;
-        guardarSolicitud();
         abrirVerificacionInventario();
     }
 
+    // ================================================================ cotización y requisitos
     @Override
     public void pasarDatosRequisitosRenta(CotizacionDTO cotizacion) {
-        this.cotizacionActual = cotizacion;
         abrirRequisitosRenta();
     }
 
@@ -752,69 +741,75 @@ public class ContratacionRenta implements IContratacionRenta {
             coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
             return;
         }
-        guardarSolicitud();
         coordinador.mostrarMensaje(Mensaje.REQUISITOS_VALIDADOS);
         abrirPropuestaRenta();
     }
 
     @Override
-    public void pasarDatosDecisionCliente(DecisionClienteDTO decision) {
-        try {
-            procesarDatosDecisionCliente(decision);
-        } catch (NegocioException ex) {
-            coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
+    public void cambiarEstadoRequisitos(String estado) {
+        if (!haySolicitud()) {
+            return;
+        }
+        if (!"Pendiente".equals(estado) && !"Cumplida".equals(estado)) {
+            return;
+        }
+        for (RequisitoRentaDTO requisito : solicitudActual.getRequisitos()) {
+            if (IDENTIFICACION.equals(requisito.getDescripcion())) {
+                requisito.setEstadoRequisito(estado);
+            }
         }
     }
 
-    public void procesarDatosDecisionCliente(DecisionClienteDTO decision) throws NegocioException {
-        if ("RECHAZA".equals(decision.getTipoDecision()) && ValidadorPresentacion.textoVacio(decision.getObservaciones())) {
+    // ================================================================ decisión del cliente y orden
+    @Override
+    public void pasarDatosDecisionCliente(DecisionClienteDTO decision) {
+        if (decision == null) {
+            return;
+        }
+        String tipo = decision.getTipoDecision();
+        if ("RECHAZA".equals(tipo) && ValidadorPresentacion.textoVacio(decision.getObservaciones())) {
             coordinador.mostrarAviso(Mensaje.FALTA_MOTIVO_RECHAZO);
             return;
         }
         if (!haySolicitud() || !hayCotizacion()) {
             return;
         }
-        decision.setFechaDecision(LocalDate.now());
-        cotizacionActual.setDecision(decision);
-
-        // Guarda la decisión a través del subsistema (GestorContratacion -> ContratacionRentaBO)
-        if ("RECHAZA".equals(decision.getTipoDecision())) {
-            subsistemaAdminCon.rechazarPropuestaRenta(solicitudActual, decision);
-        } else {
-            subsistemaAdminCon.aceptarPropuestaRenta(solicitudActual, cotizacionActual);
-        }
-
-        contratacionActual = armarContratacion(decision);
-        cotizacionContratacion = cotizacionDe(contratacionActual);
-        String estado = contratacionActual.getEstado();
-        if ("RECHAZADA".equals(estado)) {
-            solicitudActual.setEstadoSolicitud("Rechazada");
-            guardarSolicitud();
-            coordinador.mostrarOrdenRechazada(solicitudActual, contratacionActual, cotizacionContratacion, decision.getObservaciones().trim());
-        } else if ("PENDIENTE POR ACCESORIO".equals(estado)) {
-            solicitudActual.setEstadoSolicitud("Pendiente por accesorio");
-            guardarSolicitud();
-            contratacionActual = subsistemaAdminCon.registrarContratacion(contratacionActual);
-            coordinador.mostrarOrdenEntrega(solicitudActual, contratacionActual, cotizacionContratacion);
-        } else if (!unidadSigueLibre()) {
-            coordinador.mostrarAviso(Mensaje.UNIDAD_YA_NO_LIBRE);
-            abrirVerificacionInventario();
-        } else {
-            coordinador.mostrarVerificacionCondicion(solicitudActual, contratacionActual, cotizacionContratacion);
-        }
-    }
-
-    @Override
-    public void pasarDatosOrdenEntrega(ContratacionRentaDTO revisada) {
+        decisionActual = decision;
         try {
-            procesarDatosOrdenEntrega(revisada);
+            if ("RECHAZA".equals(tipo)) {
+                subsistemaAdminCon.rechazarPropuestaRenta(solicitudActual.getFolio(), decision.getObservaciones().trim());
+                contratacionActual = contratacionParaMostrar("RECHAZADA", solicitudActual.getAccesoriosPropuestos());
+                cotizacionContratacion = cotizacionActual;
+                recordar();
+                coordinador.mostrarOrdenRechazada(solicitudActual, contratacionActual, cotizacionContratacion, decision.getObservaciones().trim());
+            } else if ("NO ACEPTA INDISPENSABLE".equals(tipo)) {
+                // sin el indispensable el subsistema no genera la orden: la solicitud queda pendiente
+                ResultadoContratacionDTO resultado = subsistemaAdminCon.aceptarParcialPropuestaRenta(solicitudActual.getFolio(),
+                        solicitudActual.getUnidad(), accesorios(false), HORARIO_ENTREGA);
+                if (Boolean.TRUE.equals(resultado.getExito())) {
+                    mostrarOrdenFormalizada(resultado, accesorios(false));
+                    return;
+                }
+                contratacionActual = contratacionParaMostrar("PENDIENTE POR ACCESORIO", new ArrayList<>());
+                contratacionActual.setCondicionesAcordadas(resultado.getMensaje());
+                cotizacionContratacion = cotizacionActual;
+                coordinador.mostrarOrdenEntrega(solicitudActual, contratacionActual, cotizacionContratacion);
+            } else {
+                // ACEPTA y ACEPTA PARCIAL: antes de la orden el asesor revisa las condiciones
+                boolean parcial = "ACEPTA PARCIAL".equals(tipo);
+                List<AccesorioDTO> aceptados = parcial ? accesorios(true) : solicitudActual.getAccesoriosPropuestos();
+                contratacionActual = contratacionParaMostrar(parcial ? "ACEPTA PARCIAL" : "ACEPTA", aceptados);
+                cotizacionContratacion = parcial ? null : cotizacionActual;
+                coordinador.mostrarVerificacionCondicion(solicitudActual, contratacionActual, cotizacionContratacion);
+            }
         } catch (NegocioException ex) {
             coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
         }
     }
 
-    public void procesarDatosOrdenEntrega(ContratacionRentaDTO revisada) throws NegocioException {
-        List<String> revisadas = revisada.getCondicionesAcordadas() == null ? new ArrayList<>()
+    @Override
+    public void pasarDatosOrdenEntrega(ContratacionRentaDTO revisada) {
+        List<String> revisadas = revisada == null || revisada.getCondicionesAcordadas() == null ? new ArrayList<>()
                 : Arrays.asList(revisada.getCondicionesAcordadas().split(", "));
         for (String condicion : CONDICIONES) {
             if (!revisadas.contains(condicion)) {
@@ -822,111 +817,39 @@ public class ContratacionRenta implements IContratacionRenta {
                 return;
             }
         }
-        if (!haySolicitud() || !hayCotizacion()) {
+        if (!haySolicitud() || !hayCotizacion() || contratacionActual == null || decisionActual == null) {
             return;
         }
-        if (!unidadSigueLibre()) {
-            coordinador.mostrarAviso(Mensaje.UNIDAD_YA_NO_LIBRE);
-            abrirVerificacionInventario();
-            return;
-        }
-        ContratacionRentaDTO contratacion = contratacionActual;
-        contratacion.setCondicionesAcordadas(revisada.getCondicionesAcordadas());
-        contratacion.setEstado("FORMALIZADA");
-        contratacion.setFechaFormalizacion(LocalDate.now());
-
-        if (!subsistemaAdminCon.generarOrdenEntrega(solicitudActual, contratacion)) {
-            throw new NegocioException("No fue posible registrar la orden de entrega.");
-        }
-        subsistemaAdminCon.ocuparUnidad(solicitudActual.getUnidadSeleccionada(), solicitudActual.getPeriodo());
-        solicitudActual.setEstadoSolicitud("Formalizada");
-        subsistemaAdminCon.guardarEvaluacionFormalizada(solicitudActual);
-        contratacionActual = almacen.buscarContratacionPorFolio(solicitudActual.getFolio());
-        cotizacionContratacion = cotizacionDe(contratacionActual);
-        coordinador.mostrarOrdenEntrega(solicitudActual, contratacionActual, cotizacionContratacion);
-        coordinador.mostrarMensaje(Mensaje.ORDEN_REGISTRADA, solicitudActual.getFolio());
-        enviarOrdenPorCorreo(contratacionActual, equipoRecomendado());
-    }
-
-    private void enviarOrdenPorCorreo(ContratacionRentaDTO contratacion, EquipoDTO equipo) {
-        OrdenEntregaDTO orden = contratacion.getOrdenEntrega();
-        ClienteDTO cliente = contratacion.getCliente();
-        String folio = orden.getFolioSolicitud();
-        if (cliente == null || !ValidadorPresentacion.correoValido(cliente.getCorreo())) {
-            coordinador.mostrarAviso(Mensaje.ORDEN_CORREO_NO_ENVIADO, folio);
-            return;
-        }
-        DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/uuuu");
-        String cuerpo = """
-                Hola, %s:
-
-                Se registró tu orden de entrega %s.
-                Equipo: %s, unidad %s.
-                Entrega: %s, %s.
-                Dirección: %s.
-                """.formatted(cliente.getNombre(), folio, equipo.getModelo(),
-                contratacion.getUnidad().getNumeroEconomico(), orden.getFechaEntrega().format(formatoFecha),
-                orden.getHorario(), orden.getDireccionEntrega());
-        CorreoDTO aviso = new CorreoDTO(cliente.getCorreo().trim(), "Orden de entrega " + folio, cuerpo);
-        CompletableFuture.supplyAsync(() -> correo.enviar(aviso)).whenComplete((enviado, error) ->
-                SwingUtilities.invokeLater(() -> informarEnvio(folio, Boolean.TRUE.equals(enviado), error)));
-    }
-
-    private void informarEnvio(String folio, boolean enviado, Throwable error) {
-        if (error != null) {
-            System.getLogger(ContratacionRenta.class.getName()).log(System.Logger.Level.WARNING, "Falló el envío de la orden.", error);
-        }
-        if (enviado) {
-            coordinador.mostrarMensaje(Mensaje.ORDEN_CORREO_ENVIADO, folio);
-        } else {
-            coordinador.mostrarAviso(Mensaje.ORDEN_CORREO_NO_ENVIADO, folio);
-        }
-    }
-
-    @Override
-    public void pasarDatosSolicitudPendiente(ContratacionRentaDTO contratacion) {
+        List<AccesorioDTO> aceptados = contratacionActual.getAccesorios();
         try {
-            procesarDatosSolicitudPendiente(contratacion);
+            ResultadoContratacionDTO resultado = "ACEPTA PARCIAL".equals(decisionActual.getTipoDecision())
+                    ? subsistemaAdminCon.aceptarParcialPropuestaRenta(solicitudActual.getFolio(), solicitudActual.getUnidad(), aceptados, HORARIO_ENTREGA)
+                    : subsistemaAdminCon.aceptarPropuestaRenta(solicitudActual.getFolio(), solicitudActual.getUnidad(), aceptados);
+            if (!Boolean.TRUE.equals(resultado.getExito())) {
+                coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, resultado.getMensaje());
+                if (resultado.getMensaje() != null && resultado.getMensaje().contains("unidad")) {
+                    abrirVerificacionInventario();
+                }
+                return;
+            }
+            contratacionActual.setCondicionesAcordadas(revisada.getCondicionesAcordadas());
+            mostrarOrdenFormalizada(resultado, aceptados);
         } catch (NegocioException ex) {
             coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
         }
     }
 
-    public void procesarDatosSolicitudPendiente(ContratacionRentaDTO contratacion) throws NegocioException {
-        if (!haySolicitud() || !hayCotizacion()) {
+    // "No generar": la orden no se registra y la solicitud se queda como estaba
+    @Override
+    public void pasarDatosSolicitudPendiente(ContratacionRentaDTO contratacion) {
+        if (!haySolicitud() || contratacionActual == null) {
             return;
         }
-        contratacion.setEstado("PENDIENTE");
-        contratacionActual = subsistemaAdminCon.registrarContratacion(contratacion);
-        solicitudActual.setEstadoSolicitud("Pendiente por condiciones");
-        guardarSolicitud();
-        cotizacionContratacion = cotizacionDe(contratacionActual);
-        coordinador.mostrarOrdenEntrega(solicitudActual, contratacionActual, cotizacionContratacion);
+        contratacionActual.setEstado("PENDIENTE");
+        coordinador.mostrarOrdenEntrega(solicitudActual, contratacionActual, cotizacionContratacion == null ? cotizacionActual : cotizacionContratacion);
     }
 
-    // El asesor regresó a modificar la solicitud: se queda lo que ya había capturado después de registrarla
-    private void conservarLoCapturado(SolicitudRentaDTO nueva) {
-        if (solicitudActual == null || !Objects.equals(solicitudActual.getFolio(), nueva.getFolio())) {
-            return;
-        }
-        List<RequerimientoTecnicoDTO> requerimientos = ValidadorPresentacion.copia(solicitudActual.getRequerimientos());
-        String terreno = ValidadorPresentacion.texto(nueva.getRequerimientos(), ValidadorPresentacion.TERRENO);
-        if (!ValidadorPresentacion.textoVacio(terreno)) {
-            ValidadorPresentacion.capturar(requerimientos, ValidadorPresentacion.TERRENO, terreno);
-        }
-        nueva.setRequerimientos(requerimientos);
-        nueva.setRequisitos(solicitudActual.getRequisitos());
-        nueva.setUnidadSeleccionada(solicitudActual.getUnidadSeleccionada());
-        for (EquipoSolicitadoDTO equipo : nueva.getEquiposSolicitados()) {
-            for (EquipoSolicitadoDTO anterior : solicitudActual.getEquiposSolicitados()) {
-                if (Objects.equals(equipo.getDescripcionEquipo(), anterior.getDescripcionEquipo())) {
-                    equipo.setEvaluacion(anterior.getEvaluacion());
-                }
-            }
-        }
-    }
-
-    // Consulta desde el menú lo que quedó registrado con ese folio
+    // Consulta desde el menú lo que se mostró en esta sesión con ese folio
     @Override
     public void consultarOrdenPorFolio(String folio) {
         if (ValidadorPresentacion.textoVacio(folio)) {
@@ -934,65 +857,75 @@ public class ContratacionRenta implements IContratacionRenta {
             return;
         }
         String buscado = folio.trim().toUpperCase();
-        SolicitudRentaDTO solicitud;
-        try {
-            solicitud = subsistemaAdminCon.validarSolicitudRenta(buscado);
-        } catch (NegocioException ex) {
-            coordinador.mostrarMensaje(Mensaje.RFC_INVALIDO, buscado);
-            return;
-        }
-        if (solicitud == null) {
+        Object[] guardado = consultados.get(buscado);
+        if (guardado == null) {
             coordinador.mostrarMensaje(Mensaje.FOLIO_NO_ENCONTRADO, buscado);
             return;
         }
-        ContratacionRentaDTO contratacion = almacen.buscarContratacionPorFolio(buscado);
-        if (contratacion == null || "Cancelada".equalsIgnoreCase(solicitud.getEstadoSolicitud())) {
-            coordinador.mostrarMensaje(Mensaje.SOLICITUD_SIN_ORDEN, buscado, solicitud.getEstadoSolicitud());
-            return;
-        }
-        solicitudActual = solicitud;
-        contratacionActual = contratacion;
-        cotizacionContratacion = cotizacionDe(contratacion);
+        solicitudActual = (SolicitudRentaDTO) guardado[0];
+        contratacionActual = (ContratacionRentaDTO) guardado[1];
+        cotizacionContratacion = (CotizacionDTO) guardado[2];
         coordinador.mostrarOrdenEntrega(solicitudActual, contratacionActual, cotizacionContratacion);
     }
 
-    // ================================================================ DTO que arma el control
-    // La contratación con lo que decidió el cliente
-    private ContratacionRentaDTO armarContratacion(DecisionClienteDTO decision) {
+    // ================================================================ DTO que arma el control para las pantallas
+    private void mostrarOrdenFormalizada(ResultadoContratacionDTO resultado, List<AccesorioDTO> aceptados) {
+        cotizacionContratacion = resultado.getCotizacion();
+        contratacionActual = contratacionParaMostrar("FORMALIZADA", aceptados);
+        contratacionActual.setFechaFormalizacion(LocalDate.now());
+        recordar();
+        coordinador.mostrarOrdenEntrega(solicitudActual, contratacionActual, cotizacionContratacion);
+        coordinador.mostrarMensaje(Mensaje.ORDEN_REGISTRADA, solicitudActual.getFolio());
+        boolean enviado = resultado.getMensaje() != null && resultado.getMensaje().contains("se envió");
+        if (enviado) {
+            coordinador.mostrarMensaje(Mensaje.ORDEN_CORREO_ENVIADO, solicitudActual.getFolio());
+        } else {
+            coordinador.mostrarAviso(Mensaje.ORDEN_CORREO_NO_ENVIADO, solicitudActual.getFolio());
+        }
+    }
+
+    // Lo que muestran Verificación de condiciones y la orden: la solicitud, la unidad y lo que aceptó el cliente
+    private ContratacionRentaDTO contratacionParaMostrar(String estado, List<AccesorioDTO> aceptados) {
         ContratacionRentaDTO contratacion = new ContratacionRentaDTO();
-        contratacion.setFolioSolicitud(solicitudActual.getFolio());
         contratacion.setCliente(solicitudActual.getCliente());
         contratacion.setFechaInicio(solicitudActual.getPeriodo().getFechaInicio());
         contratacion.setFechaFin(solicitudActual.getPeriodo().getFechaFin());
-        contratacion.setUnidad(solicitudActual.getUnidadSeleccionada());
-        contratacion.setEstado(subsistemaAdminCon.estadoContratacion(decision.getTipoDecision()));
-        EquipoDTO equipo = equipoRecomendado();
-        contratacion.setTarifaAcordada(subsistemaAdminCon.tarifaDiaria(equipo));
-        contratacion.setAccesorios(subsistemaAdminCon.accesoriosAceptados(decision.getTipoDecision(), equipo.getAccesorios()));
-        contratacion.setDepositoGarantia(subsistemaAdminCon.depositoGarantia(solicitudActual.getRequisitos()));
+        contratacion.setUnidad(solicitudActual.getUnidad());
+        contratacion.setEstado(estado);
+        EquipoDTO equipo = solicitudActual.getEquipoPropuesto();
+        contratacion.setTarifaAcordada(equipo == null ? null : equipo.getCostoDiario());
+        contratacion.setDepositoGarantia(cotizacionActual == null ? null : cotizacionActual.getDepositoGarantia());
+        contratacion.setAccesorios(aceptados == null ? new ArrayList<>() : new ArrayList<>(aceptados));
+        OrdenEntregaDTO orden = new OrdenEntregaDTO();
+        orden.setFechaEntrega(solicitudActual.getPeriodo().getFechaInicio());
+        orden.setDireccionEntrega(solicitudActual.getDireccionObra());
+        orden.setHorario(HORARIO_ENTREGA);
+        orden.setEstadoOrden(estado);
+        contratacion.setOrdenEntrega(orden);
         return contratacion;
     }
 
-    // Los importes de la contratación (solo con los accesorios que aceptó el cliente)
-    private CotizacionDTO cotizacionDe(ContratacionRentaDTO contratacion) {
-        CotizacionDTO cotizacion = subsistemaAdminCon.generarCotizacion(solicitudActual.getFolio(), equipoRecomendado(),
-                solicitudActual.getPeriodo().getDiasRenta(), contratacion.getAccesorios());
-        cotizacion.setFolioSolicitud(solicitudActual.getFolio());
-        cotizacion.setDepositoGarantia(contratacion.getDepositoGarantia());
-        return cotizacion;
+    // Los accesorios propuestos que se quedan: solo los indispensables (true) o solo los opcionales (false)
+    private List<AccesorioDTO> accesorios(boolean indispensables) {
+        List<AccesorioDTO> lista = new ArrayList<>();
+        for (AccesorioDTO accesorio : solicitudActual.getAccesoriosPropuestos()) {
+            if (Boolean.TRUE.equals(accesorio.getEsObligatorio()) == indispensables) {
+                lista.add(accesorio);
+            }
+        }
+        return lista;
     }
 
-    // La cotización con el equipo y los accesorios propuestos; queda registrada con el folio de la solicitud
-    // (si se rehace porque el asesor regresó, se actualiza la que ya estaba)
+    private void recordar() {
+        consultados.put(solicitudActual.getFolio(), new Object[]{solicitudActual, contratacionActual, cotizacionContratacion});
+    }
+
+    // La cotización de la propuesta: el subsistema la arma con el equipo, el periodo y los accesorios propuestos
     private boolean hayCotizacion() {
-        if (solicitudActual.getRequisitos() == null || solicitudActual.getRequisitos().isEmpty()) {
-            solicitudActual.setRequisitos(almacen.obtenerRequisitosRenta());
-        }
         if (cotizacionActual != null) {
             return true;
         }
-        EquipoDTO equipo = equipoRecomendado();
-        if (equipo == null || solicitudActual.getPeriodo() == null || solicitudActual.getPeriodo().getDiasRenta() == null) {
+        if (solicitudActual.getEquipoPropuesto() == null || solicitudActual.getPeriodo() == null) {
             coordinador.mostrarAviso(Mensaje.FALTA_EQUIPO_Y_PERIODO);
             abrirEquiposCompatibles();
             return false;
@@ -1003,12 +936,23 @@ public class ContratacionRenta implements IContratacionRenta {
             coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
             return false;
         }
+        if (solicitudActual.getRequisitos() == null || solicitudActual.getRequisitos().isEmpty()) {
+            solicitudActual.setRequisitos(requisitosParaMarcar());
+        }
         return true;
+    }
+
+    // Lo que la pantalla de requisitos le pide marcar al asesor; el subsistema decide si se cumplen
+    private List<RequisitoRentaDTO> requisitosParaMarcar() {
+        List<RequisitoRentaDTO> requisitos = new ArrayList<>();
+        requisitos.add(new RequisitoRentaDTO(IDENTIFICACION, true, "Cumplida", null));
+        requisitos.add(new RequisitoRentaDTO(DEPOSITO, true, "Cubierto", cotizacionActual.getDepositoGarantia()));
+        return requisitos;
     }
 
     // Las pantallas del flujo necesitan la solicitud que se registró en Solicitud de renta
     private boolean haySolicitud() {
-        if (solicitudActual == null) {
+        if (solicitudActual == null || ValidadorPresentacion.textoVacio(solicitudActual.getFolio())) {
             coordinador.mostrarAviso(Mensaje.FALTA_SOLICITUD);
             abrirMenuPrincipal();
             return false;
@@ -1019,19 +963,20 @@ public class ContratacionRenta implements IContratacionRenta {
         return true;
     }
 
-    // Antes de formalizar se vuelve a preguntar si la unidad elegida sigue libre
-    private boolean unidadSigueLibre() {
-        UnidadFisicaDTO elegida = solicitudActual.getUnidadSeleccionada();
-        EquipoDTO equipo = equipoRecomendado();
-        if (elegida == null || equipo == null) {
-            return false;
+    // El asesor regresó a modificar la solicitud: se queda lo que ya había capturado después de registrarla
+    private void conservarLoCapturado(SolicitudRentaDTO nueva) {
+        if (solicitudActual == null || ValidadorPresentacion.textoVacio(solicitudActual.getFolio())) {
+            return;
         }
-        for (UnidadFisicaDTO unidad : subsistemaAdminCon.verificarDisponibilidadUnidades(equipo, solicitudActual.getPeriodo())) {
-            if (Objects.equals(unidad.getIdUnidad(), elegida.getIdUnidad())) {
-                return subsistemaAdminCon.estaDisponible(unidad);
-            }
+        nueva.setFolio(solicitudActual.getFolio());
+        List<RequerimientoTecnicoDTO> requerimientos = ValidadorPresentacion.copia(solicitudActual.getRequerimientos());
+        String terreno = ValidadorPresentacion.texto(nueva.getRequerimientos(), ValidadorPresentacion.TERRENO);
+        if (!ValidadorPresentacion.textoVacio(terreno)) {
+            ValidadorPresentacion.capturar(requerimientos, ValidadorPresentacion.TERRENO, terreno);
         }
-        return false;
+        nueva.setRequerimientos(requerimientos);
+        nueva.setRequisitos(solicitudActual.getRequisitos());
+        nueva.setUnidad(solicitudActual.getUnidad());
     }
 
     // ---------------------------------------------------------------- evaluación técnica
@@ -1043,20 +988,6 @@ public class ContratacionRenta implements IContratacionRenta {
         }
         List<EquipoDTO> encontrados = subsistemaAdminCon.buscarEquipo(pedidos.get(0).getDescripcionEquipo());
         return encontrados.isEmpty() ? null : encontrados.get(0);
-    }
-
-    // La evaluación técnica va con el equipo que pidió el cliente; si todavía no hay, se crea
-    private EvaluacionTecnicaDTO evaluacionParaGuardar() {
-        if (solicitudActual.getEquiposSolicitados().isEmpty()) {
-            EquipoSolicitadoDTO pedido = new EquipoSolicitadoDTO();
-            pedido.setCantidad(1);
-            solicitudActual.getEquiposSolicitados().add(pedido);
-        }
-        EquipoSolicitadoDTO pedido = solicitudActual.getEquiposSolicitados().get(0);
-        if (pedido.getEvaluacion() == null) {
-            pedido.setEvaluacion(new EvaluacionTecnicaDTO());
-        }
-        return pedido.getEvaluacion();
     }
 
     // Por qué no se queda el equipo que pidió el cliente (null si sí cumple)
@@ -1111,45 +1042,6 @@ public class ContratacionRenta implements IContratacionRenta {
                 || ValidadorPresentacion.valor(requerimientos, ValidadorPresentacion.ANCHO) != null;
     }
 
-    // La solicitud queda en el almacén temporal: se registra la primera vez y después se actualiza
-    private void guardarSolicitud() {
-        if (solicitudActual == null) {
-            return;
-        }
-        if (ValidadorPresentacion.textoVacio(solicitudActual.getFolio())) {
-            try {
-                solicitudActual = subsistemaAdminCon.registrarSolcitud(solicitudActual);
-            } catch (NegocioException ex) {
-                coordinador.mostrarAviso(Mensaje.FALTAN_DATOS_SOLICITUD);
-            }
-        }
-    }
-
-    private EvaluacionTecnicaDTO evaluacionDe(SolicitudRentaDTO solicitud) {
-        List<EquipoSolicitadoDTO> pedidos = solicitud == null ? null : solicitud.getEquiposSolicitados();
-        return pedidos == null || pedidos.isEmpty() ? null : pedidos.get(0).getEvaluacion();
-    }
-
-    private EquipoDTO equipoRecomendado() {
-        EvaluacionTecnicaDTO evaluacion = evaluacionDe(solicitudActual);
-        return evaluacion == null ? null : evaluacion.getRecomendado();
-    }
-
-    private List<AccesorioDTO> accesoriosDelRecomendado() {
-        EquipoDTO recomendado = equipoRecomendado();
-        EquipoDTO delCatalogo = recomendado == null ? null : equipoDelCatalogo(recomendado.getIdEquipo());
-        return delCatalogo == null ? new ArrayList<>() : delCatalogo.getAccesorios();
-    }
-
-    private EquipoDTO equipoDelCatalogo(Long id) {
-        for (EquipoDTO e : subsistemaAdminCon.buscarEquipo("")) {
-            if (Objects.equals(e.getIdEquipo(), id)) {
-                return e;
-            }
-        }
-        return null;
-    }
-
     private EquipoDTO equipoPorId(List<EquipoDTO> equipos, Long id) {
         if (equipos == null || id == null) {
             return null;
@@ -1162,33 +1054,25 @@ public class ContratacionRenta implements IContratacionRenta {
         return null;
     }
 
-    private List<UnidadFisicaDTO> unidadesDelRecomendado() {
-        EquipoDTO recomendado = equipoRecomendado();
-        if (recomendado == null) {
-            return new ArrayList<>();
+    private boolean equipoTieneAccesorio(List<AccesorioDTO> accesorios, AccesorioDTO buscado) {
+        if (accesorios == null) {
+            return false;
         }
-        return subsistemaAdminCon.verificarDisponibilidadUnidades(recomendado, solicitudActual.getPeriodo());
-    }
-
-    @Override
-    public void cambiarEstadoRequisitos(String estado) {
-        if (!haySolicitud()) {
-            return;
-        }
-        if (!"Pendiente".equals(estado) && !"Cumplida".equals(estado)) {
-            return;
-        }
-        List<RequisitoRentaDTO> requisitos = solicitudActual.getRequisitos();
-
-        if (requisitos == null) {
-            return;
-        }
-        for (RequisitoRentaDTO requisito : requisitos) {
-            if ("Identificación oficial".equals(requisito.getDescripcion())) {
-                requisito.setEstadoRequisito(estado);
+        for (AccesorioDTO accesorio : accesorios) {
+            if (accesorio != null && Objects.equals(accesorio.getIdAccesorio(), buscado.getIdAccesorio())) {
+                return true;
             }
         }
-        guardarSolicitud();
+        return false;
     }
 
+    // Una copia del equipo con los accesorios de la propuesta, para que las pantallas muestren lo que se propuso
+    private EquipoDTO conAccesorios(EquipoDTO equipo, List<AccesorioDTO> accesorios) {
+        if (equipo == null) {
+            return null;
+        }
+        return new EquipoDTO(equipo.getIdEquipo(), equipo.getMarca(), equipo.getModelo(), equipo.getPotencia(), equipo.getPeso(),
+                equipo.getAnchoOperacion(), equipo.getProfundidadExcavacion(), equipo.getCostoDiario(),
+                accesorios == null ? new ArrayList<>() : new ArrayList<>(accesorios), equipo.getDepositoGarantia());
+    }
 }

@@ -39,7 +39,7 @@ public class EquiposCompatiblesFrame extends javax.swing.JFrame {
     // ya comparados con los requerimientos (para cada uno, por qué no cumple o null si
     // cumple). Deja elegir el recomendado y la alternativa entre los que cumplen; si ya se
     // habían elegido, los vuelve a marcar.
-    public void cargarEquipos(SolicitudRentaDTO solicitud, Map<EquipoDTO, String> evaluados, EquipoDTO pedido) {
+    public void cargarEquipos(SolicitudRentaDTO solicitud, EvaluacionTecnicaDTO evaluacion, Map<EquipoDTO, String> evaluados, EquipoDTO pedido) {
         this.solicitud = solicitud;
         this.evaluados = evaluados;
         lblFolio.setText("Folio: " + (solicitud.getFolio() == null ? "" : solicitud.getFolio()));
@@ -64,7 +64,6 @@ public class EquiposCompatiblesFrame extends javax.swing.JFrame {
             comboRecomendado.addItem(equipo.getModelo());
             comboAlternativa.addItem(equipo.getModelo());
         }
-        EvaluacionTecnicaDTO evaluacion = Formato.evaluacion(solicitud);
         boolean yaElegidos = evaluacion != null && evaluacion.getRecomendado() != null;
         if (!compatibles.isEmpty()) {
             comboRecomendado.setSelectedIndex(yaElegidos ? indice(evaluacion.getRecomendado(), 0) : 0);

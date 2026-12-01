@@ -8,7 +8,7 @@ package DTO_negocio;
  *
  * @author BALAMRUSH
  */
-public class UsuarioDTO {
+public class UsuarioDTO implements java.io.Serializable {
     
     private String correo;
     private String contrasenia;

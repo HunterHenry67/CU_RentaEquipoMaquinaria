@@ -88,7 +88,7 @@ public interface IContratacionRenta {
 
     public abstract void registrarSolicitud(SolicitudRentaDTO solicitud);
 
-    public abstract void pasarDatosCancelacion(SolicitudRentaDTO solicitud);
+    public abstract void pasarDatosCancelacion(String motivo);
 
     // Equipo adecuado
     public abstract void pasarDatosAnalisisRequerimientos(List<RequerimientoTecnicoDTO> requerimientos);

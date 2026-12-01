@@ -658,7 +658,7 @@ public class PropuestaRentaFrame extends javax.swing.JFrame {
         if (equipo != null) {
             nombreEquipo = equipo.getModelo();
         }
-        UnidadFisicaDTO elegida = solicitud.getUnidadSeleccionada();
+        UnidadFisicaDTO elegida = solicitud.getUnidad();
         if (elegida != null && elegida.getNumeroEconomico() != null) {
             unidad = elegida.getNumeroEconomico();
         } else {

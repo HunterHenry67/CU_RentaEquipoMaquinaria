@@ -4,38 +4,37 @@
  */
 package objetosNegocio.BO;
 
-import dominio.EquipoEntidad;
-import objetosNegocio.mappers.EquipoMapper;
+import DAO.AlmacenTemporal;
 import DAO.IAlmacenTemporal;
+import DTO_negocio.AccesorioDTO;
+import DTO_negocio.EquipoDTO;
+import dominio.EquipoEntidad;
 import java.util.ArrayList;
 import java.util.List;
-import DTO_negocio.EquipoDTO;
+import objetosNegocio.mappers.AccesorioMapper;
+import objetosNegocio.mappers.EquipoMapper;
 
-/**
- *
- * @author BALAMRUSH
- */
-public class EquipoBO implements IEquipoBO{
+public class EquipoBO implements IEquipoBO {
 
-    
-    private IAlmacenTemporal almacenTemporal;
-    
-    public EquipoBO(IAlmacenTemporal almacenTemporal){
-        this.almacenTemporal = almacenTemporal;
+    private final IAlmacenTemporal almacen;
+
+    public EquipoBO() {
+        this.almacen = AlmacenTemporal.getInstance();
     }
-    
+
+    @Override
+    public List<EquipoDTO> obtenerCatalogo() {
+        return EquipoMapper.aDTOLista(almacen.obtenerCatalogoEquipo());
+    }
+
+    @Override
+    public List<AccesorioDTO> buscarAccesoriosPorEquipo(Long idEquipo) {
+        EquipoEntidad equipo = almacen.buscarEquipoPorId(idEquipo);
+        return equipo == null ? new ArrayList<>() : AccesorioMapper.aDTOLista(equipo.getAccesorios());
+    }
+
     @Override
     public List<EquipoDTO> buscarEquiposPorNombre(String nombreEquipo) {
-        List<EquipoDTO> equipos = new ArrayList<>();
-        for(EquipoEntidad entidad: almacenTemporal.buscarEquipos(nombreEquipo)){
-            equipos.add(EquipoMapper.aDTO(entidad));
-        }
-        return equipos;
+        return EquipoMapper.aDTOLista(almacen.buscarEquipos(nombreEquipo == null ? "" : nombreEquipo));
     }
-
-    @Override
-    public EquipoDTO buscarEquipoPorId(Long id) {
-        return EquipoMapper.aDTO(almacenTemporal.buscarEquipoPorId(id));
-    }
-    
 }

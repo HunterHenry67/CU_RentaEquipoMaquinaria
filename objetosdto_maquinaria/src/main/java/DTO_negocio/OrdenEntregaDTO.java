@@ -6,11 +6,7 @@ package DTO_negocio;
 
 import java.time.LocalDate;
 
-/**
- *
- * @author alejandromontijo
- */
-public class OrdenEntregaDTO {
+public class OrdenEntregaDTO implements java.io.Serializable {
 
     private Long idOrdenEntrega;
     private LocalDate fechaGeneracion;
@@ -18,19 +14,17 @@ public class OrdenEntregaDTO {
     private String direccionEntrega;
     private String horario;
     private String estadoOrden;
-    private String folioSolicitud;
 
     public OrdenEntregaDTO() {
     }
 
-    public OrdenEntregaDTO(Long idOrdenEntrega, LocalDate fechaGeneracion, LocalDate fechaEntrega, String direccionEntrega, String horario, String estadoOrden, String folioSolicitud) {
+    public OrdenEntregaDTO(Long idOrdenEntrega, LocalDate fechaGeneracion, LocalDate fechaEntrega, String direccionEntrega, String horario, String estadoOrden) {
         this.idOrdenEntrega = idOrdenEntrega;
         this.fechaGeneracion = fechaGeneracion;
         this.fechaEntrega = fechaEntrega;
         this.direccionEntrega = direccionEntrega;
         this.horario = horario;
         this.estadoOrden = estadoOrden;
-        this.folioSolicitud = folioSolicitud;
     }
 
     public Long getIdOrdenEntrega() {
@@ -79,13 +73,5 @@ public class OrdenEntregaDTO {
 
     public void setEstadoOrden(String estadoOrden) {
         this.estadoOrden = estadoOrden;
-    }
-
-    public String getFolioSolicitud() {
-        return folioSolicitud;
-    }
-
-    public void setFolioSolicitud(String folioSolicitud) {
-        this.folioSolicitud = folioSolicitud;
     }
 }

@@ -10,7 +10,7 @@ import java.time.LocalDate;
  *
  * @author alejandromontijo
  */
-public class OcupacionUnidadDTO {
+public class OcupacionUnidadDTO implements java.io.Serializable {
 
     private LocalDate fechaInicio;
     private LocalDate fechaFin;

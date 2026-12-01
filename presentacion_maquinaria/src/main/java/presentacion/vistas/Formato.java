@@ -2,7 +2,6 @@ package presentacion.vistas;
 
 import java.time.format.DateTimeFormatter;
 import DTO_negocio.EquipoDTO;
-import DTO_negocio.EvaluacionTecnicaDTO;
 import DTO_negocio.PeriodoSolicitadoDTO;
 import DTO_negocio.SolicitudRentaDTO;
 
@@ -33,14 +32,8 @@ public class Formato {
         return periodo.getFechaInicio().format(formato) + " al " + periodo.getFechaFin().format(formato) + (periodo.getDiasRenta() == null ? "" : " · " + periodo.getDiasRenta() + " días");
     }
 
-    // La evaluación técnica del equipo que pidió el cliente (el primero de la solicitud)
-    public static EvaluacionTecnicaDTO evaluacion(SolicitudRentaDTO solicitud) {
-        return solicitud.getEquiposSolicitados() == null || solicitud.getEquiposSolicitados().isEmpty() ? null
-                : solicitud.getEquiposSolicitados().get(0).getEvaluacion();
-    }
-
+    // El equipo que se le propone al cliente (el recomendado de la evaluación)
     public static EquipoDTO equipoRecomendado(SolicitudRentaDTO solicitud) {
-        EvaluacionTecnicaDTO evaluacion = evaluacion(solicitud);
-        return evaluacion == null ? null : evaluacion.getRecomendado();
+        return solicitud == null ? null : solicitud.getEquipoPropuesto();
     }
 }

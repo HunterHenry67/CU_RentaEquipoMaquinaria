@@ -4,25 +4,32 @@
  */
 package objetosNegocio.BO;
 
+import DAO.AlmacenTemporal;
 import DAO.IAlmacenTemporal;
 import DTO_negocio.OrdenEntregaDTO;
+import objetosNegocio.mappers.OrdenEntregaMapper;
 
-/**
- *
- * @author gaelc
- */
-public class OrdenEntregaBO implements IOrdenEntregaBO{
-    
-    private final IAlmacenTemporal almacenTemporal;
+public class OrdenEntregaBO implements IOrdenEntregaBO {
 
-    public OrdenEntregaBO(IAlmacenTemporal almacenTemporal) {
-        this.almacenTemporal = almacenTemporal;
+    private final IAlmacenTemporal almacen;
+
+    public OrdenEntregaBO() {
+        this.almacen = AlmacenTemporal.getInstance();
     }
-   
+
     @Override
-    public OrdenEntregaDTO guardarOrdenEntrega(OrdenEntregaDTO orden) {
-        almacenTemporal.guardarOrdenEntrega(orden);
-        return orden;
+    public OrdenEntregaDTO registrarOrden(Long idContratacion, OrdenEntregaDTO orden) {
+        if (idContratacion == null || orden == null) {
+            return null;
+        }
+        return OrdenEntregaMapper.aDTO(almacen.registrarOrden(idContratacion, OrdenEntregaMapper.aEntidad(orden)));
     }
-    
+
+    @Override
+    public OrdenEntregaDTO registrarOrdenRechazo(String folio, OrdenEntregaDTO orden) {
+        if (folio == null || orden == null) {
+            return null;
+        }
+        return OrdenEntregaMapper.aDTO(almacen.registrarOrdenRechazo(folio, OrdenEntregaMapper.aEntidad(orden)));
+    }
 }

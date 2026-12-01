@@ -12,11 +12,6 @@
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>${project.groupId}</groupId>
-            <artifactId>almacentemporal_maquinaria</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
             <groupId>com.github.lgooddatepicker</groupId>
             <artifactId>LGoodDatePicker</artifactId>
             <version>11.2.1</version>
@@ -29,11 +24,6 @@
         <dependency>
             <groupId>${project.groupId}</groupId>
             <artifactId>negocios_subsistemaInicioSesion</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>${project.groupId}</groupId>
-            <artifactId>RentaEquipoMaquinaria_Infraestructura</artifactId>
             <version>${project.version}</version>
         </dependency>
     </dependencies>

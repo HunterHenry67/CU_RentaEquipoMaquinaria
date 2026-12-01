@@ -13,7 +13,7 @@
         </dependency>
         <dependency>
             <groupId>${project.groupId}</groupId>
-            <artifactId>almacentemporal_maquinaria</artifactId>
+            <artifactId>RentaEquipoMaquinaria_Infraestructura</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>

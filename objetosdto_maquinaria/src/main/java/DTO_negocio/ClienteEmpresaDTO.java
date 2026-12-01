@@ -8,7 +8,7 @@ package DTO_negocio;
  *
  * @author alejandromontijo
  */
-public class ClienteEmpresaDTO extends ClienteDTO{
+public class ClienteEmpresaDTO extends ClienteDTO implements java.io.Serializable {
     
     private String nombreEncargadoEmpresa;
     private String telefonoEncargadoEmpresa;

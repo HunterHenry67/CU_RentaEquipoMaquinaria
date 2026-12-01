@@ -8,11 +8,6 @@
     <dependencies>
         <dependency>
             <groupId>${project.groupId}</groupId>
-            <artifactId>objetosdto_maquinaria</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>${project.groupId}</groupId>
             <artifactId>RentaEquipoMaquinaria_Entidad</artifactId>
             <version>${project.version}</version>
         </dependency>

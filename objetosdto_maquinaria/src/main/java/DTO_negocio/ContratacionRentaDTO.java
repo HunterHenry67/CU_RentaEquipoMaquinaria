@@ -5,13 +5,10 @@
 package DTO_negocio;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
-/**
- *
- * @author alejandromontijo
- */
-public class ContratacionRentaDTO {
+public class ContratacionRentaDTO implements java.io.Serializable {
 
     private Long idContratacion;
     private LocalDate fechaFormalizacion;
@@ -23,13 +20,26 @@ public class ContratacionRentaDTO {
     private String condicionesAcordadas;
     private ClienteDTO cliente;
     private UnidadFisicaDTO unidad;
-    private List<AccesorioDTO> accesorios;
+    private List<AccesorioDTO> accesorios = new ArrayList<>();
     private OrdenEntregaDTO ordenEntrega;
-    private String folioSolicitud;
 
     public ContratacionRentaDTO() {
     }
 
+    public ContratacionRentaDTO(Long idContratacion, LocalDate fechaFormalizacion, LocalDate fechaInicio, LocalDate fechaFin, Double tarifaAcordada, Double depositoGarantia, String estado, String condicionesAcordadas, ClienteDTO cliente, UnidadFisicaDTO unidad, List<AccesorioDTO> accesorios, OrdenEntregaDTO ordenEntrega) {
+        this.idContratacion = idContratacion;
+        this.fechaFormalizacion = fechaFormalizacion;
+        this.fechaInicio = fechaInicio;
+        this.fechaFin = fechaFin;
+        this.tarifaAcordada = tarifaAcordada;
+        this.depositoGarantia = depositoGarantia;
+        this.estado = estado;
+        this.condicionesAcordadas = condicionesAcordadas;
+        this.cliente = cliente;
+        this.unidad = unidad;
+        this.accesorios = accesorios;
+        this.ordenEntrega = ordenEntrega;
+    }
 
     public Long getIdContratacion() {
         return idContratacion;
@@ -125,13 +135,5 @@ public class ContratacionRentaDTO {
 
     public void setOrdenEntrega(OrdenEntregaDTO ordenEntrega) {
         this.ordenEntrega = ordenEntrega;
-    }
-
-    public String getFolioSolicitud() {
-        return folioSolicitud;
-    }
-
-    public void setFolioSolicitud(String folioSolicitud) {
-        this.folioSolicitud = folioSolicitud;
     }
 }

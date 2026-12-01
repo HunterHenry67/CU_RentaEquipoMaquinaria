@@ -7,6 +7,7 @@ import DTO_negocio.ClienteDTO;
 import DTO_negocio.ContratacionRentaDTO;
 import DTO_negocio.CotizacionDTO;
 import DTO_negocio.EquipoDTO;
+import DTO_negocio.EvaluacionTecnicaDTO;
 import DTO_negocio.EquipoSolicitadoDTO;
 import DTO_negocio.SolicitudRentaDTO;
 import DTO_negocio.UnidadFisicaDTO;
@@ -47,13 +48,13 @@ public interface ICoordinadorAplicacion {
 
     public abstract void mostrarSolicitudDatosFaltantes(SolicitudRentaDTO solicitud);
 
-    public abstract void mostrarEquiposCompatibles(SolicitudRentaDTO solicitud, Map<EquipoDTO, String> evaluados, EquipoDTO pedido);
+    public abstract void mostrarEquiposCompatibles(SolicitudRentaDTO solicitud, EvaluacionTecnicaDTO evaluacion, Map<EquipoDTO, String> evaluados, EquipoDTO pedido);
 
-    public abstract void mostrarSinEquipoCompatible(SolicitudRentaDTO solicitud);
+    public abstract void mostrarSinEquipoCompatible(SolicitudRentaDTO solicitud, EvaluacionTecnicaDTO evaluacion);
 
     public abstract void mostrarSeleccionAccesorios(SolicitudRentaDTO solicitud, List<AccesorioDTO> accesorios);
 
-    public abstract void mostrarEvaluacionTecnica(SolicitudRentaDTO solicitud);
+    public abstract void mostrarEvaluacionTecnica(SolicitudRentaDTO solicitud, EvaluacionTecnicaDTO evaluacion);
 
     public abstract void mostrarCambiarPeriodo(SolicitudRentaDTO solicitud);
 

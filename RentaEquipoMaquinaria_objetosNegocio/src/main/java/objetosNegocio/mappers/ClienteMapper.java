@@ -8,6 +8,8 @@ import dominio.ClienteEmpresaEntidad;
 import dominio.ClienteEntidad;
 import DTO_negocio.ClienteDTO;
 import DTO_negocio.ClienteEmpresaDTO;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  *
@@ -62,5 +64,15 @@ public class ClienteMapper {
         dto.setCorreo(cliente.getCorreo());  
         dto.setTipoCliente(cliente.getTipoCliente());
         return dto;
+    }
+
+    public static List<ClienteDTO> aDTOLista(List<ClienteEntidad> clientes) {
+        List<ClienteDTO> lista = new ArrayList<>();
+        if (clientes != null) {
+            for (ClienteEntidad cliente : clientes) {
+                lista.add(aDTO(cliente));
+            }
+        }
+        return lista;
     }
 }

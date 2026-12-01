@@ -4,13 +4,10 @@
  */
 package DTO_negocio;
 
+import java.util.ArrayList;
 import java.util.List;
 
-/**
- *
- * @author alejandromontijo
- */
-public class EquipoDTO {
+public class EquipoDTO implements java.io.Serializable {
 
     private Long idEquipo;
     private String marca;
@@ -20,12 +17,13 @@ public class EquipoDTO {
     private Double anchoOperacion;
     private Double profundidadExcavacion;
     private Double costoDiario;
-    private List<AccesorioDTO> accesorios;
+    private List<AccesorioDTO> accesorios = new ArrayList<>();
+    private Double depositoGarantia;
 
     public EquipoDTO() {
     }
 
-    public EquipoDTO(Long idEquipo, String marca, String modelo, Double potencia, Double peso, Double anchoOperacion, Double profundidadExcavacion, Double costoDiario, List<AccesorioDTO> accesorios) {
+    public EquipoDTO(Long idEquipo, String marca, String modelo, Double potencia, Double peso, Double anchoOperacion, Double profundidadExcavacion, Double costoDiario, List<AccesorioDTO> accesorios, Double depositoGarantia) {
         this.idEquipo = idEquipo;
         this.marca = marca;
         this.modelo = modelo;
@@ -35,6 +33,7 @@ public class EquipoDTO {
         this.profundidadExcavacion = profundidadExcavacion;
         this.costoDiario = costoDiario;
         this.accesorios = accesorios;
+        this.depositoGarantia = depositoGarantia;
     }
 
     public Long getIdEquipo() {
@@ -109,4 +108,11 @@ public class EquipoDTO {
         this.accesorios = accesorios;
     }
 
+    public Double getDepositoGarantia() {
+        return depositoGarantia;
+    }
+
+    public void setDepositoGarantia(Double depositoGarantia) {
+        this.depositoGarantia = depositoGarantia;
+    }
 }

@@ -8,7 +8,7 @@ package DTO_negocio;
  *
  * @author rafaelgb
  */
-public class RequisitoRentaDTO {
+public class RequisitoRentaDTO implements java.io.Serializable {
 
     private String descripcion;
     private Boolean esObligatorio;

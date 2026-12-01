@@ -26,11 +26,10 @@ public class SinEquipoCompatibleFrame extends javax.swing.JFrame {
 
     // El coordinador la llama cada vez que se abre la pantalla; el motivo trae por qué no
     // cumple cada equipo y el asesor lo puede completar
-    public void cargarSolicitud(SolicitudRentaDTO solicitud) {
+    public void cargarSolicitud(SolicitudRentaDTO solicitud, EvaluacionTecnicaDTO evaluacion) {
         this.solicitud = solicitud;
         lblFolio.setText("Folio: " + Formato.texto(solicitud.getFolio()));
         lblCliente.setText("Cliente: " + Formato.nombreCliente(solicitud));
-        EvaluacionTecnicaDTO evaluacion = Formato.evaluacion(solicitud);
         txtAreaMotivo.setText(evaluacion == null ? "" : Formato.texto(evaluacion.getMotivoIncumplimiento()));
     }
 

@@ -7,12 +7,7 @@ package DTO_negocio;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- *
- *
- * @author rafaelgb
- */
-public class CondicionesRentaDTO {
+public class CondicionesRentaDTO implements java.io.Serializable {
 
     private EquipoDTO equipo;
     private Integer diasRenta;
@@ -50,5 +45,4 @@ public class CondicionesRentaDTO {
     public void setAccesorios(List<AccesorioDTO> accesorios) {
         this.accesorios = accesorios;
     }
-
 }

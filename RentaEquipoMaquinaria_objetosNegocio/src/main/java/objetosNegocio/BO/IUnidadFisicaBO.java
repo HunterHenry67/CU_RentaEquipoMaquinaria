@@ -1,21 +1,20 @@
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Interface.java to edit this template
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package objetosNegocio.BO;
 
-import java.util.List;
+import DTO_negocio.PeriodoSolicitadoDTO;
 import DTO_negocio.UnidadFisicaDTO;
+import java.util.List;
 
-/**
- *
- * @author BALAMRUSH
- */
 public interface IUnidadFisicaBO {
-    
-    public abstract List<UnidadFisicaDTO> obtenerUnidadesDeEquipo(Long idEquipo);
 
-    public abstract UnidadFisicaDTO buscarPorId(Long idUnidad);
+    List<UnidadFisicaDTO> buscarUnidadesDisponibles(Long idEquipo, PeriodoSolicitadoDTO periodo);
 
-    public abstract void actualizar(UnidadFisicaDTO unidad);
+    boolean estaDisponible(Long idUnidad, PeriodoSolicitadoDTO periodo);
+
+    boolean apartarUnidad(Long idUnidad, PeriodoSolicitadoDTO periodo);
+
+    boolean liberarUnidad(Long idUnidad, PeriodoSolicitadoDTO periodo);
 }
