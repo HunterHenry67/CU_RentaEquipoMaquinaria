@@ -21,9 +21,7 @@ import objetosNegocio.BO.IDecisionClienteBO;
 import objetosNegocio.BO.IOrdenEntregaBO;
 import servicioCorreo.IServicioCorreo;
 
-/**
- * Decisión del cliente, contratación y orden de entrega. Al registrar la orden se le avisa al cliente por correo.
- */
+
 class GestorContratacion {
 
     static final String HORARIO_ENTREGA = "antes de las 8:00 AM";
@@ -81,13 +79,13 @@ class GestorContratacion {
         return true;
     }
 
-    // La hoja del rechazo: queda registrada con el motivo y sin unidad apartada
+
     OrdenEntregaDTO generarOrdenRechazo(String folio, DecisionClienteDTO decision) {
         OrdenEntregaDTO orden = construirOrdenRechazo(decision);
         return ordenEntregaBO.registrarOrdenRechazo(folio, orden);
     }
 
-    // Se avisa al cliente; si el servicio no responde la orden se queda registrada
+    
     boolean enviarOrdenPorCorreo(String folio, ContratacionRentaDTO contratacion, EquipoDTO equipo) {
         ClienteDTO cliente = contratacion.getCliente();
         OrdenEntregaDTO orden = contratacion.getOrdenEntrega();
@@ -109,7 +107,7 @@ class GestorContratacion {
         return servicioCorreo.enviarCorreo(new CorreoDTO(cliente.getCorreo().trim(), "Orden de entrega " + folio, cuerpo));
     }
 
-    // ---------------------------------------------------------------- privados
+    
     private OrdenEntregaDTO construirOrden(ContratacionRentaDTO contratacion, LocalDate fechaEntrega, String horario, String direccionEntrega) {
         return new OrdenEntregaDTO(null, LocalDate.now(), fechaEntrega, direccionEntrega, horario, "GENERADA");
     }

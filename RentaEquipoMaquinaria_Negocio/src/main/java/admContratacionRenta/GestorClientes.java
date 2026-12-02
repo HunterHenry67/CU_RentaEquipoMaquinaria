@@ -12,9 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 import objetosNegocio.BO.IClienteBO;
 
-/**
- * Búsqueda y registro de clientes.
- */
+
+
+
 class GestorClientes {
 
     private static final String CORREO = "^[\\w.-]+@([\\w-]+\\.)+[\\w-]{2,}$";
@@ -92,7 +92,7 @@ class GestorClientes {
         return texto == null || texto.isBlank();
     }
 
-    // Un filtro vacío deja pasar a todos; si no, se busca sin acentos ni mayúsculas
+    
     private boolean coincide(String dato, String filtro) {
         return textoVacio(filtro) || sinAcentos(dato).contains(sinAcentos(filtro));
     }

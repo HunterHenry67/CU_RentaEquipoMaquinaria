@@ -6,9 +6,7 @@ package servicioCorreo;
 
 import DTO_infraestructura.CorreoDTO;
 
-/**
- * Lo que la infraestructura de correo le ofrece al negocio.
- */
+
 public interface IServicioCorreo {
 
     boolean enviarCorreo(CorreoDTO correo);

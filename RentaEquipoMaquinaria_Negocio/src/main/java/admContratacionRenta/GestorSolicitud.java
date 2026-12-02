@@ -23,10 +23,7 @@ import java.util.List;
 import java.util.Objects;
 import objetosNegocio.BO.ISolicitudRentaBO;
 
-/**
- * La solicitud de renta mientras dura el trámite. Se guarda en la lista temporal y solo pasa al BO al cancelarla,
- * al registrar los requisitos y al formalizar la contratación.
- */
+
 class GestorSolicitud {
 
     static final String REGISTRADA = "REGISTRADA";
@@ -48,7 +45,7 @@ class GestorSolicitud {
         this.solicitudRentaBO = solicitudRentaBO;
     }
 
-    // Si la solicitud ya tiene folio (el asesor regresó a cambiarla) se actualiza la misma
+    
     SolicitudRentaDTO registrar(SolicitudRentaDTO solicitud) throws NegocioException {
         boolean completa = validarInformacionSolicitud(solicitud);
         boolean periodoValido = completa && validarPeriodo(solicitud.getPeriodo());
@@ -146,7 +143,7 @@ class GestorSolicitud {
         return cumple;
     }
 
-    // Folio, unidad y accesorios son obligatorios; el horario solo cuando se pide (aceptación parcial)
+    
     boolean validarDatosAceptacion(String folio, UnidadFisicaDTO unidad, List<AccesorioDTO> accesorios, String horario, boolean pideHorario) {
         return folio != null && !folio.isBlank() && unidad != null && unidad.getIdUnidad() != null && accesorios != null
                 && (!pideHorario || (horario != null && !horario.isBlank()));
@@ -156,7 +153,7 @@ class GestorSolicitud {
         return solicitud != null && REQUISITOS_CUMPLIDOS.equals(solicitud.getEstadoSolicitud());
     }
 
-    // Lo aceptado sale de lo propuesto y trae todos los accesorios obligatorios
+
     boolean validarAccesoriosAceptados(List<AccesorioDTO> accesorios, List<AccesorioDTO> propuestos) {
         if (accesorios == null || propuestos == null) {
             return false;
@@ -214,7 +211,7 @@ class GestorSolicitud {
         return solicitudRentaBO.descartarSolicitud(folio);
     }
 
-    // ---------------------------------------------------------------- privados
+
     private boolean validarInformacionSolicitud(SolicitudRentaDTO solicitud) {
         return solicitud != null && solicitud.getCliente() != null && !vacio(solicitud.getNombreObra())
                 && !vacio(solicitud.getDireccionObra()) && solicitud.getEquiposSolicitados() != null
@@ -238,7 +235,8 @@ class GestorSolicitud {
         return new CancelacionDTO(folio, motivo.trim(), LocalDate.now());
     }
 
-    // Los requisitos de la renta: identificación del cliente y el depósito de garantía del equipo propuesto
+    
+    
     private List<RequisitoRentaDTO> determinarRequisitos(SolicitudRentaDTO solicitud) {
         List<RequisitoRentaDTO> aplican = new ArrayList<>();
         aplican.add(new RequisitoRentaDTO(IDENTIFICACION, true, "Pendiente", null));
@@ -265,7 +263,7 @@ class GestorSolicitud {
         return true;
     }
 
-    // Cada requisito capturado es uno de los que aplican y ninguno se repite
+    
     private boolean requisitosConocidos(List<RequisitoRentaDTO> requisitos, List<RequisitoRentaDTO> aplican) {
         List<String> vistos = new ArrayList<>();
         for (RequisitoRentaDTO requisito : requisitos) {
@@ -284,7 +282,7 @@ class GestorSolicitud {
         return "Cumplida".equalsIgnoreCase(estado) || "Cubierto".equalsIgnoreCase(estado);
     }
 
-    // ACEPTA si se quedan todos los accesorios propuestos; si quitó alguno, ACEPTA PARCIAL
+   
     private DecisionClienteDTO decisionDeAceptacion(String folio, List<AccesorioDTO> accesorios, List<AccesorioDTO> propuestos) {
         boolean todos = propuestos == null || propuestos.stream().allMatch(p -> contiene(accesorios, p));
         return crearDecision(folio, todos ? "ACEPTA" : "ACEPTA PARCIAL", null);

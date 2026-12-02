@@ -13,9 +13,8 @@ import java.util.List;
 import objetosNegocio.BO.IEquipoBO;
 import objetosNegocio.BO.IUnidadFisicaBO;
 
-/**
- * Catálogo de equipos, sus accesorios y las unidades libres en un periodo.
- */
+
+
 class GestorDisponibilidad {
 
     private final IEquipoBO equipoBO;
@@ -30,7 +29,7 @@ class GestorDisponibilidad {
         return equipoBO.buscarEquiposPorNombre(nombreEquipo);
     }
 
-    // El recomendado y la alternativa, cada uno con sus accesorios del catálogo
+    
     List<EquipoDTO> listarAccesorios(EvaluacionTecnicaDTO evaluacion) {
         List<EquipoDTO> equipos = new ArrayList<>();
         for (EquipoDTO equipo : new EquipoDTO[]{evaluacion.getRecomendado(), evaluacion.getAlternativo()}) {

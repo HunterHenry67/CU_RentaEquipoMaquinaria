@@ -19,10 +19,7 @@ import java.util.List;
 import java.util.Map;
 import objetosNegocio.BO.ICotizacionBO;
 
-/**
- * Cotización de la renta: condiciones, detalle por concepto, IVA y depósito. Queda en la lista temporal hasta
- * que se formaliza la contratación.
- */
+
 class GestorCotizacion {
 
     private static final double IVA = 0.16;
@@ -66,7 +63,7 @@ class GestorCotizacion {
         return detalles;
     }
 
-    // Subtotal, IVA y total; el depósito es el del equipo que se renta
+   
     CotizacionDTO calcularTotal(List<DetalleCotizacionDTO> detalles) {
         double subtotal = 0;
         Double deposito = null;
@@ -103,7 +100,7 @@ class GestorCotizacion {
         return cotizacionBO.descartarCotizacion(folio);
     }
 
-    // ---------------------------------------------------------------- privados
+   
     private boolean validarPeriodo(PeriodoSolicitadoDTO periodo) {
         return periodo != null && periodo.getFechaInicio() != null && periodo.getFechaFin() != null
                 && !periodo.getFechaFin().isBefore(periodo.getFechaInicio());

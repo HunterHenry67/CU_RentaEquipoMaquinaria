@@ -6,9 +6,7 @@ package servicioCorreo;
 
 import DTO_infraestructura.CorreoDTO;
 
-/**
- * Fachada del servicio de correo: único punto de entrada al subsistema.
- */
+
 public class FServicioCorreo implements IServicioCorreo {
 
     private final ControlServicioCorreo control;

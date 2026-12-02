@@ -4,7 +4,7 @@ import DTO_negocio.UsuarioDTO;
 
 class AutenticadorUsuario {
 
-    // El usuario que inició sesión (el inicio de sesión es simulado: entra cualquier cuenta con correo y contraseña)
+    
     private UsuarioDTO usuario;
 
     UsuarioDTO autenticar(String correo, String contrasenia) {

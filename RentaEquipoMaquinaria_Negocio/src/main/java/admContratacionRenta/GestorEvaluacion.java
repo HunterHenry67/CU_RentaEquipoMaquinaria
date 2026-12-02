@@ -19,10 +19,7 @@ import java.util.function.Function;
 import objetosNegocio.BO.IEquipoBO;
 import objetosNegocio.BO.IEvaluacionTecnicaBO;
 
-/**
- * La evaluación técnica de una solicitud: equipos que cumplen, recomendado, alternativa y accesorios.
- * Queda en la lista temporal hasta que se formaliza la contratación.
- */
+
 class GestorEvaluacion {
 
     private static final String PREFIJO_TERRENO = "Tipo de terreno";
@@ -102,8 +99,7 @@ class GestorEvaluacion {
         return evaluacionTecnicaBO.descartarEvaluacion(folio);
     }
 
-    // ---------------------------------------------------------------- privados
-    // Se piden las cuatro características con su unidad y su límite, y el tipo de terreno
+    
     private Map<Criterio, Double> validarRequerimientos(List<RequerimientoTecnicoDTO> requerimientos) throws NegocioException {
         if (requerimientos == null) {
             throw new NegocioException("Faltan requerimientos técnicos");
@@ -141,7 +137,7 @@ class GestorEvaluacion {
         return limites;
     }
 
-    // Lo que el catálogo no tiene registrado no cumple
+    
     private boolean cumpleRequerimientos(EquipoDTO equipo, Map<Criterio, Double> limites) {
         for (Map.Entry<Criterio, Double> limite : limites.entrySet()) {
             Double valor = limite.getKey().valorEquipo.apply(equipo);
@@ -184,7 +180,7 @@ class GestorEvaluacion {
         return evaluacion;
     }
 
-    // El equipo se toma del catálogo para que traiga sus accesorios; la alternativa puede quedar vacía
+    
     private boolean incluirEquipo(EvaluacionTecnicaDTO evaluacion, EquipoDTO equipo, boolean esRecomendado) {
         if (evaluacion.getFolioSolicitud() == null) {
             return false;
