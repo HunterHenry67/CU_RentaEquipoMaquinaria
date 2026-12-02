@@ -94,7 +94,7 @@ public class VerificacionInventarioFrame extends javax.swing.JFrame {
 
         jLabel3.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(70, 70, 70));
-        jLabel3.setText("<html>Solo puede seleccionarse una unidad disponible durante todo el periodo. Las ocupadas o en mantenimiento aparecen en la lista, pero no se pueden seleccionar.</html>");
+        jLabel3.setText("<html>Solo aparecen las unidades libres durante todo el periodo. Las ocupadas o en mantenimiento en esas fechas no se pueden rentar.</html>");
         jLabel3.setVerticalAlignment(javax.swing.SwingConstants.TOP);
 
         btnRegresar.setBackground(new java.awt.Color(236, 34, 31));
