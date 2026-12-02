@@ -35,18 +35,13 @@ import java.util.Objects;
 import presentacion.mensajes.Mensaje;
 import subsistemaInicioSesion.ISubsistemaInicioSesion;
 
-/**
- * Control de aplicación: valida lo que captura el asesor, arma los DTO y le pide al subsistema cada operación.
- * Al coordinador le pide qué pantalla mostrar.
- */
+
 public class ContratacionRenta implements IContratacionRenta {
 
-    // Las condiciones que el asesor revisa antes de generar la orden (las casillas de la pantalla)
+    
     private static final List<String> CONDICIONES = Arrays.asList("Cliente", "Equipo y Unidad", "Accesorios aceptados", "Periodo", "Tarifa");
-    // Los requisitos que la pantalla le muestra al asesor para que los marque
     private static final String IDENTIFICACION = "Identificación oficial";
     private static final String DEPOSITO = "Depósito de garantía";
-    // El horario de entrega que se le confirma al cliente en Verificación de condiciones
     private static final String HORARIO_ENTREGA = "antes de las 8:00 AM";
 
     private final IAdminContratacionRenta subsistemaAdminCon;
@@ -242,7 +237,6 @@ public class ContratacionRenta implements IContratacionRenta {
         coordinador.mostrarMotivoRechazo();
     }
 
-    // La pantalla de solicitud pide pasar a la cancelación; se confirma antes
     @Override
     public void abrirCancelacionSolicitud() {
         if (coordinador.confirmar(Mensaje.CONFIRMAR_CANCELAR_SOLICITUD)) {
@@ -250,7 +244,6 @@ public class ContratacionRenta implements IContratacionRenta {
         }
     }
 
-    // La X de las pantallas que dejan la operación: se confirma antes de volver al menú
     @Override
     public void dejarOperacion() {
         if (coordinador.confirmar(Mensaje.CONFIRMAR_DEJAR_OPERACION)) {
@@ -258,7 +251,7 @@ public class ContratacionRenta implements IContratacionRenta {
         }
     }
 
-    // ================================================================ inicio de sesión y clientes
+   
     @Override
     public void pasarDatosUsuario(UsuarioDTO usuario) {
         if (faltanDatos(Mensaje.FALTAN_DATOS_SESION, ValidadorPresentacion.faltantesUsuario(usuario))) {
@@ -317,7 +310,7 @@ public class ContratacionRenta implements IContratacionRenta {
         coordinador.mostrarSolicitudNueva(cliente, "");
     }
 
-    // Registrar cliente nuevo (null) o modificar uno que ya existe
+    
     @Override
     public void pasarDatosRegistroCliente(ClienteDTO cliente) {
         this.clienteActual = cliente;
@@ -379,8 +372,7 @@ public class ContratacionRenta implements IContratacionRenta {
         }
     }
 
-    // ================================================================ solicitud
-    // Antes de registrarla, el equipo se agrega a la captura; ya registrada, se le pide al subsistema
+   
     @Override
     public void pasarDatosEquipoSolicitado(EquipoSolicitadoDTO equipo) {
         if (!ValidadorPresentacion.seleccionValida(equipo)) {
@@ -448,7 +440,6 @@ public class ContratacionRenta implements IContratacionRenta {
         abrirAnalisisRequerimiento();
     }
 
-    // Sin folio todavía no hay nada registrado: solo se deja la captura
     @Override
     public void pasarDatosCancelacion(String motivo) {
         if (ValidadorPresentacion.textoVacio(motivo)) {
@@ -477,7 +468,6 @@ public class ContratacionRenta implements IContratacionRenta {
         abrirMenuPrincipal();
     }
 
-    // ================================================================ evaluación técnica
     @Override
     public void pasarDatosAnalisisRequerimientos(List<RequerimientoTecnicoDTO> requerimientos) {
         if (!haySolicitud() || !requerimientosValidos(requerimientos, Mensaje.NUMERO_INVALIDO_DATOS_FALTANTES)) {
@@ -542,7 +532,7 @@ public class ContratacionRenta implements IContratacionRenta {
         abrirMenuPrincipal();
     }
 
-    // El recomendado y la alternativa pasan a la evaluación; después se piden sus accesorios
+
     @Override
     public void pasarDatosSeleccionAccesorios(EvaluacionTecnicaDTO seleccion) {
         if (!haySolicitud()) {
@@ -588,7 +578,7 @@ public class ContratacionRenta implements IContratacionRenta {
         }
     }
 
-    // La pantalla manda los opcionales que eligió el asesor; los indispensables del equipo siempre van
+
     @Override
     public void pasarDatosEvaluacionTecnica(List<AccesorioDTO> opcionalesElegidos) {
         if (!haySolicitud()) {
@@ -620,7 +610,6 @@ public class ContratacionRenta implements IContratacionRenta {
         abrirEvaluacionTecnica();
     }
 
-    // Se termina la evaluación: la solicitud queda con su propuesta (equipo y accesorios)
     @Override
     public void pasarDatosVerificacionInventario(SolicitudRentaDTO solicitud) {
         if (!haySolicitud()) {
@@ -641,7 +630,6 @@ public class ContratacionRenta implements IContratacionRenta {
         }
     }
 
-    // ================================================================ disponibilidad
     @Override
     public void pasarDatosUnidadSeleccionada(UnidadFisicaDTO unidad) {
         if (!ValidadorPresentacion.seleccionValida(unidad)) {
@@ -657,7 +645,6 @@ public class ContratacionRenta implements IContratacionRenta {
             return;
         }
         solicitudActual.setUnidad(unidad);
-        // antes de las condiciones se ven los días del periodo de la unidad elegida
         abrirCalendarioUnidad();
     }
 
@@ -680,7 +667,7 @@ public class ContratacionRenta implements IContratacionRenta {
         }
     }
 
-    // Sin unidad para el recomendado se toma la alternativa: se vuelve a evaluar con ella como recomendado
+
     @Override
     public void usarEquipoAlternativo() {
         if (!haySolicitud()) {
@@ -700,7 +687,6 @@ public class ContratacionRenta implements IContratacionRenta {
                 coordinador.mostrarAviso(Mensaje.SIN_EQUIPO_COMPATIBLE);
                 return;
             }
-            // a la alternativa se le proponen los mismos accesorios que se eligieron (y siempre sus indispensables)
             EquipoDTO conSusAccesorios = equipoPorId(subsistemaAdminCon.obtenerAccesoriosDisponibles(folio), alternativo.getIdEquipo());
             List<AccesorioDTO> elegidos = new ArrayList<>();
             for (AccesorioDTO accesorio : conSusAccesorios == null ? new ArrayList<AccesorioDTO>() : conSusAccesorios.getAccesorios()) {
@@ -754,7 +740,7 @@ public class ContratacionRenta implements IContratacionRenta {
         abrirVerificacionInventario();
     }
 
-    // ================================================================ cotización y requisitos
+
     @Override
     public void pasarDatosRequisitosRenta(CotizacionDTO cotizacion) {
         abrirRequisitosRenta();
@@ -772,7 +758,6 @@ public class ContratacionRenta implements IContratacionRenta {
             coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
             return;
         }
-        // lo que marcó el asesor se queda solo si el subsistema aceptó la lista
         solicitudActual.setRequisitos(requisitos);
         if (!cumple) {
             coordinador.mostrarAviso(Mensaje.REQUISITOS_PENDIENTES);
@@ -798,7 +783,7 @@ public class ContratacionRenta implements IContratacionRenta {
         }
     }
 
-    // ================================================================ decisión del cliente y orden
+
     @Override
     public void pasarDatosDecisionCliente(DecisionClienteDTO decision) {
         if (decision == null || ValidadorPresentacion.textoVacio(decision.getTipoDecision())) {
@@ -828,7 +813,6 @@ public class ContratacionRenta implements IContratacionRenta {
                 recordar();
                 coordinador.mostrarOrdenRechazada(solicitudActual, contratacionActual, cotizacionContratacion, decision.getObservaciones().trim());
             } else if ("NO ACEPTA INDISPENSABLE".equals(tipo)) {
-                // sin el indispensable el subsistema no genera la orden: la solicitud queda pendiente
                 ResultadoContratacionDTO resultado = subsistemaAdminCon.aceptarParcialPropuestaRenta(solicitudActual.getFolio(),
                         solicitudActual.getUnidad(), accesorios(false), HORARIO_ENTREGA);
                 if (Boolean.TRUE.equals(resultado.getExito())) {
@@ -840,7 +824,6 @@ public class ContratacionRenta implements IContratacionRenta {
                 cotizacionContratacion = cotizacionActual;
                 coordinador.mostrarOrdenEntrega(solicitudActual, contratacionActual, cotizacionContratacion);
             } else {
-                // ACEPTA y ACEPTA PARCIAL: antes de la orden el asesor revisa las condiciones
                 boolean parcial = "ACEPTA PARCIAL".equals(tipo);
                 List<AccesorioDTO> aceptados = parcial ? accesorios(true) : solicitudActual.getAccesoriosPropuestos();
                 contratacionActual = contratacionParaMostrar(parcial ? "ACEPTA PARCIAL" : "ACEPTA", aceptados);
@@ -884,7 +867,6 @@ public class ContratacionRenta implements IContratacionRenta {
         }
     }
 
-    // "No generar": la orden no se registra y la solicitud se queda como estaba
     @Override
     public void pasarDatosSolicitudPendiente(ContratacionRentaDTO contratacion) {
         if (!haySolicitud() || contratacionActual == null) {
@@ -894,7 +876,6 @@ public class ContratacionRenta implements IContratacionRenta {
         coordinador.mostrarOrdenEntrega(solicitudActual, contratacionActual, cotizacionContratacion == null ? cotizacionActual : cotizacionContratacion);
     }
 
-    // Consulta desde el menú lo que se mostró en esta sesión con ese folio
     @Override
     public void consultarOrdenPorFolio(String folio) {
         if (ValidadorPresentacion.textoVacio(folio)) {
@@ -913,7 +894,6 @@ public class ContratacionRenta implements IContratacionRenta {
         coordinador.mostrarOrdenEntrega(solicitudActual, contratacionActual, cotizacionContratacion);
     }
 
-    // ================================================================ DTO que arma el control para las pantallas
     private void mostrarOrdenFormalizada(ResultadoContratacionDTO resultado, List<AccesorioDTO> aceptados) {
         cotizacionContratacion = resultado.getCotizacion();
         contratacionActual = contratacionParaMostrar("FORMALIZADA", aceptados);
@@ -929,7 +909,7 @@ public class ContratacionRenta implements IContratacionRenta {
         }
     }
 
-    // Lo que muestran Verificación de condiciones y la orden: la solicitud, la unidad y lo que aceptó el cliente
+
     private ContratacionRentaDTO contratacionParaMostrar(String estado, List<AccesorioDTO> aceptados) {
         ContratacionRentaDTO contratacion = new ContratacionRentaDTO();
         contratacion.setCliente(solicitudActual.getCliente());
@@ -950,7 +930,7 @@ public class ContratacionRenta implements IContratacionRenta {
         return contratacion;
     }
 
-    // Los accesorios propuestos que se quedan: solo los indispensables (true) o solo los opcionales (false)
+
     private List<AccesorioDTO> accesorios(boolean indispensables) {
         List<AccesorioDTO> lista = new ArrayList<>();
         for (AccesorioDTO accesorio : solicitudActual.getAccesoriosPropuestos()) {
@@ -978,7 +958,7 @@ public class ContratacionRenta implements IContratacionRenta {
         consultados.put(solicitudActual.getFolio(), new Object[]{solicitudActual, contratacionActual, cotizacionContratacion});
     }
 
-    // La cotización de la propuesta: el subsistema la arma con el equipo, el periodo y los accesorios propuestos
+
     private boolean hayCotizacion() {
         if (cotizacionActual != null) {
             return true;
@@ -1000,7 +980,7 @@ public class ContratacionRenta implements IContratacionRenta {
         return true;
     }
 
-    // Lo que la pantalla de requisitos le pide marcar al asesor; el subsistema decide si se cumplen
+
     private List<RequisitoRentaDTO> requisitosParaMarcar() {
         List<RequisitoRentaDTO> requisitos = new ArrayList<>();
         requisitos.add(new RequisitoRentaDTO(IDENTIFICACION, true, "Cumplida", null));
@@ -1008,7 +988,7 @@ public class ContratacionRenta implements IContratacionRenta {
         return requisitos;
     }
 
-    // Las pantallas del flujo necesitan la solicitud que se registró en Solicitud de renta
+
     private boolean haySolicitud() {
         if (solicitudActual == null || ValidadorPresentacion.textoVacio(solicitudActual.getFolio())) {
             coordinador.mostrarAviso(Mensaje.FALTA_SOLICITUD);
@@ -1021,7 +1001,7 @@ public class ContratacionRenta implements IContratacionRenta {
         return true;
     }
 
-    // El asesor regresó a modificar la solicitud: se queda lo que ya había capturado después de registrarla
+
     private void conservarLoCapturado(SolicitudRentaDTO nueva) {
         if (solicitudActual == null || ValidadorPresentacion.textoVacio(solicitudActual.getFolio())) {
             return;
@@ -1037,8 +1017,7 @@ public class ContratacionRenta implements IContratacionRenta {
         nueva.setUnidad(solicitudActual.getUnidad());
     }
 
-    // ---------------------------------------------------------------- evaluación técnica
-    // El equipo del catálogo que pidió el cliente (el primero de la solicitud)
+
     private EquipoDTO equipoPedido() {
         List<EquipoSolicitadoDTO> pedidos = solicitudActual.getEquiposSolicitados();
         if (pedidos == null || pedidos.isEmpty() || ValidadorPresentacion.textoVacio(pedidos.get(0).getDescripcionEquipo())) {
@@ -1048,7 +1027,7 @@ public class ContratacionRenta implements IContratacionRenta {
         return encontrados.isEmpty() ? null : encontrados.get(0);
     }
 
-    // Por qué no se queda el equipo que pidió el cliente (null si sí cumple)
+
     private String motivoDelPedido() {
         EquipoDTO pedido = equipoPedido();
         String motivo = pedido == null ? null : motivoDe(pedido);
@@ -1074,8 +1053,7 @@ public class ContratacionRenta implements IContratacionRenta {
         return resumen.toString();
     }
 
-    // ================================================================ apoyo
-    // Si falta algún dato pide al coordinador que avise cuáles son
+
     private boolean faltanDatos(Mensaje aviso, String faltan) {
         if (faltan.isEmpty()) {
             return false;
@@ -1123,7 +1101,6 @@ public class ContratacionRenta implements IContratacionRenta {
         return false;
     }
 
-    // Una copia del equipo con los accesorios de la propuesta, para que las pantallas muestren lo que se propuso
     private EquipoDTO conAccesorios(EquipoDTO equipo, List<AccesorioDTO> accesorios) {
         if (equipo == null) {
             return null;
