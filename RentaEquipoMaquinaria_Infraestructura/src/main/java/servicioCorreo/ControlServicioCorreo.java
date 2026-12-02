@@ -8,6 +8,7 @@ import DTO_infraestructura.CorreoDTO;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -17,6 +18,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Properties;
 
 
 class ControlServicioCorreo {
@@ -27,12 +29,37 @@ class ControlServicioCorreo {
 
     private final String apiKey;
     private final String correoRemitente;
-
+    private final String url;
+    private final String nombreRemitente;
+    
     ControlServicioCorreo() {
-        this.apiKey = System.getenv("BREVO_API_KEY");
-        this.correoRemitente = System.getenv("BREVO_SENDER_EMAIL");
+        Properties config = cargarConfiguracion();
+        this.url = valor(config, "correo.url", "CORREO_URL", "http://localhost:8080/v3/smtp/email");
+        this.apiKey = valor(config, "correo.apiKey", "BREVO_API_KEY", null);
+        this.correoRemitente = valor(config, "correo.remitente", "BREVO_SENDER_EMAIL", null);
+        this.nombreRemitente = valor(config, "correo.nombreRemitente", null, "Maquinaria");
     }
 
+    
+    private Properties cargarConfiguracion() {
+        Properties config = new Properties();
+        try (InputStream in = ControlServicioCorreo.class.getResourceAsStream("/config.properties")) {
+            if (in != null) {
+                config.load(new java.io.InputStreamReader(in, StandardCharsets.UTF_8));
+            }
+        } catch (IOException e) {
+          
+        }
+        return config;
+    }
+
+    private String valor(Properties config, String clave, String variableEntorno, String porDefecto) {
+        String entorno = variableEntorno == null ? null : System.getenv(variableEntorno);
+        if (!vacio(entorno)) {
+            return entorno;
+        }
+        return config.getProperty(clave, porDefecto);
+    }
     boolean enviarCorreo(CorreoDTO correo) {
         if (!validarCorreo(correo)) {
             return false;
@@ -52,7 +79,7 @@ class ControlServicioCorreo {
         try {
             JsonObject remitente = new JsonObject();
             remitente.addProperty("email", correoRemitente.trim());
-            remitente.addProperty("name", "Maquinaria");
+            remitente.addProperty("name", nombreRemitente);
             JsonObject destinatario = new JsonObject();
             destinatario.addProperty("email", correo.getDestinatario().trim());
             JsonArray destinatarios = new JsonArray();
@@ -63,7 +90,7 @@ class ControlServicioCorreo {
             cuerpo.addProperty("subject", correo.getAsunto());
             cuerpo.addProperty("textContent", correo.getCuerpo());
             HttpRequest peticion = HttpRequest.newBuilder()
-                    .uri(URI.create(URL))
+                    .uri(URI.create(url.trim()))
                     .header("api-key", apiKey.trim())
                     .header("content-type", "application/json")
                     .header("accept", "application/json")
@@ -72,7 +99,7 @@ class ControlServicioCorreo {
             HttpResponse<String> respuesta = HttpClient.newHttpClient().send(peticion, HttpResponse.BodyHandlers.ofString());
             return respuesta.statusCode() >= 200 && respuesta.statusCode() < 300;
         } catch (IOException e) {
-            return false;
+            return guardarSimulado(correo);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return false;
