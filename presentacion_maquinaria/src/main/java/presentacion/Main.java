@@ -54,10 +54,7 @@ public class Main {
         });
     }
 
-    /**
-     * El mismo aspecto en Windows y en Mac (con el de Mac los botones de color salen en blanco) y
-     * el calendario y el selector de archivos en español.
-     */
+   
     public static void prepararAspecto() {
         Locale.setDefault(Locale.forLanguageTag("es-MX"));
         try {
@@ -66,11 +63,6 @@ public class Main {
             System.err.println("No se pudo cambiar el aspecto: " + ex.getMessage());
         }
     }
-
-    /**
-     * Arma la capa de presentación. El Control de Aplicación usa los subsistemas; cada ventana recibe el control para pedirle lo que necesite, y el Coordinador de
-     * Aplicación recibe las ventanas para mostrarlas. El control le pide al coordinador cada cambio.
-     */
     public static IContratacionRenta iniciar() {
         IAdminContratacionRenta subsistema = new AdminContratacionRenta();
         ContratacionRenta control = new ContratacionRenta(subsistema, new SubsistemaInicioSesion());

@@ -24,8 +24,7 @@ public class UnidadFisicaBO implements IUnidadFisicaBO {
         this.almacen = AlmacenTemporal.getInstance();
     }
 
-    // Las unidades del equipo que no tienen ninguna ocupación vigente dentro del periodo. Su estado es el del
-    // periodo pedido: un mantenimiento o una renta de otras fechas no se manda.
+   
     @Override
     public List<UnidadFisicaDTO> buscarUnidadesDisponibles(Long idEquipo, PeriodoSolicitadoDTO periodo) {
         List<UnidadFisicaDTO> disponibles = new ArrayList<>();

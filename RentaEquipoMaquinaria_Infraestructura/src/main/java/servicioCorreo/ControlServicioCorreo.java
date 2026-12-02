@@ -18,10 +18,7 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-/**
- * Valida el correo y lo manda al Servicio de Correo (Brevo). Si no están las variables BREVO_API_KEY y
- * BREVO_SENDER_EMAIL, trabaja en modo simulado: el correo se guarda como texto en la carpeta correos_enviados.
- */
+
 class ControlServicioCorreo {
 
     private static final String URL = "https://api.brevo.com/v3/smtp/email";
@@ -82,7 +79,6 @@ class ControlServicioCorreo {
         }
     }
 
-    // Modo simulado: deja el correo en un archivo para poder revisarlo
     private boolean guardarSimulado(CorreoDTO correo) {
         try {
             Path carpeta = Path.of(CARPETA_SIMULADO);
