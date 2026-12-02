@@ -27,6 +27,7 @@ import servicioCorreo.IServicioCorreo;
 class GestorContratacion {
 
     static final String HORARIO_ENTREGA = "antes de las 8:00 AM";
+    private static final String FORMALIZADA = "FORMALIZADA";
 
     private final IContratacionRentaBO contratacionRentaBO;
     private final IOrdenEntregaBO ordenEntregaBO;
@@ -126,7 +127,7 @@ class GestorContratacion {
         contratacion.setFechaFin(solicitud.getPeriodo().getFechaFin());
         contratacion.setTarifaAcordada(equipo == null ? null : equipo.getCostoDiario());
         contratacion.setDepositoGarantia(equipo == null ? null : equipo.getDepositoGarantia());
-        contratacion.setEstado(GestorSolicitud.FORMALIZADA);
+        contratacion.setEstado(FORMALIZADA);
         contratacion.setCliente(solicitud.getCliente());
         contratacion.setUnidad(solicitud.getUnidad());
         contratacion.setAccesorios(new ArrayList<>(solicitud.getAccesoriosAceptados()));

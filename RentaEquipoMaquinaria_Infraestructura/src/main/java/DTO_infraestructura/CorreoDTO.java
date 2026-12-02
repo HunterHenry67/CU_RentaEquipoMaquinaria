@@ -8,7 +8,7 @@ package DTO_infraestructura;
  *
  * @author alejandromontijo
  */
-public class CorreoDTO {
+public class CorreoDTO implements java.io.Serializable {
 
     private String destinatario;
     private String asunto;
