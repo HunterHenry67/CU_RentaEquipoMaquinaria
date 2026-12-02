@@ -162,7 +162,7 @@ public class SolicitudRentaEntidad {
         this.accesoriosAceptados = accesoriosAceptados;
     }
 
-
+    
     
     
     
