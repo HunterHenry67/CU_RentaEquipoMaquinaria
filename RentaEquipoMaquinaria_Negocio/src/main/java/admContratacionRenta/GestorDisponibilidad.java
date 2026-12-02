@@ -49,8 +49,10 @@ class GestorDisponibilidad {
         return unidadFisicaBO.buscarUnidadesDisponibles(equipo.getIdEquipo(), periodo);
     }
 
-    boolean unidadDisponible(UnidadFisicaDTO unidad, PeriodoSolicitadoDTO periodo) {
-        return unidad != null && unidadFisicaBO.estaDisponible(unidad.getIdUnidad(), periodo);
+    UnidadFisicaDTO buscarUnidadDisponible(EquipoDTO equipo, PeriodoSolicitadoDTO periodo, Long idUnidad) {
+        return unidadesLibres(equipo, periodo).stream()
+                .filter(unidad -> unidad.getIdUnidad().equals(idUnidad))
+                .findFirst().orElse(null);
     }
 
     boolean apartarUnidad(UnidadFisicaDTO unidad, PeriodoSolicitadoDTO periodo) {

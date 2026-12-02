@@ -19,8 +19,10 @@ import Excepciones.NegocioException;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import objetosNegocio.BO.ISolicitudRentaBO;
 
 
@@ -154,21 +156,25 @@ class GestorSolicitud {
     }
 
 
-    boolean validarAccesoriosAceptados(List<AccesorioDTO> accesorios, List<AccesorioDTO> propuestos) {
+    String errorAccesoriosAceptados(List<AccesorioDTO> accesorios, List<AccesorioDTO> propuestos) {
         if (accesorios == null || propuestos == null) {
-            return false;
+            return "Falta la lista de accesorios de la propuesta";
         }
+        Set<Long> idsAceptados = new HashSet<>();
         for (AccesorioDTO aceptado : accesorios) {
-            if (!contiene(propuestos, aceptado)) {
-                return false;
+            if (aceptado == null || aceptado.getIdAccesorio() == null || !contiene(propuestos, aceptado)) {
+                return "El accesorio seleccionado no pertenece a la propuesta";
+            }
+            if (!idsAceptados.add(aceptado.getIdAccesorio())) {
+                return "Hay un accesorio repetido en la selección";
             }
         }
         for (AccesorioDTO propuesto : propuestos) {
-            if (Boolean.TRUE.equals(propuesto.getEsObligatorio()) && !contiene(accesorios, propuesto)) {
-                return false;
+            if (Boolean.TRUE.equals(propuesto.getEsObligatorio()) && !idsAceptados.contains(propuesto.getIdAccesorio())) {
+                return "No se puede quitar un accesorio obligatorio; no se genera la orden";
             }
         }
-        return true;
+        return null;
     }
 
     DecisionClienteDTO registrarAceptacion(SolicitudRentaDTO solicitud, UnidadFisicaDTO unidad, List<AccesorioDTO> accesorios) {

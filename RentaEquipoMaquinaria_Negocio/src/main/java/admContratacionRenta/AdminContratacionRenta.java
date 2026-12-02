@@ -179,13 +179,16 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
         if (!gestorSolicitud.puedeAceptarse(solicitud)) {
             return new ResultadoContratacionDTO(false, "La solicitud no tiene los requisitos cumplidos", null);
         }
-        if (!disponibilidad.unidadDisponible(unidad, solicitud.getPeriodo())) {
-            return new ResultadoContratacionDTO(false, "La unidad ya no está disponible en el periodo", null);
+        UnidadFisicaDTO disponible = disponibilidad.buscarUnidadDisponible(
+                solicitud.getEquipoPropuesto(), solicitud.getPeriodo(), unidad.getIdUnidad());
+        if (disponible == null) {
+            return new ResultadoContratacionDTO(false, "La unidad no está entre las disponibles para el equipo y el periodo de la propuesta", null);
         }
-        if (!gestorSolicitud.validarAccesoriosAceptados(accesorios, solicitud.getAccesoriosPropuestos())) {
-            return new ResultadoContratacionDTO(false, "No se puede quitar un accesorio obligatorio; no se genera la orden", null);
+        String errorAccesorios = gestorSolicitud.errorAccesoriosAceptados(accesorios, solicitud.getAccesoriosPropuestos());
+        if (errorAccesorios != null) {
+            return new ResultadoContratacionDTO(false, errorAccesorios, null);
         }
-        DecisionClienteDTO decision = gestorSolicitud.registrarAceptacion(solicitud, unidad, accesorios);
+        DecisionClienteDTO decision = gestorSolicitud.registrarAceptacion(solicitud, disponible, accesorios);
         CotizacionDTO aceptada = cotizacion.guardar(folio, cotizar(solicitud, accesorios));
         aceptada.setDecision(decision);
         return formalizar(folio, solicitud, decision, horario, aceptada);
