@@ -219,10 +219,6 @@ public class BusquedaEquipoFrame extends javax.swing.JFrame {
         contratacionRenta.pasarDatosEquipoSolicitado(equipoSolicitado);
     }//GEN-LAST:event_btnRegistrarEquipoActionPerformed
 
-    /**
-     * @param args the command line arguments
-     */
-
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBuscar;
     private javax.swing.JButton btnRegistrarEquipo;

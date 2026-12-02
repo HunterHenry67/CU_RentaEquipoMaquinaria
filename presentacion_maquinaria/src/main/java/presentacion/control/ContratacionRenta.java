@@ -429,7 +429,9 @@ public class ContratacionRenta implements IContratacionRenta {
             coordinador.mostrarAviso(Mensaje.FALTA_EQUIPO_SOLICITUD);
             return;
         }
-        ValidadorPresentacion.normalizar(solicitud.getRequerimientos());
+        if (!requerimientosValidos(solicitud.getRequerimientos(), Mensaje.NUMERO_INVALIDO_ANALISIS)) {
+            return;
+        }
         if (solicitud.getCliente() == null) {
             solicitud.setCliente(clienteActual);
         }
@@ -481,8 +483,8 @@ public class ContratacionRenta implements IContratacionRenta {
         if (!haySolicitud() || !requerimientosValidos(requerimientos, Mensaje.NUMERO_INVALIDO_DATOS_FALTANTES)) {
             return;
         }
-        if (ValidadorPresentacion.textoVacio(ValidadorPresentacion.texto(requerimientos, ValidadorPresentacion.ANCHO))
-                && ValidadorPresentacion.textoVacio(ValidadorPresentacion.texto(requerimientos, ValidadorPresentacion.TERRENO))) {
+        if (ValidadorPresentacion.textoVacio(RequerimientosTecnicos.texto(requerimientos, RequerimientosTecnicos.ANCHO))
+                && ValidadorPresentacion.textoVacio(RequerimientosTecnicos.texto(requerimientos, RequerimientosTecnicos.TERRENO))) {
             coordinador.mostrarAviso(Mensaje.FALTA_RESPUESTA_CLIENTE);
             return;
         }
@@ -1025,10 +1027,10 @@ public class ContratacionRenta implements IContratacionRenta {
             return;
         }
         nueva.setFolio(solicitudActual.getFolio());
-        List<RequerimientoTecnicoDTO> requerimientos = ValidadorPresentacion.copia(solicitudActual.getRequerimientos());
-        String terreno = ValidadorPresentacion.texto(nueva.getRequerimientos(), ValidadorPresentacion.TERRENO);
+        List<RequerimientoTecnicoDTO> requerimientos = RequerimientosTecnicos.copia(solicitudActual.getRequerimientos());
+        String terreno = RequerimientosTecnicos.texto(nueva.getRequerimientos(), RequerimientosTecnicos.TERRENO);
         if (!ValidadorPresentacion.textoVacio(terreno)) {
-            ValidadorPresentacion.capturar(requerimientos, ValidadorPresentacion.TERRENO, terreno);
+            RequerimientosTecnicos.capturar(requerimientos, RequerimientosTecnicos.TERRENO, terreno);
         }
         nueva.setRequerimientos(requerimientos);
         nueva.setRequisitos(solicitudActual.getRequisitos());
@@ -1083,19 +1085,18 @@ public class ContratacionRenta implements IContratacionRenta {
     }
 
     private boolean requerimientosValidos(List<RequerimientoTecnicoDTO> requerimientos, Mensaje avisoNumero) {
-        String sinNumero = ValidadorPresentacion.normalizar(requerimientos);
+        String sinNumero = ValidadorPresentacion.caracteristicaSinNumero(requerimientos);
         if (sinNumero != null) {
-            coordinador.mostrarAviso(avisoNumero, sinNumero, ValidadorPresentacion.unidad(sinNumero));
+            coordinador.mostrarAviso(avisoNumero, sinNumero, RequerimientosTecnicos.unidad(sinNumero));
             return false;
         }
+        RequerimientosTecnicos.convertir(requerimientos);
         return true;
     }
 
     private boolean hayRequerimientosConNumero(List<RequerimientoTecnicoDTO> requerimientos) {
-        return ValidadorPresentacion.valor(requerimientos, ValidadorPresentacion.PROFUNDIDAD) != null
-                || ValidadorPresentacion.valor(requerimientos, ValidadorPresentacion.POTENCIA) != null
-                || ValidadorPresentacion.valor(requerimientos, ValidadorPresentacion.PESO) != null
-                || ValidadorPresentacion.valor(requerimientos, ValidadorPresentacion.ANCHO) != null;
+        return RequerimientosTecnicos.CARACTERISTICAS_NUMERICAS.stream()
+                .anyMatch(caracteristica -> RequerimientosTecnicos.valor(requerimientos, caracteristica) != null);
     }
 
     private EquipoDTO equipoPorId(List<EquipoDTO> equipos, Long id) {

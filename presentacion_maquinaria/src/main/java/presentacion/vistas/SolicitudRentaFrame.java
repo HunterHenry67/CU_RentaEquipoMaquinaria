@@ -15,7 +15,7 @@ import DTO_negocio.EquipoSolicitadoDTO;
 import DTO_negocio.PeriodoSolicitadoDTO;
 import DTO_negocio.SolicitudRentaDTO;
 import presentacion.control.IContratacionRenta;
-import presentacion.control.ValidadorPresentacion;
+import presentacion.control.RequerimientosTecnicos;
 
 /**
  *
@@ -144,7 +144,7 @@ public class SolicitudRentaFrame extends javax.swing.JFrame {
         solicitudDTO.setDireccionObra(txtFieldDireccion.getText().trim());
         String terreno = comboTipoTerreno.getSelectedItem().toString();
         if (!terreno.equals("Sin especificar")) {
-            ValidadorPresentacion.capturar(solicitudDTO.getRequerimientos(), ValidadorPresentacion.TERRENO, terreno);
+            RequerimientosTecnicos.capturar(solicitudDTO.getRequerimientos(), RequerimientosTecnicos.TERRENO, terreno);
         }
         String tipoTrabajo = comboTipoTrabajo.getSelectedItem().toString();
         String actividad = txtAreaActividadRealizar.getText().trim();
