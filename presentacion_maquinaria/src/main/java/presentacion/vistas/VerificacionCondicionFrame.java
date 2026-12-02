@@ -424,7 +424,9 @@ public class VerificacionCondicionFrame extends javax.swing.JFrame {
         lblDepositoValor.setText(String.format("$%,.0f", deposito) + " MXN");
         lblTotal.setText(sinImportes ? "Total de la renta: se recalcula con los accesorios aceptados al generar la orden"
                 : "Total de la renta: " + String.format("$%,.0f", total) + " (renta, accesorios e impuestos)");
-        lblEntrega.setText("<html>Entrega confirmada: " + inicio.format(formato) + ", en "
+        String horario = contratacion.getOrdenEntrega() == null || contratacion.getOrdenEntrega().getHorario() == null
+                ? "" : ", " + contratacion.getOrdenEntrega().getHorario();
+        lblEntrega.setText("<html>Entrega confirmada: " + inicio.format(formato) + horario + ", en "
                 + solicitud.getDireccionObra() + ".<br>Al generar la orden, la unidad " + unidad
                 + " queda ocupada del " + inicio.format(DateTimeFormatter.ofPattern("dd")) + " al "
                 + fin.format(DateTimeFormatter.ofPattern("dd/MM")) + ".</html>");
