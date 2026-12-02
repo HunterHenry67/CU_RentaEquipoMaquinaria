@@ -919,7 +919,7 @@ public class ContratacionRenta implements IContratacionRenta {
         recordar();
         coordinador.mostrarOrdenEntrega(solicitudActual, contratacionActual, cotizacionContratacion);
         coordinador.mostrarMensaje(Mensaje.ORDEN_REGISTRADA, solicitudActual.getFolio());
-        boolean enviado = resultado.getMensaje() != null && resultado.getMensaje().contains("se envió");
+        boolean enviado = resultado.getMensaje() != null && resultado.getMensaje().contains("se mandó al servicio de correo");
         if (enviado) {
             coordinador.mostrarMensaje(Mensaje.ORDEN_CORREO_ENVIADO, solicitudActual.getFolio());
         } else {

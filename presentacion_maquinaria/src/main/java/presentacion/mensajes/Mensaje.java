@@ -73,7 +73,7 @@ public enum Mensaje {
     UNIDAD_YA_NO_LIBRE("Verificación de condiciones", "La unidad elegida ya no está libre en el periodo: elige otra."),
     FALTA_CONDICION("Verificación de condiciones", "Falta revisar: %s. Marca todas las condiciones para generar la orden."),
     ORDEN_REGISTRADA("Orden de Entrega", "La orden de entrega del folio %s quedó registrada."),
-    ORDEN_CORREO_ENVIADO("Orden de Entrega", "Se envió por correo la orden %s."),
+    ORDEN_CORREO_ENVIADO("Orden de Entrega", "La orden %s se mandó al servicio de correo."),
     ORDEN_CORREO_NO_ENVIADO("Orden de Entrega", "La orden %s quedó registrada. No se pudo enviar el correo."),
 
     // Consulta por folio

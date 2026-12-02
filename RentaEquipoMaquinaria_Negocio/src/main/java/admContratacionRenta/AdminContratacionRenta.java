@@ -246,7 +246,7 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
         }
         boolean enviado = contratacion.enviarOrdenPorCorreo(folio, registrada, solicitud.getEquipoPropuesto());
         String mensaje = "Propuesta aceptada y orden generada"
-                + (enviado ? "; se envió al correo del cliente" : "; no se pudo enviar el correo al cliente");
+                + (enviado ? "; se mandó al servicio de correo" : "; no se pudo enviar el correo al cliente");
         return new ResultadoContratacionDTO(true, mensaje, aceptada);
     }
 }
