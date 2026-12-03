@@ -24,6 +24,7 @@ public class ServidorCorreoFake {
     private static final String CARPETA = "correos_recibidos";
     private static int contador = 0;
 
+    // Prueba prueba
     public static void main(String[] args) throws IOException {
         int puerto = args.length > 0 ? Integer.parseInt(args[0]) : 8080;
         HttpServer servidor = HttpServer.create(new InetSocketAddress(puerto), 0);
