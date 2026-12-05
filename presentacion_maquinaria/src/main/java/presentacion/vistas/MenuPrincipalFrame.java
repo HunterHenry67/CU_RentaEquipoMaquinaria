@@ -179,7 +179,7 @@ public class MenuPrincipalFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnContratacionEquipoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnContratacionEquipoActionPerformed
-        contratacionRenta.abrirIdentificacionCliente();
+       // contratacionRenta.abrirIdentificacionCliente();
     }//GEN-LAST:event_btnContratacionEquipoActionPerformed
 
     private void btnCerrarSesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarSesionActionPerformed
@@ -187,7 +187,7 @@ public class MenuPrincipalFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCerrarSesionActionPerformed
 
     private void btnConsultarFolioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConsultarFolioActionPerformed
-        contratacionRenta.consultarOrdenPorFolio(txtFieldFolio.getText());
+       // contratacionRenta.consultarOrdenPorFolio(txtFieldFolio.getText());
     }//GEN-LAST:event_btnConsultarFolioActionPerformed
 
     // El menú siempre abre con el campo del folio vacío

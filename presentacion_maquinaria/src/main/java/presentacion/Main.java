@@ -13,11 +13,8 @@ import presentacion.control.CoordinadorAplicacion;
 import presentacion.control.IContratacionRenta;
 import subsistemaInicioSesion.SubsistemaInicioSesion;
 import presentacion.vistas.BusquedaEquipoFrame;
-import presentacion.vistas.IdentificacionClienteFrame;
 import presentacion.vistas.InicioSesionFrame;
 import presentacion.vistas.MenuPrincipalFrame;
-import presentacion.vistas.MotivoRechazoFrame;
-import presentacion.vistas.RegistroClienteFrame;
 
 
 /**
@@ -36,7 +33,6 @@ public class Main {
         });
     }
 
-   
     public static void prepararAspecto() {
         Locale.setDefault(Locale.forLanguageTag("es-MX"));
         try {
@@ -50,11 +46,8 @@ public class Main {
         ContratacionRenta control = new ContratacionRenta(subsistema, new SubsistemaInicioSesion());
         CoordinadorAplicacion coordinador = new CoordinadorAplicacion(
                 new InicioSesionFrame(control),
-                new MenuPrincipalFrame(control),
-                new IdentificacionClienteFrame(control),
-                new RegistroClienteFrame(control),
-                new BusquedaEquipoFrame(control),             
-                new MotivoRechazoFrame(control));         
+                new MenuPrincipalFrame(control),               
+                new BusquedaEquipoFrame(control));                     
         control.setCoordinador(coordinador);
         return control;
     }

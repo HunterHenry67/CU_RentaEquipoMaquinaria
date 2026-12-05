@@ -18,7 +18,6 @@ public class BusquedaEquipoFrame extends javax.swing.JFrame {
 
     private IContratacionRenta contratacionRenta;
 
-    // El catálogo se lo pasa el control con cargarEquiposEnTabla (la pantalla no consulta el almacén)
     public BusquedaEquipoFrame(IContratacionRenta contratacionRenta) {
         this.contratacionRenta = contratacionRenta;
         initComponents();
@@ -31,7 +30,7 @@ public class BusquedaEquipoFrame extends javax.swing.JFrame {
         mostrarEquipos(listaEquipos);
     }
 
-    // Lo que encontró el control al buscar
+    
     public void mostrarEquipos(List<EquipoDTO> listaEquipos) {
         DefaultTableModel modelo = (DefaultTableModel) tableEquipoCatalogo.getModel();
         modelo.setRowCount(0);

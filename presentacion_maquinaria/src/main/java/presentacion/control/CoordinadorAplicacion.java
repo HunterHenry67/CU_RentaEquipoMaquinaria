@@ -6,22 +6,16 @@ import javax.swing.UIManager;
 import DTO_negocio.EquipoDTO;
 import presentacion.mensajes.Mensaje;
 import presentacion.vistas.BusquedaEquipoFrame;
-import presentacion.vistas.IdentificacionClienteFrame;
 import presentacion.vistas.InicioSesionFrame;
 import presentacion.vistas.MenuPrincipalFrame;
-import presentacion.vistas.MotivoRechazoFrame;
-import presentacion.vistas.RegistroClienteFrame;
 import presentacion.vistas.Ventanas;
 
 
 public class CoordinadorAplicacion implements ICoordinadorAplicacion {
 
     private final InicioSesionFrame inicioSesionFrame;
-    private final MenuPrincipalFrame menuPrincipalFrame;
-    private final IdentificacionClienteFrame identificacionClienteFrame;
-    private final RegistroClienteFrame registroClienteFrame;
+    private final MenuPrincipalFrame menuPrincipalFrame;  
     private final BusquedaEquipoFrame busquedaEquipoFrame;   
-    private final MotivoRechazoFrame motivoRechazoFrame;
     private final JFrame[] ventanas;
 
     public CoordinadorAplicacion(JFrame... ventanas) {
@@ -31,11 +25,8 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
         UIManager.put("OptionPane.okButtonText", "Aceptar");
         UIManager.put("OptionPane.cancelButtonText", "Cancelar");
         inicioSesionFrame = ventana(InicioSesionFrame.class);
-        menuPrincipalFrame = ventana(MenuPrincipalFrame.class);
-        identificacionClienteFrame = ventana(IdentificacionClienteFrame.class);
-        registroClienteFrame = ventana(RegistroClienteFrame.class);
-        busquedaEquipoFrame = ventana(BusquedaEquipoFrame.class);              
-        motivoRechazoFrame = ventana(MotivoRechazoFrame.class);        
+        menuPrincipalFrame = ventana(MenuPrincipalFrame.class);    
+        busquedaEquipoFrame = ventana(BusquedaEquipoFrame.class);                      
     }
 
     private <T extends JFrame> T ventana(Class<T> tipo) {
