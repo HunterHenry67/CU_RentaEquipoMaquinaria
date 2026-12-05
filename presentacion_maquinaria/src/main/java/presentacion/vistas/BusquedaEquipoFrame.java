@@ -204,7 +204,7 @@ public class BusquedaEquipoFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnRegresarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegresarActionPerformed
-        contratacionRenta.abrirSolicitudRenta();
+        // contratacionRenta.abrirSolicitudRenta();
     }//GEN-LAST:event_btnRegresarActionPerformed
 
     private void btnRegistrarEquipoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarEquipoActionPerformed
@@ -216,7 +216,7 @@ public class BusquedaEquipoFrame extends javax.swing.JFrame {
             equipoSolicitado.setCantidad(1);
             ((DefaultTableModel) tableEquipoCatalogo.getModel()).removeRow(filaSeleccionada);
         }
-        contratacionRenta.pasarDatosEquipoSolicitado(equipoSolicitado);
+        // contratacionRenta.pasarDatosEquipoSolicitado(equipoSolicitado);
     }//GEN-LAST:event_btnRegistrarEquipoActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
