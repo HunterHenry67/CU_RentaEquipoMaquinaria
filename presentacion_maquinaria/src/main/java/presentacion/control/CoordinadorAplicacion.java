@@ -5,6 +5,7 @@ import java.util.List;
 import javax.swing.JFrame;
 import javax.swing.UIManager;
 import DTO_negocio.EquipoDTO;
+import DTO_negocio.UnidadFisicaDTO;
 import presentacion.mensajes.Mensaje;
 import presentacion.vistas.BusquedaEquipoFrame;
 import presentacion.vistas.InicioSesionFrame;
@@ -73,7 +74,7 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
     }
     
     @Override
-    public void mostrarRegistrarReporteDanio(List<DetalleDanioDTO> detalles) {
+    public void mostrarRegistrarReporteDanio(UnidadFisicaDTO unidad, List<DetalleDanioDTO> detalles) {
         
         mostrar(reporteDanio);
     }

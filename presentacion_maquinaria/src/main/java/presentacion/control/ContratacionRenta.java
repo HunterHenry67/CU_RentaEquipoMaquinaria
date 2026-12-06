@@ -4,6 +4,7 @@
  */
 package presentacion.control;
 
+import DTO_negocio.DetalleDanioDTO;
 import DTO_negocio.EquipoDTO;
 import DTO_negocio.EquipoSolicitadoDTO;
 import DTO_negocio.RequerimientoTecnicoDTO;
@@ -53,6 +54,17 @@ public class ContratacionRenta implements IContratacionRenta {
         coordinador.mostrarBusquedaEquipo(subsistemaAdminCon.buscarEquipo(""));
     }
 
+     @Override
+    public void abrirRegistroReporteDanio() {
+        coordinador.mostrarRegistrarReporteDanio(detalles);
+    }
+
+    @Override
+    public void abrirRegistroDetalleDanio() {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+    
+    
     @Override
     public void dejarOperacion() {
         if (coordinador.confirmar(Mensaje.CONFIRMAR_DEJAR_OPERACION)) {
@@ -135,4 +147,6 @@ public class ContratacionRenta implements IContratacionRenta {
         }
         return null;
     }
+
+   
 }

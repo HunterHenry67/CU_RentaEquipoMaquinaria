@@ -3,6 +3,7 @@ package presentacion.control;
 import DTO_negocio.DetalleDanioDTO;
 import java.util.List;
 import DTO_negocio.EquipoDTO;
+import DTO_negocio.UnidadFisicaDTO;
 import presentacion.mensajes.Mensaje;
 
 /**
@@ -18,7 +19,7 @@ public interface ICoordinadorAplicacion {
 
     public abstract void mostrarBusquedaEquipo(List<EquipoDTO> catalogo);
     
-    public abstract void mostrarRegistrarReporteDanio(List<DetalleDanioDTO> detalles);
+    public abstract void mostrarRegistrarReporteDanio(UnidadFisicaDTO unidad, List<DetalleDanioDTO> detalles);
     
     public abstract void mostrarRegistroDetalleDanio();
 
