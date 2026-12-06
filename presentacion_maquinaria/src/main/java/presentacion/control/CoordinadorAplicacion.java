@@ -1,5 +1,6 @@
 package presentacion.control;
 
+import DTO_negocio.DetalleDanioDTO;
 import java.util.List;
 import javax.swing.JFrame;
 import javax.swing.UIManager;
@@ -8,6 +9,8 @@ import presentacion.mensajes.Mensaje;
 import presentacion.vistas.BusquedaEquipoFrame;
 import presentacion.vistas.InicioSesionFrame;
 import presentacion.vistas.MenuPrincipalFrame;
+import presentacion.vistas.RegistrarReporteDanioFrame;
+import presentacion.vistas.RegistroDetalleDanioFrame;
 import presentacion.vistas.Ventanas;
 
 
@@ -15,7 +18,9 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
 
     private final InicioSesionFrame inicioSesionFrame;
     private final MenuPrincipalFrame menuPrincipalFrame;  
-    private final BusquedaEquipoFrame busquedaEquipoFrame;   
+    private final BusquedaEquipoFrame busquedaEquipoFrame;  
+    private final RegistrarReporteDanioFrame reporteDanio;
+    private final RegistroDetalleDanioFrame detalleDanio;
     private final JFrame[] ventanas;
 
     public CoordinadorAplicacion(JFrame... ventanas) {
@@ -26,7 +31,9 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
         UIManager.put("OptionPane.cancelButtonText", "Cancelar");
         inicioSesionFrame = ventana(InicioSesionFrame.class);
         menuPrincipalFrame = ventana(MenuPrincipalFrame.class);    
-        busquedaEquipoFrame = ventana(BusquedaEquipoFrame.class);                      
+        busquedaEquipoFrame = ventana(BusquedaEquipoFrame.class);    
+        reporteDanio = ventana(RegistrarReporteDanioFrame.class);
+        detalleDanio = ventana(RegistroDetalleDanioFrame.class);
     }
 
     private <T extends JFrame> T ventana(Class<T> tipo) {
@@ -64,6 +71,18 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
         busquedaEquipoFrame.cargarEquiposEnTabla(catalogo);
         mostrar(busquedaEquipoFrame);
     }
+    
+    @Override
+    public void mostrarRegistrarReporteDanio(List<DetalleDanioDTO> detalles) {
+        
+        mostrar(reporteDanio);
+    }
+
+    @Override
+    public void mostrarRegistroDetalleDanio() {
+        
+        mostrar(detalleDanio);
+    }
 
     @Override
     public void mostrarAviso(Mensaje mensaje, Object... datos) {
@@ -88,4 +107,6 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
         }
         return null;
     }
+
+    
 }

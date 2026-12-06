@@ -1,5 +1,6 @@
 package presentacion.control;
 
+import DTO_negocio.DetalleDanioDTO;
 import java.util.List;
 import DTO_negocio.EquipoDTO;
 import presentacion.mensajes.Mensaje;
@@ -16,6 +17,10 @@ public interface ICoordinadorAplicacion {
     public abstract void mostrarMenuPrincipal();
 
     public abstract void mostrarBusquedaEquipo(List<EquipoDTO> catalogo);
+    
+    public abstract void mostrarRegistrarReporteDanio(List<DetalleDanioDTO> detalles);
+    
+    public abstract void mostrarRegistroDetalleDanio();
 
     // Le pasa el mensaje a la ventana que se está viendo; los datos van en lugar de cada %s del texto
     public abstract void mostrarAviso(Mensaje mensaje, Object... datos);

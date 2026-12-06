@@ -61,6 +61,12 @@ public class RegistroDetalleDanioFrame extends javax.swing.JFrame {
         jLabel5.setForeground(new java.awt.Color(0, 0, 0));
         jLabel5.setText("Descripción: ");
 
+        txtFieldNombreDetalleDanio.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtFieldNombreDetalleDanioActionPerformed(evt);
+            }
+        });
+
         comboTipoPrioridad.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
         comboGravedad.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
@@ -73,11 +79,21 @@ public class RegistroDetalleDanioFrame extends javax.swing.JFrame {
         btnCancelarDetalleDanio.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
         btnCancelarDetalleDanio.setForeground(new java.awt.Color(255, 255, 255));
         btnCancelarDetalleDanio.setText("Cancelar");
+        btnCancelarDetalleDanio.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCancelarDetalleDanioActionPerformed(evt);
+            }
+        });
 
         btnRegistrarDetalleDanio.setBackground(new java.awt.Color(0, 0, 0));
         btnRegistrarDetalleDanio.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
         btnRegistrarDetalleDanio.setForeground(new java.awt.Color(255, 255, 255));
         btnRegistrarDetalleDanio.setText("Registrar");
+        btnRegistrarDetalleDanio.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRegistrarDetalleDanioActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -137,6 +153,18 @@ public class RegistroDetalleDanioFrame extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void txtFieldNombreDetalleDanioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtFieldNombreDetalleDanioActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtFieldNombreDetalleDanioActionPerformed
+
+    private void btnCancelarDetalleDanioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarDetalleDanioActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnCancelarDetalleDanioActionPerformed
+
+    private void btnRegistrarDetalleDanioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarDetalleDanioActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnRegistrarDetalleDanioActionPerformed
 
     /**
      * @param args the command line arguments

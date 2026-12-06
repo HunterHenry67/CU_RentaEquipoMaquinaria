@@ -11,7 +11,6 @@ import DTO_negocio.SolicitudRentaDTO;
 import DTO_negocio.UsuarioDTO;
 import admContratacionRenta.IAdminContratacionRenta;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -26,7 +25,6 @@ public class ContratacionRenta implements IContratacionRenta {
     private ICoordinadorAplicacion coordinador;
     private UsuarioDTO usuario;
     private SolicitudRentaDTO solicitudActual;
-    private Map<EquipoDTO, String> equiposEvaluados = new LinkedHashMap<>();
     private final Map<String, Object[]> consultados = new HashMap<>();
 
     public ContratacionRenta(IAdminContratacionRenta subsistemaAdminCon, ISubsistemaInicioSesion subsistemaSesion) {
@@ -47,7 +45,6 @@ public class ContratacionRenta implements IContratacionRenta {
     @Override
     public void abrirMenuPrincipal() {
         solicitudActual = null;
-        equiposEvaluados = new LinkedHashMap<>();
         coordinador.mostrarMenuPrincipal();
     }
 

@@ -1,0 +1,47 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package DTO_negocio;
+
+import java.util.List;
+
+/**
+ *
+ * @author BALAMRUSH
+ */
+public class ReporteDanioDTO {
+    
+    private Long idRegistroDanio;
+    private String estado;
+    private List<DetalleDanioDTO> detalles;
+
+    public ReporteDanioDTO() {
+    }
+
+    public Long getIdRegistroDanio() {
+        return idRegistroDanio;
+    }
+
+    public void setIdRegistroDanio(Long idRegistroDanio) {
+        this.idRegistroDanio = idRegistroDanio;
+    }
+
+    public String getEstado() {
+        return estado;
+    }
+
+    public void setEstado(String estado) {
+        this.estado = estado;
+    }
+
+    public List<DetalleDanioDTO> getDetalles() {
+        return detalles;
+    }
+
+    public void setDetalles(List<DetalleDanioDTO> detalles) {
+        this.detalles = detalles;
+    }
+    
+    
+}
