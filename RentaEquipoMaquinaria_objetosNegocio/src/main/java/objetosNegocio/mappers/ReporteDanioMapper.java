@@ -6,6 +6,7 @@ package objetosNegocio.mappers;
 
 import DTO_negocio.DetalleDanioDTO;
 import DTO_negocio.ReporteDanioDTO;
+import dominio.DetalleDanioEntidad;
 import dominio.ReporteDanioEntidad;
 import java.time.LocalDate;
 
@@ -27,9 +28,36 @@ public class ReporteDanioMapper {
         entidad.setIdRegistroDanio(dto.getUnidad().getIdUnidad());
         entidad.setEstado(dto.getEstado());
         entidad.setFechaRegistro(LocalDate.now());
-        for(DetalleDanioDTO detalles : dto.getDetalles()){
-            entidad.setDetalles(detalles);
+        for(DetalleDanioDTO detalle : dto.getDetalles()){
+            entidad.agregarDetalle(detalleAEntidad(detalle));
         }
+        return entidad;
+    }
+    
+    public static DetalleDanioEntidad detalleAEntidad(DetalleDanioDTO dto){
+        if(dto == null){
+            return null;
+        }
+        DetalleDanioEntidad entidad = new DetalleDanioEntidad();
+        entidad.setIdDetalleDanio(dto.getIdDetalleDannio());
+        entidad.setNombre(dto.getNombre());
+        entidad.setPrioridad(dto.getPrioridad());
+        entidad.setGravedad(dto.getGravedad());
+        entidad.setDescripcion(dto.getDescripcion());
+        return entidad;
+    }
+    
+    public static DetalleDanioDTO detalleDanioaDTO(DetalleDanioEntidad entidad){
+        if(entidad == null){
+            return null;
+        }
+        DetalleDanioDTO dto = new DetalleDanioDTO();
+        dto.setIdDetalleDannio(entidad.getIdDetalleDanio());
+        dto.setNombre(entidad.getNombre());
+        dto.setPrioridad(entidad.getPrioridad());
+        dto.setGravedad(entidad.getGravedad());
+        dto.setDescripcion(entidad.getDescripcion());
+        return dto;
     }
     
 }

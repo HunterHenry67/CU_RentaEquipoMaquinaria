@@ -70,12 +70,7 @@ public class GestorReporteDanio {
         if(!validarReporte(reporteSeleccionado)){
             throw new NegocioException("Debe registrar al menos un detalle de daño y elegir el estado");
         }
-        Long id = reporteDanioBO.registrarReporte(reporteSeleccionado);
-        if(id == null){
-            return false;
-        }
-        guardados.put(reporteSeleccionado.getIdRegistroDanio(), id);
-        return true;    
+        return reporteDanioBO.registrarReporte(reporteSeleccionado);
     }
     
     private ReporteDanioDTO obtenerTemporal(String idReporte){

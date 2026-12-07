@@ -18,6 +18,7 @@ public class UnidadFisicaEntidad {
     private String ubicacion;
     private Integer horasUso;
     private List<OcupacionUnidadEntidad> ocupaciones;
+    private String modelo;
 
     public UnidadFisicaEntidad() {
     }

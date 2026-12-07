@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Interface.java to edit this template
  */
 package objetosNegocio.BO;
+import DTO_negocio.ReporteDanioDTO;
 
 /**
  *
@@ -10,7 +11,7 @@ package objetosNegocio.BO;
  */
 public interface IReporteDanioBO {
     
-    public abstract Long registrarReporteBO(ReporteDanioBO reporte);
+    public abstract boolean registrarReporte(ReporteDanioDTO reporte);
     
     public abstract boolean cancelarReporte(Long idRegistroDanio);
     

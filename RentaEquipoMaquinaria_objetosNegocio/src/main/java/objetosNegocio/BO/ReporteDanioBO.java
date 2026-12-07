@@ -5,6 +5,9 @@
 package objetosNegocio.BO;
 
 import DAO.IAlmacenTemporal;
+import DTO_negocio.ReporteDanioDTO;
+import dominio.ReporteDanioEntidad;
+import objetosNegocio.mappers.ReporteDanioMapper;
 
 /**
  *
@@ -19,8 +22,8 @@ public class ReporteDanioBO implements IReporteDanioBO{
     }
     
     @Override
-    public Long registrarReporteBO(ReporteDanioBO reporte) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    public boolean registrarReporte(ReporteDanioDTO reporte) {
+        ReporteDanioEntidad reporteEnt = ReporteDanioMapper.aEntidad(reporte);
     }
 
     @Override

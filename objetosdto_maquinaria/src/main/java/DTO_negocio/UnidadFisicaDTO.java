@@ -24,13 +24,12 @@ public class UnidadFisicaDTO implements java.io.Serializable {
     public UnidadFisicaDTO() {
     }
 
-    public UnidadFisicaDTO(Long idUnidad, String numeroEconomico, String estadoUnidad, String ubicacion, Integer horasUso, String modelo, List<OcupacionUnidadDTO> ocupaciones) {
+    public UnidadFisicaDTO(Long idUnidad, String numeroEconomico, String estadoUnidad, String ubicacion, Integer horasUso, List<OcupacionUnidadDTO> ocupaciones) {
         this.idUnidad = idUnidad;
         this.numeroEconomico = numeroEconomico;
         this.estadoUnidad = estadoUnidad;
         this.ubicacion = ubicacion;
         this.horasUso = horasUso;
-        this.modelo = modelo;
         this.ocupaciones = ocupaciones;
     }
 

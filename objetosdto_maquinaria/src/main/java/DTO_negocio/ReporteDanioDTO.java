@@ -12,14 +12,24 @@ import java.util.List;
  */
 public class ReporteDanioDTO {
     
+    private String idReporte;
     private String idRegistroDanio;
     private UnidadFisicaDTO unidad;
     private String estado;
     private List<DetalleDanioDTO> detalles;
 
+    
     public ReporteDanioDTO() {
     }
-
+    
+    public String getIdReporte(){
+        return idReporte;
+    }
+    
+    public void setIdRepote(String idReporte){
+        this.idReporte = idReporte;
+    }
+    
     public String getIdRegistroDanio() {
         return idRegistroDanio;
     }

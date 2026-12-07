@@ -63,6 +63,7 @@ public class ReporteDanioEntidad {
         this.detalles = detalles;
     }
     
-    
-    
+    public void agregarDetalle(DetalleDanioEntidad detalle) {
+        detalles.add(detalle);
+    } 
 }
