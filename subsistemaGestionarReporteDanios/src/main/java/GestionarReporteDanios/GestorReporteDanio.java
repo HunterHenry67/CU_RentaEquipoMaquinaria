@@ -4,8 +4,10 @@
  */
 package GestionarReporteDanios;
 
+import DTO_negocio.DetalleDanioDTO;
 import DTO_negocio.ReporteDanioDTO;
 import DTO_negocio.UnidadFisicaDTO;
+import Excepciones.NegocioException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -31,9 +33,72 @@ public class GestorReporteDanio {
         numReporte ++;
         ReporteDanioDTO nuevoReporte = new ReporteDanioDTO();
         nuevoReporte.setIdRegistroDanio("RD-"+ numReporte);
-        nuevoReporte.setEstado(estado);
+        nuevoReporte.setUnidad(unidad);
+        nuevoReporte.setEstado(unidad.getEstadoUnidad());
+        nuevoReporte.setDetalles(new ArrayList<>());
+        reportesTemporales.add(nuevoReporte);
+        return nuevoReporte;
     }
     
+    ReporteDanioDTO agregarDetalle(String idReporte, DetalleDanioDTO detallDanio) throws NegocioException{
+        ReporteDanioDTO reporte = obtenerTemporal(idReporte);
+        if(reporte == null){
+            throw new NegocioException("El reporte no existe.");
+        }
+        if(validarDetalle(detallDanio)){
+            throw new NegocioException("El detalle está incompleto.");
+        }
+        DetalleDanioDTO nuevoDetalle = new DetalleDanioDTO();
+        nuevoDetalle.setIdDetalleDannio(null);
+        nuevoDetalle.setNombre(detallDanio.getNombre().trim());
+        nuevoDetalle.setPrioridad(detallDanio.getPrioridad());
+        nuevoDetalle.setGravedad(detallDanio.getGravedad());
+        nuevoDetalle.setDescripcion(detallDanio.getDescripcion().trim());
+        reporte.getDetalles().add(nuevoDetalle);
+        return reporte;
+    }
+    
+    boolean registrarReporte(ReporteDanioDTO reporte) throws NegocioException{
+        if(reporte == null){
+            throw new NegocioException("Faltan datos por llenar en el reporte.");
+        }
+        ReporteDanioDTO reporteSeleccionado = obtenerTemporal(reporte.getIdRegistroDanio());   
+        if(reporte == null){
+            throw new NegocioException("El reporte no existe.");
+        }
+        reporteSeleccionado.setEstado(reporte.getEstado());
+        if(!validarReporte(reporteSeleccionado)){
+            throw new NegocioException("Debe registrar al menos un detalle de daño y elegir el estado");
+        }
+        Long id = reporteDanioBO.registrarReporte(reporteSeleccionado);
+        if(id == null){
+            return false;
+        }
+        guardados.put(reporteSeleccionado.getIdRegistroDanio(), id);
+        return true;    
+    }
+    
+    private ReporteDanioDTO obtenerTemporal(String idReporte){
+        for(ReporteDanioDTO reporte: reportesTemporales){
+            if(reporte.getIdRegistroDanio().equals(idReporte)){
+                return reporte;
+            }
+        }
+        return null;
+    }
+    
+    
+    
+    private boolean validarReporte(ReporteDanioDTO reporte){
+        return reporte != null && reporte.getUnidad() != null && !vacio(reporte.getEstado()) && reporte.getDetalles() != null && !reporte.getDetalles().isEmpty();
+    }
+    private boolean validarDetalle(DetalleDanioDTO detalle){
+        return detalle != null && !vacio(detalle.getNombre()) && !vacio(detalle.getPrioridad()) && !vacio(detalle.getGravedad()) && !vacio(detalle.getDescripcion());
+    }
+    
+    private boolean vacio(String texto) {
+        return texto == null || texto.isBlank();
+    }
     
     
 }

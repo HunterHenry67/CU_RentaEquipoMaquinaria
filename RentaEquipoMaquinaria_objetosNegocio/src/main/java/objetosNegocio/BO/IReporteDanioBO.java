@@ -10,4 +10,9 @@ package objetosNegocio.BO;
  */
 public interface IReporteDanioBO {
     
+    public abstract Long registrarReporteBO(ReporteDanioBO reporte);
+    
+    public abstract boolean cancelarReporte(Long idRegistroDanio);
+    
+    public abstract int contarPorUnidad(Long idUnidad);
 }
