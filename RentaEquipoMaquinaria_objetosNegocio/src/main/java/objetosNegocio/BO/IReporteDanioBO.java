@@ -13,7 +13,7 @@ public interface IReporteDanioBO {
     
     public abstract boolean registrarReporte(ReporteDanioDTO reporte);
     
-    public abstract boolean cancelarReporte(Long idRegistroDanio);
+    public abstract boolean cancelarReporte(ReporteDanioDTO reporte);
     
     public abstract int contarPorUnidad(Long idUnidad);
 }

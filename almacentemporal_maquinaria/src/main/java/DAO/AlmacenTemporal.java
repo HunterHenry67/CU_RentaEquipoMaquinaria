@@ -11,10 +11,12 @@ import dominio.ClienteEntidad;
 import dominio.ContratacionRentaEntidad;
 import dominio.CotizacionEntidad;
 import dominio.DecisionClienteEntidad;
+import dominio.DetalleDanioEntidad;
 import dominio.EquipoEntidad;
 import dominio.EvaluacionTecnicaEntidad;
 import dominio.OcupacionUnidadEntidad;
 import dominio.OrdenEntregaEntidad;
+import dominio.ReporteDanioEntidad;
 import dominio.SolicitudRentaEntidad;
 import dominio.UnidadFisicaEntidad;
 import java.text.Normalizer;
@@ -54,6 +56,9 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     private long siguienteCotizacion = 1;
     private long siguienteContratacion = 1;
     private long siguienteOrden = 1;
+    private final List<ReporteDanioEntidad> registrosDanio = new ArrayList<>();
+    private long siguienteRegistroDanio = 1;
+    private long siguienteDetalleDanio = 1;
 
     private AlmacenTemporal() {
         cargarClientes();
@@ -322,5 +327,31 @@ public class AlmacenTemporal implements IAlmacenTemporal {
             return "";
         }
         return Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase().trim();
+    }
+
+    @Override
+    public ReporteDanioEntidad registrarReporteDanio(ReporteDanioEntidad registro) {
+        registro.setIdRegistroDanio(siguienteRegistroDanio++);
+        for (DetalleDanioEntidad detalle : registro.getDetalles()) {
+            detalle.setIdDetalleDanio(siguienteDetalleDanio++);
+        }
+        registrosDanio.add(registro);
+        return registro;
+    }
+
+    @Override
+    public boolean eliminarReporteDanio(Long idReporteDanio) {
+        return registrosDanio.removeIf(r -> Objects.equals(r.getIdRegistroDanio(), idReporteDanio));
+    }
+
+    @Override
+    public int contarReporteDanioPorUnidad(Long idUnidad) {
+        int total = 0;
+        for (ReporteDanioEntidad registro : registrosDanio) {
+            if (Objects.equals(registro.getIdUnidad(), idUnidad)) {
+                total++;
+            }
+        }
+        return total;
     }
 }

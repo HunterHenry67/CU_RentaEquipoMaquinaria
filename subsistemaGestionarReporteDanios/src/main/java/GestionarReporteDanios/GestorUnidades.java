@@ -51,7 +51,7 @@ public class GestorUnidades {
         id = Long.valueOf(idUnidad.trim());
         for(UnidadFisicaDTO u: unidadBO.obtenerUnidades()){
             if(id.equals(u.getIdUnidad())){
-                u.setCantidadReportes();
+                u.setCantidadReportes(reporteDanioBO.contarPorUnidad(id));
                 return u;
             }
         }

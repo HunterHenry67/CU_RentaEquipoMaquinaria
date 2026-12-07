@@ -4,6 +4,7 @@
  */
 package objetosNegocio.BO;
 
+import DAO.AlmacenTemporal;
 import DAO.IAlmacenTemporal;
 import DTO_negocio.ReporteDanioDTO;
 import dominio.ReporteDanioEntidad;
@@ -24,16 +25,26 @@ public class ReporteDanioBO implements IReporteDanioBO{
     @Override
     public boolean registrarReporte(ReporteDanioDTO reporte) {
         ReporteDanioEntidad reporteEnt = ReporteDanioMapper.aEntidad(reporte);
+        if(reporteEnt == null){
+            return false;
+        }
+        reporte.setIdRegistroDanio(almecenTemporal.registrarReporteDanio(reporteEnt).getIdRegistroDanio());
+        return true;
     }
 
     @Override
-    public boolean cancelarReporte(Long idRegistroDanio) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    public boolean cancelarReporte(ReporteDanioDTO reporte) {
+        if(reporte == null || reporte.getIdRegistroDanio() == null ){
+            return false;
+        }
+        boolean elmiminado = almecenTemporal.eliminarReporteDanio(reporte.getIdRegistroDanio());
+        reporte.setIdRegistroDanio(null);
+        return true;
     }
 
     @Override
     public int contarPorUnidad(Long idUnidad) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        return almecenTemporal.contarReporteDanioPorUnidad(idUnidad);
     }
     
 }

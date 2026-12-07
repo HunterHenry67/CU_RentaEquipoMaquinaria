@@ -13,7 +13,7 @@ import java.util.List;
 public class ReporteDanioDTO {
     
     private String idReporte;
-    private String idRegistroDanio;
+    private Long idRegistroDanio;
     private UnidadFisicaDTO unidad;
     private String estado;
     private List<DetalleDanioDTO> detalles;
@@ -30,11 +30,11 @@ public class ReporteDanioDTO {
         this.idReporte = idReporte;
     }
     
-    public String getIdRegistroDanio() {
+    public Long getIdRegistroDanio() {
         return idRegistroDanio;
     }
 
-    public void setIdRegistroDanio(String idRegistroDanio) {
+    public void setIdRegistroDanio(Long idRegistroDanio) {
         this.idRegistroDanio = idRegistroDanio;
     }
 

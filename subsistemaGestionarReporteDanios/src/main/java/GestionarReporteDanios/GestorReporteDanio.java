@@ -9,9 +9,7 @@ import DTO_negocio.ReporteDanioDTO;
 import DTO_negocio.UnidadFisicaDTO;
 import Excepciones.NegocioException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import objetosNegocio.BO.IReporteDanioBO;
 
 /**
@@ -22,7 +20,6 @@ public class GestorReporteDanio {
     
     private IReporteDanioBO reporteDanioBO;
     private final List<ReporteDanioDTO> reportesTemporales = new ArrayList<>();
-    private final Map<String, Long> guardados = new HashMap<>();
     public int numReporte = 0;
     
     GestorReporteDanio(IReporteDanioBO reporteDanioBO) {
@@ -32,7 +29,7 @@ public class GestorReporteDanio {
     ReporteDanioDTO iniciarReporte(UnidadFisicaDTO unidad){
         numReporte ++;
         ReporteDanioDTO nuevoReporte = new ReporteDanioDTO();
-        nuevoReporte.setIdRegistroDanio("RD-"+ numReporte);
+        nuevoReporte.setIdRepote("RD-" + numReporte);;
         nuevoReporte.setUnidad(unidad);
         nuevoReporte.setEstado(unidad.getEstadoUnidad());
         nuevoReporte.setDetalles(new ArrayList<>());
@@ -62,7 +59,7 @@ public class GestorReporteDanio {
         if(reporte == null){
             throw new NegocioException("Faltan datos por llenar en el reporte.");
         }
-        ReporteDanioDTO reporteSeleccionado = obtenerTemporal(reporte.getIdRegistroDanio());   
+        ReporteDanioDTO reporteSeleccionado = obtenerTemporal(reporte.getIdReporte());
         if(reporte == null){
             throw new NegocioException("El reporte no existe.");
         }
@@ -81,8 +78,6 @@ public class GestorReporteDanio {
         }
         return null;
     }
-    
-    
     
     private boolean validarReporte(ReporteDanioDTO reporte){
         return reporte != null && reporte.getUnidad() != null && !vacio(reporte.getEstado()) && reporte.getDetalles() != null && !reporte.getDetalles().isEmpty();

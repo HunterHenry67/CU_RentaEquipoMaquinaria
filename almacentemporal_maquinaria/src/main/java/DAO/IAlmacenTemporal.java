@@ -12,6 +12,7 @@ import dominio.DecisionClienteEntidad;
 import dominio.EquipoEntidad;
 import dominio.EvaluacionTecnicaEntidad;
 import dominio.OrdenEntregaEntidad;
+import dominio.ReporteDanioEntidad;
 import dominio.SolicitudRentaEntidad;
 import dominio.UnidadFisicaEntidad;
 import java.util.List;
@@ -65,4 +66,10 @@ public interface IAlmacenTemporal {
     OrdenEntregaEntidad registrarOrden(Long idContratacion, OrdenEntregaEntidad orden);
 
     OrdenEntregaEntidad registrarOrdenRechazo(String folio, OrdenEntregaEntidad orden);
+    
+    ReporteDanioEntidad registrarReporteDanio(ReporteDanioEntidad registro);
+
+    boolean eliminarReporteDanio(Long idReporteDanio);
+
+    int contarReporteDanioPorUnidad(Long idUnidad);
 }
