@@ -20,7 +20,7 @@ public class GestionarReporteDanios implements IGestionarReporteDanio{
     
     @Override
     public List<UnidadFisicaDTO> buscarEquipoPorFiltro(String unidad, String medida, String estado) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        return unidades.buscarPorFiltro(unidad, medida, estado);
     }
 
     @Override

@@ -4,6 +4,12 @@
  */
 package GestionarReporteDanios;
 
+import DTO_negocio.ReporteDanioDTO;
+import DTO_negocio.UnidadFisicaDTO;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import objetosNegocio.BO.IReporteDanioBO;
 
 /**
@@ -12,5 +18,22 @@ import objetosNegocio.BO.IReporteDanioBO;
  */
 public class GestorReporteDanio {
     
-    private IReporteDanioBO reporteDanio;
+    private IReporteDanioBO reporteDanioBO;
+    private final List<ReporteDanioDTO> reportesTemporales = new ArrayList<>();
+    private final Map<String, Long> guardados = new HashMap<>();
+    public int numReporte = 0;
+    
+    GestorReporteDanio(IReporteDanioBO reporteDanioBO) {
+        this.reporteDanioBO = reporteDanioBO;
+    }
+    
+    ReporteDanioDTO iniciarReporte(UnidadFisicaDTO unidad){
+        numReporte ++;
+        ReporteDanioDTO nuevoReporte = new ReporteDanioDTO();
+        nuevoReporte.setIdRegistroDanio("RD-"+ numReporte);
+        nuevoReporte.setEstado(estado);
+    }
+    
+    
+    
 }

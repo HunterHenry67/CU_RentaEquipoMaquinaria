@@ -8,6 +8,7 @@ import DAO.AlmacenTemporal;
 import DAO.IAlmacenTemporal;
 import DTO_negocio.PeriodoSolicitadoDTO;
 import DTO_negocio.UnidadFisicaDTO;
+import dominio.EquipoEntidad;
 import dominio.OcupacionUnidadEntidad;
 import dominio.UnidadFisicaEntidad;
 import java.time.LocalDate;
@@ -87,5 +88,18 @@ public class UnidadFisicaBO implements IUnidadFisicaBO {
 
     private boolean cruza(LocalDate inicio, LocalDate fin, LocalDate desde, LocalDate hasta) {
         return inicio != null && fin != null && !inicio.isAfter(hasta) && !fin.isBefore(desde);
+    }
+
+    @Override
+    public List<UnidadFisicaDTO> obtenerUnidades() {
+        List<UnidadFisicaDTO> todas = new ArrayList<>();
+        for(EquipoEntidad equipo : almacen.obtenerCatalogoEquipo()){
+            for(UnidadFisicaEntidad unidadFisica: almacen.obtenerUnidadesDeEquipo(equipo.getIdEquipo())){
+                UnidadFisicaDTO dto = UnidadFisicaMapper.aDTO(unidadFisica);
+                dto.setModelo(equipo.getModelo());
+                todas.add(dto);
+            }
+        }
+        return todas;
     }
 }

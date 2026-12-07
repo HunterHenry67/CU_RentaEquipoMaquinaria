@@ -17,17 +17,20 @@ public class UnidadFisicaDTO implements java.io.Serializable {
     private String estadoUnidad;
     private String ubicacion;
     private Integer horasUso;
+    private String modelo;
     private List<OcupacionUnidadDTO> ocupaciones;
+    private int cantidadReportes = 0;
 
     public UnidadFisicaDTO() {
     }
 
-    public UnidadFisicaDTO(Long idUnidad, String numeroEconomico, String estadoUnidad, String ubicacion, Integer horasUso, List<OcupacionUnidadDTO> ocupaciones) {
+    public UnidadFisicaDTO(Long idUnidad, String numeroEconomico, String estadoUnidad, String ubicacion, Integer horasUso, String modelo, List<OcupacionUnidadDTO> ocupaciones) {
         this.idUnidad = idUnidad;
         this.numeroEconomico = numeroEconomico;
         this.estadoUnidad = estadoUnidad;
         this.ubicacion = ubicacion;
         this.horasUso = horasUso;
+        this.modelo = modelo;
         this.ocupaciones = ocupaciones;
     }
 
@@ -71,6 +74,14 @@ public class UnidadFisicaDTO implements java.io.Serializable {
         this.horasUso = horasUso;
     }
 
+    public String getModelo() {
+        return modelo;
+    }
+
+    public void setModelo(String modelo) {
+        this.modelo = modelo;
+    }
+
     public List<OcupacionUnidadDTO> getOcupaciones() {
         return ocupaciones;
     }
@@ -79,4 +90,7 @@ public class UnidadFisicaDTO implements java.io.Serializable {
         this.ocupaciones = ocupaciones;
     }
 
+    public void setCantidadReportes(int cantidadReportes) {
+        this.cantidadReportes = cantidadReportes;
+    }
 }
