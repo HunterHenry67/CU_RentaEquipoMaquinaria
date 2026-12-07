@@ -7,6 +7,7 @@ package GestionarReporteDanios;
 import DTO_negocio.DetalleDanioDTO;
 import DTO_negocio.ReporteDanioDTO;
 import DTO_negocio.UnidadFisicaDTO;
+import Excepciones.NegocioException;
 import java.util.List;
 
 /**
@@ -15,7 +16,7 @@ import java.util.List;
  */
 public class GestionarReporteDanios implements IGestionarReporteDanio{
 
-    private GestorReporteDanio reporteDanio;
+    private GestorReporteDanio reporte;
     private GestorUnidades unidades;
     
     @Override
@@ -24,23 +25,27 @@ public class GestionarReporteDanios implements IGestionarReporteDanio{
     }
 
     @Override
-    public boolean registrarReporteDanio(ReporteDanioDTO reporteDanio) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    public boolean registrarReporteDanio(ReporteDanioDTO reporteDanio) throws NegocioException{
+        return reporte.registrarReporte(reporteDanio);
     }
 
     @Override
     public boolean registrarNuevoDetalleDanio(Long idReporteDanio, DetalleDanioDTO detalle) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        return reporte.agregarDetalle(idReporteDanio, detalle);
     }
 
     @Override
-    public UnidadFisicaDTO seleccionarUnidad(Long idUnidad) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    public ReporteDanioDTO seleccionarUnidad(Long idUnidad) {
+        UnidadFisicaDTO unidadSeleccionada = unidades.obtenerUnidad(idUnidad);
+        if(idUnidad == null){
+            return null;
+        }
+        return reporte.iniciarReporte(unidadSeleccionada);
     }
 
     @Override
     public boolean cancelarReporteDanio() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        return reporte.
     }
     
 }

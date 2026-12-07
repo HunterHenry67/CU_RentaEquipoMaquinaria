@@ -42,16 +42,13 @@ public class GestorUnidades {
         return filtradas;
     }
     
-    UnidadFisicaDTO obtenerUnidad(String idUnidad){
-        if(textoVacio(idUnidad)){
+    UnidadFisicaDTO obtenerUnidad(Long idUnidad){
+        if(idUnidad == null){
             return null;
-        }
-        
-        Long id;        
-        id = Long.valueOf(idUnidad.trim());
+        } 
         for(UnidadFisicaDTO u: unidadBO.obtenerUnidades()){
-            if(id.equals(u.getIdUnidad())){
-                u.setCantidadReportes(reporteDanioBO.contarPorUnidad(id));
+            if(idUnidad.equals(u.getIdUnidad())){
+                u.setCantidadReportes(reporteDanioBO.contarPorUnidad(idUnidad));
                 return u;
             }
         }

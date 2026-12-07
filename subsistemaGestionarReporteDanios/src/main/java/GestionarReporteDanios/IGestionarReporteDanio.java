@@ -7,6 +7,7 @@ package GestionarReporteDanios;
 import DTO_negocio.DetalleDanioDTO;
 import DTO_negocio.ReporteDanioDTO;
 import DTO_negocio.UnidadFisicaDTO;
+import Excepciones.NegocioException;
 import java.util.List;
 
 /**
@@ -17,11 +18,11 @@ public interface IGestionarReporteDanio {
     
     public abstract List<UnidadFisicaDTO> buscarEquipoPorFiltro(String unidad, String medida, String estado);
     
-    public abstract boolean registrarReporteDanio(ReporteDanioDTO reporteDanio);
+    public abstract boolean registrarReporteDanio(ReporteDanioDTO reporteDanio) throws NegocioException;
     
     public abstract boolean registrarNuevoDetalleDanio(Long idReporteDanio, DetalleDanioDTO detalle);
     
-    public abstract UnidadFisicaDTO seleccionarUnidad(Long idUnidad);
+    public abstract ReporteDanioDTO seleccionarUnidad(Long idUnidad);
     
     public abstract boolean cancelarReporteDanio();
 }
