@@ -54,9 +54,9 @@ public class ContratacionRenta implements IContratacionRenta {
         coordinador.mostrarBusquedaEquipo(subsistemaAdminCon.buscarEquipo(""));
     }
 
-     @Override
+    @Override
     public void abrirRegistroReporteDanio() {
-        coordinador.mostrarRegistrarReporteDanio(detalles);
+       // coordinador.mostrarRegistrarReporteDanio(detalles);
     }
 
     @Override

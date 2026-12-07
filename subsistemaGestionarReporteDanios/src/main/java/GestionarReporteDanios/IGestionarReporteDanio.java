@@ -20,9 +20,9 @@ public interface IGestionarReporteDanio {
     
     public abstract boolean registrarReporteDanio(ReporteDanioDTO reporteDanio) throws NegocioException;
     
-    public abstract boolean registrarNuevoDetalleDanio(Long idReporteDanio, DetalleDanioDTO detalle);
+    public abstract ReporteDanioDTO registrarNuevoDetalleDanio(String idReporteDanio, DetalleDanioDTO detalle) throws NegocioException;
     
     public abstract ReporteDanioDTO seleccionarUnidad(Long idUnidad);
     
-    public abstract boolean cancelarReporteDanio();
+    public abstract boolean cancelarReporteDanio(String idReporte);
 }

@@ -16,36 +16,41 @@ import java.util.List;
  */
 public class GestionarReporteDanios implements IGestionarReporteDanio{
 
-    private GestorReporteDanio reporte;
-    private GestorUnidades unidades;
+    private GestorReporteDanio gestorReporteDanios;
+    private GestorUnidades gestorUnidades;
+    
+    public GestionarReporteDanios(GestorReporteDanio gestorReporteDanio, GestorUnidades gestorUnidades){
+        this.gestorReporteDanios = gestorReporteDanio;
+        this.gestorUnidades = gestorUnidades;
+    }
     
     @Override
     public List<UnidadFisicaDTO> buscarEquipoPorFiltro(String unidad, String medida, String estado) {
-        return unidades.buscarPorFiltro(unidad, medida, estado);
+        return gestorUnidades.buscarPorFiltro(unidad, medida, estado);
     }
 
     @Override
     public boolean registrarReporteDanio(ReporteDanioDTO reporteDanio) throws NegocioException{
-        return reporte.registrarReporte(reporteDanio);
+        return gestorReporteDanios.registrarReporte(reporteDanio);
     }
 
     @Override
-    public boolean registrarNuevoDetalleDanio(Long idReporteDanio, DetalleDanioDTO detalle) {
-        return reporte.agregarDetalle(idReporteDanio, detalle);
+    public ReporteDanioDTO registrarNuevoDetalleDanio(String idReporteDanio, DetalleDanioDTO detalle) throws NegocioException{
+        return gestorReporteDanios.agregarDetalle(idReporteDanio, detalle);
     }
 
     @Override
     public ReporteDanioDTO seleccionarUnidad(Long idUnidad) {
-        UnidadFisicaDTO unidadSeleccionada = unidades.obtenerUnidad(idUnidad);
+        UnidadFisicaDTO unidadSeleccionada = gestorUnidades.obtenerUnidad(idUnidad);
         if(idUnidad == null){
             return null;
         }
-        return reporte.iniciarReporte(unidadSeleccionada);
+        return gestorReporteDanios.iniciarReporte(unidadSeleccionada);
     }
 
     @Override
-    public boolean cancelarReporteDanio() {
-        return reporte.
+    public boolean cancelarReporteDanio(String idReporte) {
+        return gestorReporteDanios.cancelar(idReporte);
     }
     
 }

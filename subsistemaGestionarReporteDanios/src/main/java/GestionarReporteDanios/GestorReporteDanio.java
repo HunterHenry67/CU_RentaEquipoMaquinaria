@@ -60,7 +60,7 @@ public class GestorReporteDanio {
             throw new NegocioException("Faltan datos por llenar en el reporte.");
         }
         ReporteDanioDTO reporteSeleccionado = obtenerTemporal(reporte.getIdReporte());
-        if(reporte == null){
+        if(reporteSeleccionado == null){
             throw new NegocioException("El reporte no existe.");
         }
         reporteSeleccionado.setEstado(reporte.getEstado());
@@ -69,10 +69,17 @@ public class GestorReporteDanio {
         }
         return reporteDanioBO.registrarReporte(reporteSeleccionado);
     }
-    
+    boolean cancelar(String idReporte){
+        ReporteDanioDTO reporte = obtenerTemporal(idReporte);
+        if(reporte == null){
+            return false;
+        }
+        return reportesTemporales.remove(reporte);
+    }
+      
     private ReporteDanioDTO obtenerTemporal(String idReporte){
         for(ReporteDanioDTO reporte: reportesTemporales){
-            if(reporte.getIdRegistroDanio().equals(idReporte)){
+            if(reporte.getIdReporte().equals(idReporte)){
                 return reporte;
             }
         }

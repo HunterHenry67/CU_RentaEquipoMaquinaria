@@ -66,8 +66,8 @@ public class GestorUnidades {
         return Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase().trim();
     }
 
-    private boolean coincide(String filtro, String texto) {
-        return textoVacio(filtro) || sinAcentos(texto).contains(sinAcentos(filtro));
+    private boolean coincide(String dato, String filtro) {
+        return textoVacio(filtro) || sinAcentos(dato).contains(sinAcentos(filtro));
     }
 
     private boolean coincideEstado(String dato, String filtro) {
