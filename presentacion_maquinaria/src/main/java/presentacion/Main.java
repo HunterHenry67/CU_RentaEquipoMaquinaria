@@ -9,11 +9,18 @@ import admContratacionRenta.IAdminContratacionRenta;
 import java.util.Locale;
 import javax.swing.UIManager;
 import presentacion.control.ContratacionRenta;
+import presentacion.control.ControlRegistroMantenimiento;
 import presentacion.control.CoordinadorAplicacion;
 import presentacion.control.IContratacionRenta;
 import subsistemaInicioSesion.SubsistemaInicioSesion;
+import subsistemaRegistroMantenimiento.FabricaRegistroMantenimiento;
 import presentacion.vistas.AnalisisRequerimientoFrame;
 import presentacion.vistas.BusquedaEquipoFrame;
+import presentacion.vistas.BusquedaUnidadFrame;
+import presentacion.vistas.CondicionOperativaFrame;
+import presentacion.vistas.MantenimientoRegistradoFrame;
+import presentacion.vistas.RegistroMantenimientoFrame;
+import presentacion.vistas.TrabajoRealizadoFrame;
 import presentacion.vistas.CalendarioUnidadFrame;
 import presentacion.vistas.CambiarPeriodoFrame;
 import presentacion.vistas.CondicionesContratacionFrame;
@@ -66,9 +73,11 @@ public class Main {
     public static IContratacionRenta iniciar() {
         IAdminContratacionRenta subsistema = new AdminContratacionRenta();
         ContratacionRenta control = new ContratacionRenta(subsistema, new SubsistemaInicioSesion());
+        ControlRegistroMantenimiento controlMantenimiento = new ControlRegistroMantenimiento(
+                FabricaRegistroMantenimiento.crearSubsistema());
         CoordinadorAplicacion coordinador = new CoordinadorAplicacion(
                 new InicioSesionFrame(control),
-                new MenuPrincipalFrame(control),
+                new MenuPrincipalFrame(control, controlMantenimiento),
                 new IdentificacionClienteFrame(control),
                 new RegistroClienteFrame(control),
                 new BusquedaEquipoFrame(control),
@@ -91,8 +100,14 @@ public class Main {
                 new PropuestaPendienteFrame(control),
                 new MotivoRechazoFrame(control),
                 new VerificacionCondicionFrame(control),
-                new OrdenEntregaFrame(control));
+                new OrdenEntregaFrame(control),
+                new BusquedaUnidadFrame(controlMantenimiento),
+                new RegistroMantenimientoFrame(controlMantenimiento),
+                new TrabajoRealizadoFrame(controlMantenimiento),
+                new CondicionOperativaFrame(controlMantenimiento),
+                new MantenimientoRegistradoFrame(controlMantenimiento));
         control.setCoordinador(coordinador);
+        controlMantenimiento.setCoordinador(coordinador);
         return control;
     }
 
