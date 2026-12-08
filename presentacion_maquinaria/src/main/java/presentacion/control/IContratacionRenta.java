@@ -19,11 +19,7 @@ public interface IContratacionRenta {
     public abstract void abrirMenuPrincipal();
 
     public abstract void abrirBusquedaEquipo();
-    
-    public abstract void abrirRegistroReporteDanio();
-    
-    public abstract void abrirRegistroDetalleDanio();
-
+   
     public abstract void dejarOperacion();
 
     public abstract void pasarDatosUsuario(UsuarioDTO usuario);

@@ -54,16 +54,6 @@ public class ContratacionRenta implements IContratacionRenta {
         coordinador.mostrarBusquedaEquipo(subsistemaAdminCon.buscarEquipo(""));
     }
 
-    @Override
-    public void abrirRegistroReporteDanio() {
-       // coordinador.mostrarRegistrarReporteDanio(detalles);
-    }
-
-    @Override
-    public void abrirRegistroDetalleDanio() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    }
-    
     
     @Override
     public void dejarOperacion() {
