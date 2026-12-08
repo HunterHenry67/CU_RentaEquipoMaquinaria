@@ -4,6 +4,7 @@
  */
 package presentacion.vistas;
 
+import presentacion.control.ControlRegistroMantenimiento;
 import presentacion.control.IContratacionRenta;
 
 /**
@@ -13,9 +14,11 @@ import presentacion.control.IContratacionRenta;
 public class MenuPrincipalFrame extends javax.swing.JFrame {
 
     private IContratacionRenta contratacionRenta;
+    private ControlRegistroMantenimiento controlMantenimiento;
     
-    public MenuPrincipalFrame(IContratacionRenta contratacionRenta) {
+    public MenuPrincipalFrame(IContratacionRenta contratacionRenta, ControlRegistroMantenimiento controlMantenimiento) {
         this.contratacionRenta = contratacionRenta;
+        this.controlMantenimiento = controlMantenimiento;
         initComponents();
         this.setLocationRelativeTo(null);
     }
@@ -32,6 +35,7 @@ public class MenuPrincipalFrame extends javax.swing.JFrame {
         panelFondo = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         btnContratacionEquipo = new javax.swing.JButton();
+        btnRegistrarMantenimiento = new javax.swing.JButton();
         btnCerrarSesion = new javax.swing.JButton();
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
@@ -58,6 +62,19 @@ public class MenuPrincipalFrame extends javax.swing.JFrame {
         btnContratacionEquipo.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnContratacionEquipoActionPerformed(evt);
+            }
+        });
+
+        btnRegistrarMantenimiento.setBackground(new java.awt.Color(44, 44, 44));
+        btnRegistrarMantenimiento.setBorderPainted(false);
+        btnRegistrarMantenimiento.setFocusPainted(false);
+        btnRegistrarMantenimiento.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        btnRegistrarMantenimiento.setForeground(new java.awt.Color(255, 255, 255));
+        btnRegistrarMantenimiento.setOpaque(true);
+        btnRegistrarMantenimiento.setText("Registrar Mantenimiento");
+        btnRegistrarMantenimiento.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRegistrarMantenimientoActionPerformed(evt);
             }
         });
 
@@ -112,6 +129,10 @@ public class MenuPrincipalFrame extends javax.swing.JFrame {
                 .addComponent(btnContratacionEquipo, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 680, Short.MAX_VALUE))
             .addGroup(panelFondoLayout.createSequentialGroup()
+                .addGap(300, 300, 300)
+                .addComponent(btnRegistrarMantenimiento, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 400, Short.MAX_VALUE))
+            .addGroup(panelFondoLayout.createSequentialGroup()
                 .addGap(40, 40, 40)
                 .addComponent(btnCerrarSesion, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 780, Short.MAX_VALUE))
@@ -141,6 +162,10 @@ public class MenuPrincipalFrame extends javax.swing.JFrame {
             .addGroup(panelFondoLayout.createSequentialGroup()
                 .addGap(100, 100, 100)
                 .addComponent(btnContratacionEquipo, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 536, Short.MAX_VALUE))
+            .addGroup(panelFondoLayout.createSequentialGroup()
+                .addGap(100, 100, 100)
+                .addComponent(btnRegistrarMantenimiento, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 536, Short.MAX_VALUE))
             .addGroup(panelFondoLayout.createSequentialGroup()
                 .addGap(604, 604, 604)
@@ -182,6 +207,10 @@ public class MenuPrincipalFrame extends javax.swing.JFrame {
         contratacionRenta.abrirIdentificacionCliente();
     }//GEN-LAST:event_btnContratacionEquipoActionPerformed
 
+    private void btnRegistrarMantenimientoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarMantenimientoActionPerformed
+        controlMantenimiento.iniciarRegistroMantenimiento();
+    }//GEN-LAST:event_btnRegistrarMantenimientoActionPerformed
+
     private void btnCerrarSesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarSesionActionPerformed
         contratacionRenta.abrirIniciarSesion();
     }//GEN-LAST:event_btnCerrarSesionActionPerformed
@@ -201,6 +230,7 @@ public class MenuPrincipalFrame extends javax.swing.JFrame {
     private javax.swing.JButton btnCerrarSesion;
     private javax.swing.JButton btnConsultarFolio;
     private javax.swing.JButton btnContratacionEquipo;
+    private javax.swing.JButton btnRegistrarMantenimiento;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
