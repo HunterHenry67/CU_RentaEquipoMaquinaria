@@ -13,6 +13,11 @@ import DTO_negocio.EvaluacionTecnicaDTO;
 import DTO_negocio.EquipoSolicitadoDTO;
 import DTO_negocio.SolicitudRentaDTO;
 import DTO_negocio.UnidadFisicaDTO;
+import DTO_negocio.CondicionOperativaDTO;
+import DTO_negocio.DetalleDanioDTO;
+import DTO_negocio.MantenimientoDTO;
+import DTO_negocio.ResultadoSeleccionDTO;
+import DTO_negocio.TrabajoMantenimientoDTO;
 import presentacion.mensajes.Mensaje;
 import presentacion.vistas.AnalisisRequerimientoFrame;
 import presentacion.vistas.BusquedaEquipoFrame;
@@ -39,6 +44,11 @@ import presentacion.vistas.UnidadMantenimientoFrame;
 import presentacion.vistas.UnidadOcupadaFrame;
 import presentacion.vistas.VerificacionCondicionFrame;
 import presentacion.vistas.VerificacionInventarioFrame;
+import presentacion.vistas.BusquedaUnidadFrame;
+import presentacion.vistas.RegistroMantenimientoFrame;
+import presentacion.vistas.TrabajoRealizadoFrame;
+import presentacion.vistas.CondicionOperativaFrame;
+import presentacion.vistas.MantenimientoRegistradoFrame;
 import presentacion.vistas.Ventanas;
 
 /**
@@ -73,6 +83,11 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
     private final MotivoRechazoFrame motivoRechazoFrame;
     private final VerificacionCondicionFrame verificacionCondicionFrame;
     private final OrdenEntregaFrame ordenEntregaFrame;
+    private final BusquedaUnidadFrame busquedaUnidadFrame;
+    private final RegistroMantenimientoFrame registroMantenimientoFrame;
+    private final TrabajoRealizadoFrame trabajoRealizadoFrame;
+    private final CondicionOperativaFrame condicionOperativaFrame;
+    private final MantenimientoRegistradoFrame mantenimientoRegistradoFrame;
     private final JFrame[] ventanas;
 
     /**
@@ -111,6 +126,11 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
         motivoRechazoFrame = ventana(MotivoRechazoFrame.class);
         verificacionCondicionFrame = ventana(VerificacionCondicionFrame.class);
         ordenEntregaFrame = ventana(OrdenEntregaFrame.class);
+        busquedaUnidadFrame = ventana(BusquedaUnidadFrame.class);
+        registroMantenimientoFrame = ventana(RegistroMantenimientoFrame.class);
+        trabajoRealizadoFrame = ventana(TrabajoRealizadoFrame.class);
+        condicionOperativaFrame = ventana(CondicionOperativaFrame.class);
+        mantenimientoRegistradoFrame = ventana(MantenimientoRegistradoFrame.class);
     }
 
     private <T extends JFrame> T ventana(Class<T> tipo) {
@@ -321,6 +341,55 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
     public void mostrarOrdenRechazada(SolicitudRentaDTO solicitud, ContratacionRentaDTO contratacion, CotizacionDTO cotizacion, String motivo) {
         ordenEntregaFrame.cargarDatosRechazada(solicitud, contratacion, cotizacion, motivo);
         mostrar(ordenEntregaFrame);
+    }
+
+    // ---------------------------------------------------------------- registro de mantenimiento (CU-02)
+    @Override
+    public void mostrarBusquedaUnidad() {
+        mostrar(busquedaUnidadFrame);
+        busquedaUnidadFrame.mostrar();
+    }
+
+    @Override
+    public void mostrarUnidadesMantenimiento(List<UnidadFisicaDTO> unidades) {
+        busquedaUnidadFrame.mostrarUnidades(unidades);
+    }
+
+    @Override
+    public void mostrarRegistroMantenimiento(ResultadoSeleccionDTO resultado) {
+        registroMantenimientoFrame.cargarUnidad(resultado);
+        trabajoRealizadoFrame.cargarUnidad(resultado.getUnidad().getNumeroEconomico());
+        mostrar(registroMantenimientoFrame);
+    }
+
+    @Override
+    public void mostrarTrabajoRealizado(List<DetalleDanioDTO> porAtender) {
+        trabajoRealizadoFrame.cargarDanos(porAtender);
+        mostrar(trabajoRealizadoFrame);
+    }
+
+    @Override
+    public void mostrarTrabajoGuardado(TrabajoMantenimientoDTO trabajo) {
+        registroMantenimientoFrame.marcarAtendido(trabajo);
+        volverARegistroMantenimiento();
+    }
+
+    @Override
+    public void mostrarCondicionOperativa(CondicionOperativaDTO condicion) {
+        condicionOperativaFrame.cargarCondicion(condicion);
+        mostrar(condicionOperativaFrame);
+    }
+
+    @Override
+    public void mostrarMantenimientoRegistrado(MantenimientoDTO mantenimiento) {
+        condicionOperativaFrame.limpiarCaptura();
+        mantenimientoRegistradoFrame.cargarMantenimiento(mantenimiento);
+        mostrar(mantenimientoRegistradoFrame);
+    }
+
+    @Override
+    public void volverARegistroMantenimiento() {
+        mostrar(registroMantenimientoFrame);
     }
 
     @Override

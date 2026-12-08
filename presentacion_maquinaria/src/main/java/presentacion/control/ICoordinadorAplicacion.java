@@ -11,6 +11,11 @@ import DTO_negocio.EvaluacionTecnicaDTO;
 import DTO_negocio.EquipoSolicitadoDTO;
 import DTO_negocio.SolicitudRentaDTO;
 import DTO_negocio.UnidadFisicaDTO;
+import DTO_negocio.CondicionOperativaDTO;
+import DTO_negocio.DetalleDanioDTO;
+import DTO_negocio.MantenimientoDTO;
+import DTO_negocio.ResultadoSeleccionDTO;
+import DTO_negocio.TrabajoMantenimientoDTO;
 import presentacion.mensajes.Mensaje;
 
 /**
@@ -94,4 +99,21 @@ public interface ICoordinadorAplicacion {
 
     // Pregunta sí o no sobre la ventana visible; regresa true si el usuario dijo que sí
     public abstract boolean confirmar(Mensaje mensaje);
+
+    // Registro de mantenimiento (CU-02)
+    public abstract void mostrarBusquedaUnidad();
+
+    public abstract void mostrarUnidadesMantenimiento(List<UnidadFisicaDTO> unidades);
+
+    public abstract void mostrarRegistroMantenimiento(ResultadoSeleccionDTO resultado);
+
+    public abstract void mostrarTrabajoRealizado(List<DetalleDanioDTO> porAtender);
+
+    public abstract void mostrarTrabajoGuardado(TrabajoMantenimientoDTO trabajo);
+
+    public abstract void mostrarCondicionOperativa(CondicionOperativaDTO condicion);
+
+    public abstract void mostrarMantenimientoRegistrado(MantenimientoDTO mantenimiento);
+
+    public abstract void volverARegistroMantenimiento();
 }
