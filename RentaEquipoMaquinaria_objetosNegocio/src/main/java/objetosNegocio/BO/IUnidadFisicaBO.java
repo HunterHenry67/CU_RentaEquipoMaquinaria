@@ -4,6 +4,7 @@
  */
 package objetosNegocio.BO;
 
+import DTO_negocio.EquipoDTO;
 import DTO_negocio.PeriodoSolicitadoDTO;
 import DTO_negocio.UnidadFisicaDTO;
 import java.util.List;
@@ -17,4 +18,10 @@ public interface IUnidadFisicaBO {
     boolean apartarUnidad(Long idUnidad, PeriodoSolicitadoDTO periodo);
 
     boolean liberarUnidad(Long idUnidad, PeriodoSolicitadoDTO periodo);
+
+    List<UnidadFisicaDTO> buscarUnidades(List<EquipoDTO> equipos, String estado);
+
+    UnidadFisicaDTO obtenerUnidad(Long idUnidad);
+
+    UnidadFisicaDTO actualizarEstado(Long idUnidad, String nuevoEstado);
 }

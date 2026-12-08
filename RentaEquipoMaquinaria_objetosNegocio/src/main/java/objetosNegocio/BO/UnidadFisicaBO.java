@@ -6,14 +6,18 @@ package objetosNegocio.BO;
 
 import DAO.AlmacenTemporal;
 import DAO.IAlmacenTemporal;
+import DTO_negocio.EquipoDTO;
 import DTO_negocio.PeriodoSolicitadoDTO;
 import DTO_negocio.UnidadFisicaDTO;
 import dominio.OcupacionUnidadEntidad;
 import dominio.UnidadFisicaEntidad;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import objetosNegocio.mappers.EquipoMapper;
 import objetosNegocio.mappers.UnidadFisicaMapper;
 
 public class UnidadFisicaBO implements IUnidadFisicaBO {
@@ -71,6 +75,50 @@ public class UnidadFisicaBO implements IUnidadFisicaBO {
                 && Objects.equals(o.getFechaInicio(), periodo.getFechaInicio()) && Objects.equals(o.getFechaFin(), periodo.getFechaFin()));
         almacen.actualizarUnidad(unidad);
         return quitada;
+    }
+
+    @Override
+    public List<UnidadFisicaDTO> buscarUnidades(List<EquipoDTO> equipos, String estado) {
+        Set<Long> idsEquipo = new HashSet<>();
+        for (EquipoDTO equipo : equipos) {
+            idsEquipo.add(equipo.getIdEquipo());
+        }
+        List<UnidadFisicaDTO> encontradas = new ArrayList<>();
+        for (UnidadFisicaEntidad unidad : almacen.obtenerUnidades()) {
+            boolean delEquipo = idsEquipo.contains(almacen.buscarEquipoDeUnidad(unidad.getIdUnidad()).getIdEquipo());
+            boolean delEstado = estado == null || estado.isBlank() || estado.equals(unidad.getEstadoUnidad());
+            if (delEquipo && delEstado) {
+                encontradas.add(conEquipo(unidad));
+            }
+        }
+        return encontradas;
+    }
+
+    @Override
+    public UnidadFisicaDTO obtenerUnidad(Long idUnidad) {
+        UnidadFisicaEntidad unidad = almacen.buscarUnidadPorId(idUnidad);
+        if (unidad == null) {
+            throw new IllegalArgumentException("No existe la unidad " + idUnidad + ".");
+        }
+        return conEquipo(unidad);
+    }
+
+    @Override
+    public UnidadFisicaDTO actualizarEstado(Long idUnidad, String nuevoEstado) {
+        UnidadFisicaEntidad unidad = almacen.buscarUnidadPorId(idUnidad);
+        if (unidad == null) {
+            throw new IllegalArgumentException("No existe la unidad " + idUnidad + ".");
+        }
+        unidad.setEstadoUnidad(nuevoEstado);
+        almacen.actualizarUnidad(unidad);
+        return conEquipo(unidad);
+    }
+
+    // La entidad no guarda su equipo: se lo pide al almacén
+    private UnidadFisicaDTO conEquipo(UnidadFisicaEntidad unidad) {
+        UnidadFisicaDTO dto = UnidadFisicaMapper.aDTO(unidad);
+        dto.setEquipo(EquipoMapper.aDTO(almacen.buscarEquipoDeUnidad(unidad.getIdUnidad())));
+        return dto;
     }
 
     private boolean libre(UnidadFisicaEntidad unidad, PeriodoSolicitadoDTO periodo) {
