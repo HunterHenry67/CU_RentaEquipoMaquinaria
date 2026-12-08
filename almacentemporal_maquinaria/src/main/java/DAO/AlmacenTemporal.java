@@ -11,11 +11,14 @@ import dominio.ClienteEntidad;
 import dominio.ContratacionRentaEntidad;
 import dominio.CotizacionEntidad;
 import dominio.DecisionClienteEntidad;
+import dominio.DetalleDanioEntidad;
 import dominio.EquipoEntidad;
 import dominio.EvaluacionTecnicaEntidad;
+import dominio.MantenimientoEntidad;
 import dominio.OcupacionUnidadEntidad;
 import dominio.OrdenEntregaEntidad;
 import dominio.SolicitudRentaEntidad;
+import dominio.TrabajoMantenimientoEntidad;
 import dominio.UnidadFisicaEntidad;
 import java.text.Normalizer;
 import java.time.LocalDate;
@@ -50,6 +53,9 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     private final Map<String, DecisionClienteEntidad> decisiones = new LinkedHashMap<>();
     private final Map<Long, ContratacionRentaEntidad> contrataciones = new LinkedHashMap<>();
     private final Map<String, OrdenEntregaEntidad> rechazos = new LinkedHashMap<>();
+    private final Map<Long, DetalleDanioEntidad> danos = new LinkedHashMap<>();
+    private final Map<Long, MantenimientoEntidad> mantenimientos = new LinkedHashMap<>();
+    private final Map<Long, TrabajoMantenimientoEntidad> trabajos = new LinkedHashMap<>();
     private long siguienteSolicitud = 1;
     private long siguienteCotizacion = 1;
     private long siguienteContratacion = 1;
@@ -226,6 +232,58 @@ public class AlmacenTemporal implements IAlmacenTemporal {
                 return;
             }
         }
+    }
+
+    // ---------------------------------------------------------------- mantenimiento (CU-02)
+    @Override
+    public List<UnidadFisicaEntidad> obtenerUnidades() {
+        return new ArrayList<>(unidades);
+    }
+
+    @Override
+    public EquipoEntidad buscarEquipoDeUnidad(Long idUnidad) {
+        return buscarEquipoPorId(equipoDeUnidad.get(idUnidad));
+    }
+
+    @Override
+    public List<DetalleDanioEntidad> consultarDanos(Long idUnidad) {
+        List<DetalleDanioEntidad> deLaUnidad = new ArrayList<>();
+        for (DetalleDanioEntidad dano : danos.values()) {
+            if (Objects.equals(dano.getIdUnidad(), idUnidad)) {
+                deLaUnidad.add(dano);
+            }
+        }
+        return deLaUnidad;
+    }
+
+    @Override
+    public DetalleDanioEntidad buscarDano(Long idDano) {
+        return danos.get(idDano);
+    }
+
+    @Override
+    public DetalleDanioEntidad actualizarDano(DetalleDanioEntidad dano) {
+        if (!danos.containsKey(dano.getIdDano())) {
+            throw new IllegalArgumentException("No existe el daño " + dano.getIdDano() + ".");
+        }
+        danos.put(dano.getIdDano(), dano);
+        return dano;
+    }
+
+    @Override
+    public MantenimientoEntidad guardarMantenimiento(MantenimientoEntidad mantenimiento) {
+        Long id = (long) mantenimientos.size() + 1;
+        mantenimiento.setIdMantenimiento(id);
+        mantenimientos.put(id, mantenimiento);
+        return mantenimiento;
+    }
+
+    @Override
+    public TrabajoMantenimientoEntidad guardarTrabajo(TrabajoMantenimientoEntidad trabajo) {
+        Long id = (long) trabajos.size() + 1;
+        trabajo.setIdTrabajo(id);
+        trabajos.put(id, trabajo);
+        return trabajo;
     }
 
     // ---------------------------------------------------------------- solicitudes y cancelaciones

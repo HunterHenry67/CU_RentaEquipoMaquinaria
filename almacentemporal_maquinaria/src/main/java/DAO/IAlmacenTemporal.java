@@ -9,10 +9,13 @@ import dominio.ClienteEntidad;
 import dominio.ContratacionRentaEntidad;
 import dominio.CotizacionEntidad;
 import dominio.DecisionClienteEntidad;
+import dominio.DetalleDanioEntidad;
 import dominio.EquipoEntidad;
 import dominio.EvaluacionTecnicaEntidad;
+import dominio.MantenimientoEntidad;
 import dominio.OrdenEntregaEntidad;
 import dominio.SolicitudRentaEntidad;
+import dominio.TrabajoMantenimientoEntidad;
 import dominio.UnidadFisicaEntidad;
 import java.util.List;
 
@@ -65,4 +68,18 @@ public interface IAlmacenTemporal {
     OrdenEntregaEntidad registrarOrden(Long idContratacion, OrdenEntregaEntidad orden);
 
     OrdenEntregaEntidad registrarOrdenRechazo(String folio, OrdenEntregaEntidad orden);
+
+    List<UnidadFisicaEntidad> obtenerUnidades();
+
+    EquipoEntidad buscarEquipoDeUnidad(Long idUnidad);
+
+    List<DetalleDanioEntidad> consultarDanos(Long idUnidad);
+
+    DetalleDanioEntidad buscarDano(Long idDano);
+
+    DetalleDanioEntidad actualizarDano(DetalleDanioEntidad dano);
+
+    MantenimientoEntidad guardarMantenimiento(MantenimientoEntidad mantenimiento);
+
+    TrabajoMantenimientoEntidad guardarTrabajo(TrabajoMantenimientoEntidad trabajo);
 }
