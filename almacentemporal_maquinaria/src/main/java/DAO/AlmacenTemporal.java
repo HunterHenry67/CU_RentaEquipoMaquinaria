@@ -65,6 +65,7 @@ public class AlmacenTemporal implements IAlmacenTemporal {
         cargarClientes();
         cargarCatalogo();
         cargarUnidades();
+        cargarDanos();
     }
 
     public static synchronized AlmacenTemporal getInstance() {
@@ -123,6 +124,23 @@ public class AlmacenTemporal implements IAlmacenTemporal {
             agregarUnidad(id++, idEquipo, numeros[e][2], "Ocupada",
                     ocupacion(LocalDate.of(2026, 9, 13), LocalDate.of(2026, 9, 15), "Renta", "Confirmada"));
         }
+    }
+
+    // CU-02: la M-001 regresó de su renta con los daños del reporte (CU-06) y la M-003 está rentada ahora
+    private void cargarDanos() {
+        UnidadFisicaEntidad m001 = buscarUnidadPorId(4L);
+        m001.setEstadoUnidad("Fuera de servicio");
+        agregarDano(1L, "Fuga en cilindro hidráulico", "Alto");
+        agregarDano(2L, "Desgaste de dientes del cucharón", "Intermedio");
+        agregarDano(3L, "Fisura en el brazo", "Alto");
+        agregarDano(4L, "Holgura en los pasadores", "Intermedio");
+        agregarDano(5L, "Abolladura en el contrapeso", "Bajo");
+        LocalDate hoy = LocalDate.now();
+        buscarUnidadPorId(6L).getOcupaciones().add(ocupacion(hoy.minusDays(2), hoy.plusDays(3), "Renta", "Confirmada"));
+    }
+
+    private void agregarDano(Long id, String descripcion, String gravedad) {
+        danos.put(id, new DetalleDanioEntidad(id, 4L, descripcion, gravedad, false));
     }
 
     private OcupacionUnidadEntidad ocupacion(LocalDate inicio, LocalDate fin, String motivo, String estado) {
