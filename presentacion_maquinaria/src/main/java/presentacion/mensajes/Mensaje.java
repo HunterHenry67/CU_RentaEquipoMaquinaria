@@ -83,7 +83,17 @@ public enum Mensaje {
 
     // Generales
     FALTA_SOLICITUD("Contratación de equipo", "Primero hay que registrar la solicitud de renta."),
-    CONFIRMAR_DEJAR_OPERACION("Contratación de equipo", "¿Dejar la operación y volver al menú principal?");
+    CONFIRMAR_DEJAR_OPERACION("Contratación de equipo", "¿Dejar la operación y volver al menú principal?"),
+
+    // Registro de mantenimiento (CU-02)
+    UNIDAD_SIN_ELEGIR("Sin unidad elegida", "Elige una unidad de la lista para continuar."),
+    UNIDAD_OCUPADA("Unidad ocupada", "%s"),
+    FALTAN_DATOS_MANTENIMIENTO("Datos incompletos", "Captura el tipo y una fecha válida."),
+    FALTAN_DATOS_TRABAJO("Datos incompletos", "Favor de llenar todos los campos."),
+    FALTA_NUEVO_ESTADO("Datos incompletos", "Elige el nuevo estado."),
+    MANTENIMIENTO_NO_ABIERTO("Mantenimiento no abierto", "%s"),
+    TRABAJO_NO_GUARDADO("Trabajo no guardado", "%s"),
+    MANTENIMIENTO_NO_REGISTRADO("Mantenimiento no registrado", "%s");
 
     private final String titulo;
     private final String texto;
