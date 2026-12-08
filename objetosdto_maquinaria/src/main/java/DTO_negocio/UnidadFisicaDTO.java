@@ -18,6 +18,7 @@ public class UnidadFisicaDTO implements java.io.Serializable {
     private String ubicacion;
     private Integer horasUso;
     private List<OcupacionUnidadDTO> ocupaciones;
+    private EquipoDTO equipo;
 
     public UnidadFisicaDTO() {
     }
@@ -79,4 +80,11 @@ public class UnidadFisicaDTO implements java.io.Serializable {
         this.ocupaciones = ocupaciones;
     }
 
+    public EquipoDTO getEquipo() {
+        return equipo;
+    }
+
+    public void setEquipo(EquipoDTO equipo) {
+        this.equipo = equipo;
+    }
 }
