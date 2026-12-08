@@ -4,7 +4,13 @@
  */
 package presentacion.control;
 
+import DTO_negocio.DetalleDanioDTO;
+import DTO_negocio.ReporteDanioDTO;
+import DTO_negocio.UnidadFisicaDTO;
+import DTO_negocio.UsuarioDTO;
+import Excepciones.NegocioException;
 import GestionarReporteDanios.IGestionarReporteDanio;
+import presentacion.mensajes.Mensaje;
 import subsistemaInicioSesion.ISubsistemaInicioSesion;
 
 /**
@@ -36,6 +42,98 @@ public class GestionDanios implements IGestionDanios{
     @Override
     public void abrirRegistroDetalleDanio() {
         throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
+    @Override
+    public void abrirIniciarSesion() {
+        usarioActual = null;
+        reporteActual = null;
+        coordinador.mostrarInicioSesion();
+    }
+
+    @Override
+    public void pasarDatosUsuario(UsuarioDTO usuario) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
+    @Override
+    public void abrirMenuPrincipal() {
+        coordinador.mostrarMenuPrincipal();
+    }
+
+    @Override
+    public void abrirBusquedaUnidad() {
+       coordinador.mostrarBusquedaEquipo(subsistemaReporteDanio.buscarEquipoPorFiltro("", "", ""));
+    }
+
+    @Override
+    public void buscarUnidades(String filtro, String texto) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
+    @Override
+    public void seleccionarUnidades(UnidadFisicaDTO unidadSeleccionada) {
+        if(unidadSeleccionada == null || unidadSeleccionada.getIdUnidad() == null){
+            coordinador.mostrarAviso(Mensaje.UNIDAD_SIN_SELECCIONAR);
+            return;
+        }
+        descartarReporteActual();
+        reporteActual = subsistemaReporteDanio.seleccionarUnidad(unidadSeleccionada.getIdUnidad());
+        if(reporteActual == null){
+            coordinador.mostrarAviso(Mensaje.RFC_INVALIDO);
+            return;
+        }
+        coordinador.mostrarRegistroDetalleDanio();
+    }
+
+    @Override
+    public void registrarDetalleDanio(DetalleDanioDTO detalle) {
+        if(detalle == null || detalle.getIdDetalleDannio() == null){
+            coordinador.mostrarAviso(Mensaje.RFC_INVALIDO);
+            return;
+        }
+        try{
+            reporteActual = subsistemaReporteDanio.registrarNuevoDetalleDanio(reporteActual.getIdReporte(), detalle);         
+        }catch(NegocioException ex){
+            coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
+            return;
+        }
+        reporteActual = null;
+        coordinador.mostrarMensaje(Mensaje.RFC_INVALIDO);
+        coordinador.mostrarRegistrarReporteDanio(reporteActual);
+    }
+
+    @Override
+    public void registrarReporteDanio(String estado) {
+        if(reporteActual.getDetalles().isEmpty() || ValidadorPresentacion.textoVacio(estado)){
+            coordinador.mostrarAviso(Mensaje.REPORTE_SIN_DETALLES);
+            return;
+        }
+        reporteActual.setEstado(estado);
+        try{
+            if(!subsistemaReporteDanio.registrarReporteDanio(reporteActual)){
+                coordinador.mostrarAviso(Mensaje.ERROR_REGISTRO_REPORTE);
+                return;
+            }
+        }catch(NegocioException ex){
+            coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
+            return;
+        }
+        reporteActual = null;
+        coordinador.mostrarMensaje(Mensaje.REPORTE_REGISTRADO);
+        coordinador.mostrarMenuPrincipal();
+    }
+
+    @Override
+    public void cancelarReporte() {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+    
+    private void descartarReporteActual() {
+        if (reporteActual != null) {
+            subsistemaReporteDanio.cancelarReporteDanio(reporteActual.getIdReporte());
+            reporteActual = null;
+        }
     }
     
 }

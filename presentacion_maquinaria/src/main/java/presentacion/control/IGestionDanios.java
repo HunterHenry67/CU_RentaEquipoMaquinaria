@@ -29,7 +29,7 @@ public interface IGestionDanios {
     
     public void registrarDetalleDanio(DetalleDanioDTO detalle);
     
-    public void registrarReporteDanio(ReporteDanioDTO reporte);
+    public void registrarReporteDanio(String estado);
     
     public abstract void abrirRegistroReporteDanio();
     

@@ -83,8 +83,15 @@ public enum Mensaje {
 
     // Generales
     FALTA_SOLICITUD("Contratación de equipo", "Primero hay que registrar la solicitud de renta."),
-    CONFIRMAR_DEJAR_OPERACION("Contratación de equipo", "¿Dejar la operación y volver al menú principal?");
-
+    CONFIRMAR_DEJAR_OPERACION("Contratación de equipo", "¿Dejar la operación y volver al menú principal?"),
+    FALTAN_DETALLES_DANIO("Registro de Detalle Fallido","El datella daño se encuentra incompleto, favor de llevar todos los campos."),
+    UNIDAD_NO_ENCONTRADA("Unidad no Encontrada", "La única que se buca no ha sido encontrada."),
+    EQUIPO_DANIO_SIN_SELECCIONAR("Equipo sin Seleccinar", "Favor de seleccionar una undiad."),
+    REPORTE_SIN_DETALLES("Reporte Sin Detalles.", "Favor de añadir al menos 1 detalles en el reporte para registrarlo."),
+    REPORTE_REGISTRADO("Reporte Registrado Correctamente", "El Reporte ha sido Registrado Correctamente."),
+    ERROR_REGISTRO_REPORTE("Error al Registrar el Reporte", "Ocurrió un error al registrar el reporte.");
+    
+    
     private final String titulo;
     private final String texto;
 
