@@ -14,6 +14,7 @@
         <module>../RentaEquipoMaquinaria_objetosNegocio</module>
         <module>../RentaEquipoMaquinaria_Negocio</module>
         <module>../negocios_subsistemaInicioSesion</module>
+        <module>../negocios_subsistemaRegistroMantenimiento</module>
     </modules>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
