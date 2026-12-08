@@ -105,6 +105,19 @@ public class ValidadorPresentacion {
         return seleccion != null;
     }
 
+    // Registro de mantenimiento (CU-02)
+    public static boolean datosMantenimientoValidos(String tipoMantenimiento, LocalDate fechaRealizacion) {
+        return !textoVacio(tipoMantenimiento) && fechaValida(fechaRealizacion);
+    }
+
+    public static boolean datosTrabajoValidos(Long idDano, String trabajoRealizado, String resultado) {
+        return idDano != null && !textoVacio(trabajoRealizado) && List.of("Atendido", "Pendiente").contains(resultado);
+    }
+
+    public static boolean estadoUnidadValido(String estado) {
+        return List.of("Disponible", "En mantenimiento", "Fuera de servicio").contains(estado);
+    }
+
     /**
      * La primera característica con número (profundidad, potencia, peso, ancho) que se capturó sin un número
      * válido, o null si todas están bien.
