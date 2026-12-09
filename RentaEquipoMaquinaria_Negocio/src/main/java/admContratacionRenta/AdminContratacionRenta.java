@@ -50,11 +50,11 @@ public class AdminContratacionRenta implements IAdminContratacionRenta {
     private final GestorContratacion contratacion;
 
     public AdminContratacionRenta() {
-        IEquipoBO equipoBO = new EquipoBO();
+        IEquipoBO equipoBO = EquipoBO.getInstance();
         this.gestorClientes = new GestorClientes(new ClienteBO());
         this.gestorSolicitud = new GestorSolicitud(new SolicitudRentaBO());
         this.gestorEvaluacion = new GestorEvaluacion(new EvaluacionTecnicaBO(), equipoBO);
-        this.disponibilidad = new GestorDisponibilidad(equipoBO, new UnidadFisicaBO());
+        this.disponibilidad = new GestorDisponibilidad(equipoBO, UnidadFisicaBO.getInstance());
         this.cotizacion = new GestorCotizacion(new CotizacionBO());
         this.contratacion = new GestorContratacion(new ContratacionRentaBO(), new OrdenEntregaBO(), new DecisionClienteBO(),
                 new FServicioCorreo());

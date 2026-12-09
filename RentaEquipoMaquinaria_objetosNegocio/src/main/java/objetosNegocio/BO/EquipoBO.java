@@ -16,10 +16,18 @@ import objetosNegocio.mappers.EquipoMapper;
 
 public class EquipoBO implements IEquipoBO {
 
+    private static EquipoBO instance;
     private final IAlmacenTemporal almacen;
 
-    public EquipoBO() {
+    private EquipoBO() {
         this.almacen = AlmacenTemporal.getInstance();
+    }
+
+    public static IEquipoBO getInstance() {
+        if (instance == null) {
+            instance = new EquipoBO();
+        }
+        return instance;
     }
 
     @Override

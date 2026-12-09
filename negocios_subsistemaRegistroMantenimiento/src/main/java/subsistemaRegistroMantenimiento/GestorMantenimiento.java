@@ -31,7 +31,7 @@ class GestorMantenimiento {
     private final IMantenimientoBO mantenimientoBO = new MantenimientoBO();
     private final ITrabajoMantenimientoBO trabajoMantenimientoBO = new TrabajoMantenimientoBO();
     private final IDetalleDanioBO detalleDanioBO = new DetalleDanioBO();
-    private final IUnidadFisicaBO unidadFisicaBO = new UnidadFisicaBO();
+    private final IUnidadFisicaBO unidadFisicaBO = UnidadFisicaBO.getInstance();
 
     MantenimientoDTO abrirMantenimiento(MantenimientoDTO mantenimiento) throws NegocioException {
         if (!fechaValida(mantenimiento.getFechaRealizacion())) {

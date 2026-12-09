@@ -21,9 +21,9 @@ import java.util.List;
  */
 class GestorUnidades {
 
-    private final IEquipoBO equipoBO = new EquipoBO();
-    private final IUnidadFisicaBO unidadFisicaBO = new UnidadFisicaBO();
-    private final IOcupacionUnidadBO ocupacionUnidadBO = new OcupacionUnidadBO();
+    private final IEquipoBO equipoBO = EquipoBO.getInstance();
+    private final IUnidadFisicaBO unidadFisicaBO = UnidadFisicaBO.getInstance();
+    private final IOcupacionUnidadBO ocupacionUnidadBO = OcupacionUnidadBO.getInstance();
     private final IDetalleDanioBO detalleDanioBO = new DetalleDanioBO();
 
     List<UnidadFisicaDTO> buscarUnidades(String estado, String nombreEquipo) {

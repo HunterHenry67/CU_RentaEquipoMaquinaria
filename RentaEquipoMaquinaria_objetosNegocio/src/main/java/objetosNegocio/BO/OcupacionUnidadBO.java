@@ -15,10 +15,18 @@ import objetosNegocio.mappers.OcupacionMapper;
  */
 public class OcupacionUnidadBO implements IOcupacionUnidadBO {
 
+    private static OcupacionUnidadBO instance;
     private final IAlmacenTemporal almacen;
 
-    public OcupacionUnidadBO() {
+    private OcupacionUnidadBO() {
         this.almacen = AlmacenTemporal.getInstance();
+    }
+
+    public static IOcupacionUnidadBO getInstance() {
+        if (instance == null) {
+            instance = new OcupacionUnidadBO();
+        }
+        return instance;
     }
 
     @Override

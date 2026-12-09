@@ -22,10 +22,18 @@ import objetosNegocio.mappers.UnidadFisicaMapper;
 
 public class UnidadFisicaBO implements IUnidadFisicaBO {
 
+    private static UnidadFisicaBO instance;
     private final IAlmacenTemporal almacen;
 
-    public UnidadFisicaBO() {
+    private UnidadFisicaBO() {
         this.almacen = AlmacenTemporal.getInstance();
+    }
+
+    public static IUnidadFisicaBO getInstance() {
+        if (instance == null) {
+            instance = new UnidadFisicaBO();
+        }
+        return instance;
     }
 
    
