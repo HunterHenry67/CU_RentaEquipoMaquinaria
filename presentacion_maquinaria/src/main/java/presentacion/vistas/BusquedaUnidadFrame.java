@@ -55,6 +55,7 @@ public class BusquedaUnidadFrame extends javax.swing.JFrame {
         btnSeleccionarUnidad = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("Búsqueda Unidad");
 
         jLabel1.setFont(new java.awt.Font("Dialog", 1, 18)); // NOI18N
         jLabel1.setForeground(new java.awt.Color(0, 0, 0));
@@ -98,6 +99,11 @@ public class BusquedaUnidadFrame extends javax.swing.JFrame {
         btnCancelar.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
         btnCancelar.setForeground(new java.awt.Color(255, 255, 255));
         btnCancelar.setText("Cancelar");
+        btnCancelar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCancelarActionPerformed(evt);
+            }
+        });
 
         btnSeleccionarUnidad.setBackground(new java.awt.Color(0, 0, 0));
         btnSeleccionarUnidad.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
@@ -175,6 +181,10 @@ public class BusquedaUnidadFrame extends javax.swing.JFrame {
         UnidadFisicaDTO seleccionada = fila >= 0 ? unidadesMostradas.get(fila) : null;
         control.seleccionarUnidades(seleccionada);
     }//GEN-LAST:event_btnSeleccionarUnidadActionPerformed
+
+    private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
+        control.abrirMenuPrincipal();
+    }//GEN-LAST:event_btnCancelarActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

@@ -8,7 +8,7 @@ import DAO.AlmacenTemporal;
 import DTO_negocio.DetalleDanioDTO;
 import DTO_negocio.ReporteDanioDTO;
 import DTO_negocio.UnidadFisicaDTO;
-import Excepciones.NegocioException;
+import ExcepcionesDanios.NegocioException;
 import java.util.List;
 import objetosNegocio.BO.IReporteDanioBO;
 import objetosNegocio.BO.IUnidadFisicaBO;

@@ -4,7 +4,7 @@
  */
 package presentacion.control;
 
-import Excepciones.NegocioException;
+import ExcepcionesDanios.NegocioException;
 import java.util.List;
 import DTO_negocio.AccesorioDTO;
 import DTO_negocio.ClienteDTO;

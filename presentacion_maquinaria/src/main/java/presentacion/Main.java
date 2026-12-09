@@ -16,6 +16,7 @@ import presentacion.control.IContratacionRenta;
 import subsistemaInicioSesion.SubsistemaInicioSesion;
 import presentacion.vistas.AnalisisRequerimientoFrame;
 import presentacion.vistas.BusquedaEquipoFrame;
+import presentacion.vistas.BusquedaUnidadFrame;
 import presentacion.vistas.CalendarioUnidadFrame;
 import presentacion.vistas.CambiarPeriodoFrame;
 import presentacion.vistas.CondicionesContratacionFrame;
@@ -29,7 +30,9 @@ import presentacion.vistas.MotivoRechazoFrame;
 import presentacion.vistas.OrdenEntregaFrame;
 import presentacion.vistas.PropuestaPendienteFrame;
 import presentacion.vistas.PropuestaRentaFrame;
+import presentacion.vistas.RegistrarReporteDanioFrame;
 import presentacion.vistas.RegistroClienteFrame;
+import presentacion.vistas.RegistroDetalleDanioFrame;
 import presentacion.vistas.RequisitosRentaFrame;
 import presentacion.vistas.SeleccionAccesoriosFrame;
 import presentacion.vistas.SinEquipoCompatibleFrame;
@@ -68,10 +71,10 @@ public class Main {
     public static IContratacionRenta iniciar() {
         IAdminContratacionRenta subsistema = new AdminContratacionRenta();
         ContratacionRenta control = new ContratacionRenta(subsistema, new SubsistemaInicioSesion());
-        GestionDanios danios = new GestionDanios(new GestionarReporteDanios(), new SubsistemaInicioSesion());
+        GestionDanios danios = new GestionDanios(new GestionarReporteDanios());
         CoordinadorAplicacion coordinador = new CoordinadorAplicacion(
                 new InicioSesionFrame(control),
-                new MenuPrincipalFrame(control),
+                new MenuPrincipalFrame(control, danios),
                 new IdentificacionClienteFrame(control),
                 new RegistroClienteFrame(control),
                 new BusquedaEquipoFrame(control),
@@ -94,11 +97,12 @@ public class Main {
                 new PropuestaPendienteFrame(control),
                 new MotivoRechazoFrame(control),
                 new VerificacionCondicionFrame(control),
-                new OrdenEntregaFrame(control)),
+                new OrdenEntregaFrame(control),
                 new BusquedaUnidadFrame(danios),
                 new RegistrarReporteDanioFrame(danios),
                 new RegistroDetalleDanioFrame(danios));
-        control.setCoordinador(coordinador);     
+        control.setCoordinador(coordinador);   
+        danios.setCoordinador(coordinador);
         return control;
     }
     

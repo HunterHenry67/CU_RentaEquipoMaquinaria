@@ -8,11 +8,10 @@ import DTO_negocio.DetalleDanioDTO;
 import DTO_negocio.ReporteDanioDTO;
 import DTO_negocio.UnidadFisicaDTO;
 import DTO_negocio.UsuarioDTO;
-import Excepciones.NegocioException;
+import ExcepcionesDanios.NegocioException;
 import GestionarReporteDanios.IGestionarReporteDanio;
 import java.util.List;
 import presentacion.mensajes.Mensaje;
-import subsistemaInicioSesion.ISubsistemaInicioSesion;
 
 /**
  *
@@ -21,14 +20,12 @@ import subsistemaInicioSesion.ISubsistemaInicioSesion;
 public class GestionDanios implements IGestionDanios{
 
     private final IGestionarReporteDanio subsistemaReporteDanio;
-    private final ISubsistemaInicioSesion subsistemaInicioSesion;
     private ICoordinadorAplicacion coordinador;
     private UsuarioDTO usuarioActual;
     private ReporteDanioDTO reporteActual;
     
-    public GestionDanios(IGestionarReporteDanio subsistemaReporteDanio, ISubsistemaInicioSesion subsistemaInicioSesion){
+    public GestionDanios(IGestionarReporteDanio subsistemaReporteDanio){
         this.subsistemaReporteDanio = subsistemaReporteDanio;
-        this.subsistemaInicioSesion = subsistemaInicioSesion;
     }
     
     public void setCoordinador(ICoordinadorAplicacion coordinador){
