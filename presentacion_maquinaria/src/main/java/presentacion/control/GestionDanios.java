@@ -111,7 +111,7 @@ public class GestionDanios implements IGestionDanios{
 
     @Override
     public void registrarDetalleDanio(DetalleDanioDTO detalle) {
-        if(detalle == null || detalle.getIdDetalleDannio() == null){
+        if(detalle == null || !ValidadorPresentacion.faltantesDetalle(detalle).isEmpty()){
             coordinador.mostrarAviso(Mensaje.DETALLE_INCOMPLETO);
             return;
         }
@@ -127,7 +127,7 @@ public class GestionDanios implements IGestionDanios{
 
     @Override
     public void registrarReporteDanio(String estado) {
-        if(reporteActual.getDetalles().isEmpty() || ValidadorPresentacion.textoVacio(estado)){
+        if(reporteActual.getDetalles().isEmpty() || !ValidadorPresentacion.textoVacio(estado)){
             coordinador.mostrarAviso(Mensaje.REPORTE_SIN_DETALLES);
             return;
         }

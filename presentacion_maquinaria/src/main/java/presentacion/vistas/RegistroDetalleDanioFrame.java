@@ -4,17 +4,24 @@
  */
 package presentacion.vistas;
 
+import DTO_negocio.DetalleDanioDTO;
+import javax.swing.DefaultComboBoxModel;
+import presentacion.control.IGestionDanios;
+
 /**
  *
  * @author BALAMRUSH
  */
 public class RegistroDetalleDanioFrame extends javax.swing.JFrame {
 
-    /**
-     * Creates new form RegistroDetalleDanioFrame
-     */
-    public RegistroDetalleDanioFrame() {
+    private final IGestionDanios control;
+
+    public RegistroDetalleDanioFrame(IGestionDanios control) {
+        this.control = control;
         initComponents();
+        this.setLocationRelativeTo(null);
+        comboTipoPrioridad.setModel(new DefaultComboBoxModel<>(new String[]{"Alta", "Media", "Baja"}));
+        comboGravedad.setModel(new DefaultComboBoxModel<>(new String[]{"Grave", "Moderada", "Leve"}));
     }
 
     /**
@@ -145,7 +152,7 @@ public class RegistroDetalleDanioFrame extends javax.swing.JFrame {
                 .addGap(29, 29, 29)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 122, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(btnCancelarDetalleDanio, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnRegistrarDetalleDanio, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(35, 35, 35))
@@ -159,47 +166,18 @@ public class RegistroDetalleDanioFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_txtFieldNombreDetalleDanioActionPerformed
 
     private void btnCancelarDetalleDanioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarDetalleDanioActionPerformed
-        // TODO add your handling code here:
+        control.cancelarReporte();
     }//GEN-LAST:event_btnCancelarDetalleDanioActionPerformed
 
     private void btnRegistrarDetalleDanioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarDetalleDanioActionPerformed
-        // TODO add your handling code here:
+        DetalleDanioDTO detalle = new DetalleDanioDTO();
+        detalle.setNombre(txtFieldNombreDetalleDanio.getText());
+        detalle.setPrioridad((String) comboTipoPrioridad.getSelectedItem());
+        detalle.setGravedad((String) comboGravedad.getSelectedItem());
+        detalle.setDescripcion(txtAreaDescripcion.getText());
+        control.registrarDetalleDanio(detalle);
     }//GEN-LAST:event_btnRegistrarDetalleDanioActionPerformed
 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(RegistroDetalleDanioFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(RegistroDetalleDanioFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(RegistroDetalleDanioFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(RegistroDetalleDanioFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new RegistroDetalleDanioFrame().setVisible(true);
-            }
-        });
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCancelarDetalleDanio;

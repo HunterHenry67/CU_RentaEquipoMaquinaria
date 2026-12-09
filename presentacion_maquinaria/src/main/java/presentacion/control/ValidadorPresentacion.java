@@ -4,22 +4,23 @@ import java.time.LocalDate;
 import java.util.List;
 import DTO_negocio.ClienteDTO;
 import DTO_negocio.ClienteEmpresaDTO;
+import DTO_negocio.DetalleDanioDTO;
 import DTO_negocio.PeriodoSolicitadoDTO;
 import DTO_negocio.RequerimientoTecnicoDTO;
 import DTO_negocio.SolicitudRentaDTO;
 import DTO_negocio.UsuarioDTO;
 
 /**
- * Validaciones propias de la presentación: que lo capturado tenga un formato correcto.
- * Las usa el Control de Aplicación; no decide nada del negocio (si un cliente puede rentar,
- * si una unidad está libre, etc.).
+ * Validaciones propias de la presentación: que lo capturado tenga un formato
+ * correcto. Las usa el Control de Aplicación; no decide nada del negocio (si un
+ * cliente puede rentar, si una unidad está libre, etc.).
  */
 public class ValidadorPresentacion {
 
     private static final String CORREO = "^[\\w.-]+@([\\w-]+\\.)+[\\w-]{2,}$";
     private static final String RFC = "^[A-ZÑ&]{3,4}\\d{6}[A-Z0-9]{3}$";
     private static final String NUMERO = "^\\d+(\\.\\d+|,\\d{1,2})?$";
-    
+
     private ValidadorPresentacion() {
     }
 
@@ -106,8 +107,8 @@ public class ValidadorPresentacion {
     }
 
     /**
-     * La primera característica con número (profundidad, potencia, peso, ancho) que se capturó sin un número
-     * válido, o null si todas están bien.
+     * La primera característica con número (profundidad, potencia, peso, ancho)
+     * que se capturó sin un número válido, o null si todas están bien.
      */
     public static String caracteristicaSinNumero(List<RequerimientoTecnicoDTO> lista) {
         for (String caracteristica : RequerimientosTecnicos.CARACTERISTICAS_NUMERICAS) {
@@ -117,5 +118,9 @@ public class ValidadorPresentacion {
             }
         }
         return null;
+    }
+
+    public static String faltantesDetalle(DetalleDanioDTO detalle) {
+        return camposVacios("Nombre", detalle.getNombre(), "Prioridad", detalle.getPrioridad(),"Gravedad", detalle.getGravedad(), "Descripción", detalle.getDescripcion());
     }
 }

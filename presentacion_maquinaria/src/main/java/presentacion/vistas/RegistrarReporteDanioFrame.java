@@ -7,7 +7,9 @@ package presentacion.vistas;
 import DTO_negocio.DetalleDanioDTO;
 import DTO_negocio.ReporteDanioDTO;
 import DTO_negocio.UnidadFisicaDTO;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.table.DefaultTableModel;
+import presentacion.control.IGestionDanios;
 
 /**
  *
@@ -15,11 +17,13 @@ import javax.swing.table.DefaultTableModel;
  */
 public class RegistrarReporteDanioFrame extends javax.swing.JFrame {
 
-    /**
-     * Creates new form RegistrarReporteDanioFrame
-     */
-    public RegistrarReporteDanioFrame() {
+    private final IGestionDanios control;
+    
+    public RegistrarReporteDanioFrame(IGestionDanios control) {
+        this.control = control;
         initComponents();
+        this.setLocationRelativeTo(null);
+        comboTiposEstados.setModel(new DefaultComboBoxModel<>(new String[]{"Disponible", "En mantenimiento", "Ocupada"}));
     }
 
     public void mostrarReporte(ReporteDanioDTO reporte) {
@@ -167,51 +171,18 @@ public class RegistrarReporteDanioFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnAgregarDanioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgregarDanioActionPerformed
-        // TODO add your handling code here:
+        control.abrirRegistroDetalleDanio();
     }//GEN-LAST:event_btnAgregarDanioActionPerformed
 
     private void btnCancelarReporteDanioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarReporteDanioActionPerformed
-        // TODO add your handling code here:
+        control.cancelarReporte();
+
     }//GEN-LAST:event_btnCancelarReporteDanioActionPerformed
 
     private void btnRegistrarReporteDanioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarReporteDanioActionPerformed
-        // TODO add your handling code here:
+        control.registrarReporteDanio((String) comboTiposEstados.getSelectedItem());
     }//GEN-LAST:event_btnRegistrarReporteDanioActionPerformed
 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(RegistrarReporteDanioFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(RegistrarReporteDanioFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(RegistrarReporteDanioFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(RegistrarReporteDanioFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new RegistrarReporteDanioFrame().setVisible(true);
-            }
-        });
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAgregarDanio;
