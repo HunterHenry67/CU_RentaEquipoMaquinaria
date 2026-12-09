@@ -13,7 +13,7 @@ import presentacion.control.ControlRegistroMantenimiento;
 import presentacion.control.CoordinadorAplicacion;
 import presentacion.control.IContratacionRenta;
 import subsistemaInicioSesion.SubsistemaInicioSesion;
-import subsistemaRegistroMantenimiento.FabricaRegistroMantenimiento;
+import subsistemaRegistroMantenimiento.SubsistemaRegistroMantenimiento;
 import presentacion.vistas.AnalisisRequerimientoFrame;
 import presentacion.vistas.BusquedaEquipoFrame;
 import presentacion.vistas.BusquedaUnidadFrame;
@@ -74,7 +74,7 @@ public class Main {
         IAdminContratacionRenta subsistema = new AdminContratacionRenta();
         ContratacionRenta control = new ContratacionRenta(subsistema, new SubsistemaInicioSesion());
         ControlRegistroMantenimiento controlMantenimiento = new ControlRegistroMantenimiento(
-                FabricaRegistroMantenimiento.crearSubsistema());
+                new SubsistemaRegistroMantenimiento());
         CoordinadorAplicacion coordinador = new CoordinadorAplicacion(
                 new InicioSesionFrame(control),
                 new MenuPrincipalFrame(control, controlMantenimiento),

@@ -17,7 +17,7 @@ public class SubsistemaRegistroMantenimiento implements ISubsistemaRegistroMante
     private final GestorUnidades gestorUnidades;
     private final GestorMantenimiento gestorMantenimiento;
 
-    SubsistemaRegistroMantenimiento() {
+    public SubsistemaRegistroMantenimiento() {
         this.gestorUnidades = new GestorUnidades();
         this.gestorMantenimiento = new GestorMantenimiento();
     }
