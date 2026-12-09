@@ -84,6 +84,7 @@ class GestorMantenimiento {
         quitarTemporal(idUnidad);
         List<DetalleDanioDTO> danos = detalleDanioBO.consultarDanos(idUnidad);
         guardado.setTrabajos(trabajosGuardados);
+        guardado.setDanosAtendidos(contarDanosAtendidos(danos));
         return completarResumen(guardado, unidad, danos);
     }
 
@@ -166,7 +167,6 @@ class GestorMantenimiento {
     private MantenimientoDTO completarResumen(MantenimientoDTO mantenimiento, UnidadFisicaDTO unidad,
             List<DetalleDanioDTO> danos) {
         mantenimiento.setUnidad(unidad);
-        mantenimiento.setDanosAtendidos(contarDanosAtendidos(danos));
         mantenimiento.setTotalDanos(danos.size());
         return mantenimiento;
     }
