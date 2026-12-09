@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import dominio.MantenimientoPreventivoEntidad;
 
 /**
  * Almacén temporal en memoria. Hay una sola instancia para toda la aplicación.
@@ -54,11 +55,14 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     private long siguienteCotizacion = 1;
     private long siguienteContratacion = 1;
     private long siguienteOrden = 1;
+    private long siguienteMantenimiento = 1;
+    private final List<MantenimientoPreventivoEntidad> mantenimientos = new ArrayList<>();
 
     private AlmacenTemporal() {
         cargarClientes();
         cargarCatalogo();
         cargarUnidades();
+        cargarMantenimientos();
     }
 
     public static synchronized AlmacenTemporal getInstance() {
@@ -322,5 +326,50 @@ public class AlmacenTemporal implements IAlmacenTemporal {
             return "";
         }
         return Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase().trim();
+    }
+
+    private void cargarMantenimientos() {
+
+        mantenimientos.add(new MantenimientoPreventivoEntidad(siguienteMantenimiento++, 1L, LocalDate.of(2026, 5, 3), LocalDate.of(2026, 5, 8), "Cambio de aceite y filtros", "Finalizado"));
+
+        mantenimientos.add(new MantenimientoPreventivoEntidad(siguienteMantenimiento++, 2L, LocalDate.of(2026, 6, 10), LocalDate.of(2026, 6, 15), "Revision del sistema hidraulico", "Finalizado"));
+
+        mantenimientos.add(new MantenimientoPreventivoEntidad(siguienteMantenimiento++, 4L, LocalDate.of(2026, 5, 7), LocalDate.of(2026, 5, 20), "Mantenimiento general", "Finalizado"));
+
+        mantenimientos.add(new MantenimientoPreventivoEntidad(siguienteMantenimiento++, 5L, LocalDate.of(2026, 7, 12), LocalDate.of(2026, 7, 18), "Revision del motor", "Finalizado"));
+
+        mantenimientos.add(new MantenimientoPreventivoEntidad(siguienteMantenimiento++, 7L,  LocalDate.of(2026, 6, 5), LocalDate.of(2026, 6, 12), "Revision de componentes", "Finalizado"));
+
+        mantenimientos.add(new MantenimientoPreventivoEntidad(siguienteMantenimiento++, 8L, LocalDate.of(2026, 8, 1), LocalDate.of(2026, 8, 7), "Mantenimiento del sistema hidraulico", "Finalizado"));
+    }
+
+    @Override
+    public List<MantenimientoPreventivoEntidad> consultarMantenimientos(Long idUnidad) {
+
+        List<MantenimientoPreventivoEntidad> encontrados = new ArrayList<>();
+
+        for (MantenimientoPreventivoEntidad mantenimiento : mantenimientos) {
+
+            if (Objects.equals(mantenimiento.getIdUnidad(), idUnidad)) {
+                encontrados.add(mantenimiento);
+            }
+        }
+
+        return encontrados;
+    }
+
+    @Override
+    public boolean guardarMantenimiento(MantenimientoPreventivoEntidad mantenimiento) {
+
+        if (mantenimiento == null || mantenimiento.getIdUnidad() == null || buscarUnidadPorId(mantenimiento.getIdUnidad()) == null) {
+
+            return false;
+        }
+
+        mantenimiento.setIdMantenimientoPreventivo(siguienteMantenimiento++);
+
+        mantenimientos.add(mantenimiento);
+
+        return true;
     }
 }

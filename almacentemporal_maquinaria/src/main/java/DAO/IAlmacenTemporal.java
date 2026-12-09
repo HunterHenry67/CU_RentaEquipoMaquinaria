@@ -15,10 +15,11 @@ import dominio.OrdenEntregaEntidad;
 import dominio.SolicitudRentaEntidad;
 import dominio.UnidadFisicaEntidad;
 import java.util.List;
+import dominio.MantenimientoPreventivoEntidad;
 
 /**
- * Almacén temporal del caso de uso. Solo guarda entidades del dominio; los objetos de negocio lo usan y convierten
- * con los mappers.
+ * Almacén temporal del caso de uso. Solo guarda entidades del dominio; los
+ * objetos de negocio lo usan y convierten con los mappers.
  */
 public interface IAlmacenTemporal {
 
@@ -65,4 +66,8 @@ public interface IAlmacenTemporal {
     OrdenEntregaEntidad registrarOrden(Long idContratacion, OrdenEntregaEntidad orden);
 
     OrdenEntregaEntidad registrarOrdenRechazo(String folio, OrdenEntregaEntidad orden);
+
+    List<MantenimientoPreventivoEntidad> consultarMantenimientos(Long idUnidad);
+
+    boolean guardarMantenimiento(MantenimientoPreventivoEntidad mantenimiento);
 }
