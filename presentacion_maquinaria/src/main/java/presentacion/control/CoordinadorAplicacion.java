@@ -7,9 +7,9 @@ import javax.swing.UIManager;
 import DTO_negocio.EquipoDTO;
 import DTO_negocio.ReporteDanioDTO;
 import DTO_negocio.UnidadFisicaDTO;
-import javax.swing.table.DefaultTableModel;
 import presentacion.mensajes.Mensaje;
 import presentacion.vistas.BusquedaEquipoFrame;
+import presentacion.vistas.BusquedaUnidadFrame;
 import presentacion.vistas.InicioSesionFrame;
 import presentacion.vistas.MenuPrincipalFrame;
 import presentacion.vistas.RegistrarReporteDanioFrame;
@@ -21,8 +21,8 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
 
     private final InicioSesionFrame inicioSesionFrame;
     private final MenuPrincipalFrame menuPrincipalFrame;  
-    private final BusquedaEquipoFrame busquedaEquipoFrame;  
-    private final RegistrarReporteDanioFrame reporteDanio;
+    private final BusquedaUnidadFrame busquedaUnidadFrame;  
+    private final RegistrarReporteDanioFrame reporteDanioFrame;
     private final RegistroDetalleDanioFrame detalleDanio;
     private final JFrame[] ventanas;
 
@@ -34,8 +34,8 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
         UIManager.put("OptionPane.cancelButtonText", "Cancelar");
         inicioSesionFrame = ventana(InicioSesionFrame.class);
         menuPrincipalFrame = ventana(MenuPrincipalFrame.class);    
-        busquedaEquipoFrame = ventana(BusquedaEquipoFrame.class);    
-        reporteDanio = ventana(RegistrarReporteDanioFrame.class);
+        busquedaUnidadFrame = ventana(BusquedaUnidadFrame.class);    
+        reporteDanioFrame = ventana(RegistrarReporteDanioFrame.class);
         detalleDanio = ventana(RegistroDetalleDanioFrame.class);
     }
 
@@ -70,18 +70,6 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
     }  
 
     @Override
-    public void mostrarBusquedaEquipo(List<EquipoDTO> catalogo) {
-        busquedaEquipoFrame.cargarEquiposEnTabla(catalogo);
-        mostrar(busquedaEquipoFrame);
-    }
-    
-    @Override
-    public void mostrarRegistrarReporteDanio(UnidadFisicaDTO unidad, List<DetalleDanioDTO> detalles) {
-        
-        mostrar(reporteDanio);
-    }
-
-    @Override
     public void mostrarRegistroDetalleDanio() {
         
         mostrar(detalleDanio);
@@ -113,7 +101,13 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
 
     @Override
     public void mostrarBusquedaUnidad(List<UnidadFisicaDTO> unidades) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        busquedaUnidadFrame.cargarUnidadesEnTabla(unidades);
+        mostrar(busquedaUnidadFrame);
+    }
+
+    @Override
+    public void mostrarRegistrarReporteDanio(ReporteDanioDTO reporte) {
+        mostrar(reporteDanioFrame);
     }
 
  

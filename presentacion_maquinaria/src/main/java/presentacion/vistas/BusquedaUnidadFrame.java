@@ -4,17 +4,35 @@
  */
 package presentacion.vistas;
 
+import DTO_negocio.UnidadFisicaDTO;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author BALAMRUSH
  */
 public class BusquedaUnidadFrame extends javax.swing.JFrame {
 
-    /**
-     * Creates new form BusquedaUnidadFrame
-     */
+    private List<UnidadFisicaDTO> unidadesMostradas = new ArrayList<>();
+
     public BusquedaUnidadFrame() {
         initComponents();
+    }
+
+    public void cargarUnidadesEnTabla(List<UnidadFisicaDTO> unidades) {
+        unidadesMostradas = unidades;
+        DefaultTableModel modelo = (DefaultTableModel) tablaUnidades.getModel();
+        modelo.setRowCount(0);
+        for (UnidadFisicaDTO u : unidades) {
+            modelo.addRow(new Object[]{
+                u.getNumeroEconomico(),
+                u.getModelo(),
+                u.getEstadoUnidad(),
+                u.getCantidadReportes()
+            });
+        }
     }
 
     /**

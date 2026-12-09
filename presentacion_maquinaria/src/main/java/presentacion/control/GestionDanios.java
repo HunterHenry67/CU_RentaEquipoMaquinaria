@@ -74,7 +74,7 @@ public class GestionDanios implements IGestionDanios{
 
     @Override
     public void abrirBusquedaUnidad() {
-       coordinador.mostrarBusquedaEquipo(subsistemaReporteDanio.buscarEquipoPorFiltro("", "", ""));
+       coordinador.mostrarBusquedaUnidad(subsistemaReporteDanio.buscarEquipoPorFiltro("", "", ""));
     }
 
     @Override
@@ -86,7 +86,7 @@ public class GestionDanios implements IGestionDanios{
             case "Estado" -> subsistemaReporteDanio.buscarEquipoPorFiltro("", "", valor);
             default -> subsistemaReporteDanio.buscarEquipoPorFiltro("", "", "");
         };
-        coordinador.mostrarBusquedaEquipo(encontradas);
+        coordinador.mostrarBusquedaUnidad(encontradas);
         if(encontradas.isEmpty()){
             coordinador.mostrarMensaje(Mensaje.UNIDAD_NO_ENCONTRADA);
         }

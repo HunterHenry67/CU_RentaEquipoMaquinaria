@@ -92,4 +92,8 @@ public class UnidadFisicaDTO implements java.io.Serializable {
     public void setCantidadReportes(int cantidadReportes) {
         this.cantidadReportes = cantidadReportes;
     }
+    
+    public int getCantidadReportes(){
+        return cantidadReportes;
+    }
 }
