@@ -7,7 +7,7 @@ import DTO_negocio.ResultadoSeleccionDTO;
 import DTO_negocio.TrabajoMantenimientoDTO;
 import DTO_negocio.UnidadFisicaDTO;
 import subsistemaRegistroMantenimiento.ISubsistemaRegistroMantenimiento;
-import subsistemaRegistroMantenimiento.NegocioException;
+import Excepciones.NegocioException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;

@@ -1,5 +1,6 @@
 package subsistemaRegistroMantenimiento;
 
+import Excepciones.NegocioException;
 import objetosNegocio.BO.DetalleDanioBO;
 import objetosNegocio.BO.IDetalleDanioBO;
 import objetosNegocio.BO.IMantenimientoBO;

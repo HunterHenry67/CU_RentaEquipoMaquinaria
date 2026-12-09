@@ -1,5 +1,6 @@
 package subsistemaRegistroMantenimiento;
 
+import Excepciones.NegocioException;
 import DTO_negocio.CondicionOperativaDTO;
 import DTO_negocio.DetalleDanioDTO;
 import DTO_negocio.MantenimientoDTO;
