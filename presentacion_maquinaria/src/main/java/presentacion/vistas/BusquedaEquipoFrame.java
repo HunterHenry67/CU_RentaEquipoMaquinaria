@@ -18,6 +18,7 @@ public class BusquedaEquipoFrame extends javax.swing.JFrame {
 
     private IContratacionRenta contratacionRenta;
 
+    // El catálogo se lo pasa el control con cargarEquiposEnTabla (la pantalla no consulta el almacén)
     public BusquedaEquipoFrame(IContratacionRenta contratacionRenta) {
         this.contratacionRenta = contratacionRenta;
         initComponents();
@@ -30,7 +31,7 @@ public class BusquedaEquipoFrame extends javax.swing.JFrame {
         mostrarEquipos(listaEquipos);
     }
 
-    
+    // Lo que encontró el control al buscar
     public void mostrarEquipos(List<EquipoDTO> listaEquipos) {
         DefaultTableModel modelo = (DefaultTableModel) tableEquipoCatalogo.getModel();
         modelo.setRowCount(0);
@@ -203,7 +204,7 @@ public class BusquedaEquipoFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnRegresarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegresarActionPerformed
-        // contratacionRenta.abrirSolicitudRenta();
+        contratacionRenta.abrirSolicitudRenta();
     }//GEN-LAST:event_btnRegresarActionPerformed
 
     private void btnRegistrarEquipoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarEquipoActionPerformed
@@ -215,7 +216,7 @@ public class BusquedaEquipoFrame extends javax.swing.JFrame {
             equipoSolicitado.setCantidad(1);
             ((DefaultTableModel) tableEquipoCatalogo.getModel()).removeRow(filaSeleccionada);
         }
-        // contratacionRenta.pasarDatosEquipoSolicitado(equipoSolicitado);
+        contratacionRenta.pasarDatosEquipoSolicitado(equipoSolicitado);
     }//GEN-LAST:event_btnRegistrarEquipoActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

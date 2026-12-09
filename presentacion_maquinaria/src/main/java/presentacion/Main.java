@@ -12,10 +12,31 @@ import presentacion.control.ContratacionRenta;
 import presentacion.control.CoordinadorAplicacion;
 import presentacion.control.IContratacionRenta;
 import subsistemaInicioSesion.SubsistemaInicioSesion;
+import presentacion.vistas.AnalisisRequerimientoFrame;
 import presentacion.vistas.BusquedaEquipoFrame;
+import presentacion.vistas.CalendarioUnidadFrame;
+import presentacion.vistas.CambiarPeriodoFrame;
+import presentacion.vistas.CondicionesContratacionFrame;
+import presentacion.vistas.CotizacionFrame;
+import presentacion.vistas.EquiposCompatiblesFrame;
+import presentacion.vistas.EvaluacionTecnicaFrame;
+import presentacion.vistas.IdentificacionClienteFrame;
 import presentacion.vistas.InicioSesionFrame;
 import presentacion.vistas.MenuPrincipalFrame;
-
+import presentacion.vistas.MotivoRechazoFrame;
+import presentacion.vistas.OrdenEntregaFrame;
+import presentacion.vistas.PropuestaPendienteFrame;
+import presentacion.vistas.PropuestaRentaFrame;
+import presentacion.vistas.RegistroClienteFrame;
+import presentacion.vistas.RequisitosRentaFrame;
+import presentacion.vistas.SeleccionAccesoriosFrame;
+import presentacion.vistas.SinEquipoCompatibleFrame;
+import presentacion.vistas.SolicitudDatosFaltantesFrame;
+import presentacion.vistas.SolicitudRentaFrame;
+import presentacion.vistas.UnidadMantenimientoFrame;
+import presentacion.vistas.UnidadOcupadaFrame;
+import presentacion.vistas.VerificacionCondicionFrame;
+import presentacion.vistas.VerificacionInventarioFrame;
 
 /**
  *
@@ -33,6 +54,7 @@ public class Main {
         });
     }
 
+   
     public static void prepararAspecto() {
         Locale.setDefault(Locale.forLanguageTag("es-MX"));
         try {
@@ -46,8 +68,30 @@ public class Main {
         ContratacionRenta control = new ContratacionRenta(subsistema, new SubsistemaInicioSesion());
         CoordinadorAplicacion coordinador = new CoordinadorAplicacion(
                 new InicioSesionFrame(control),
-                new MenuPrincipalFrame(control),               
-                new BusquedaEquipoFrame(control));                     
+                new MenuPrincipalFrame(control),
+                new IdentificacionClienteFrame(control),
+                new RegistroClienteFrame(control),
+                new BusquedaEquipoFrame(control),
+                new SolicitudRentaFrame(control),
+                new AnalisisRequerimientoFrame(control),
+                new SolicitudDatosFaltantesFrame(control),
+                new EquiposCompatiblesFrame(control),
+                new SinEquipoCompatibleFrame(control),
+                new SeleccionAccesoriosFrame(control),
+                new EvaluacionTecnicaFrame(control),
+                new CambiarPeriodoFrame(control),
+                new VerificacionInventarioFrame(control),
+                new UnidadMantenimientoFrame(control),
+                new UnidadOcupadaFrame(control),
+                new CalendarioUnidadFrame(control),
+                new CondicionesContratacionFrame(control),
+                new CotizacionFrame(control),
+                new RequisitosRentaFrame(control),
+                new PropuestaRentaFrame(control),
+                new PropuestaPendienteFrame(control),
+                new MotivoRechazoFrame(control),
+                new VerificacionCondicionFrame(control),
+                new OrdenEntregaFrame(control));
         control.setCoordinador(coordinador);
         return control;
     }
