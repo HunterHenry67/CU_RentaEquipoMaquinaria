@@ -57,6 +57,7 @@ public class GestionDanios implements IGestionDanios{
         String faltantes = ValidadorPresentacion.faltantesUsuario(usuario);
         if(!faltantes.isEmpty()){
             coordinador.mostrarAviso(Mensaje.FALTAN_DATOS_SESION, faltantes);
+            return;
         }
         usuarioActual = subsistemaInicioSesion.autenticarUsuario(usuario.getCorreo().trim(), usuario.getContrasenia().trim());
         if(usuarioActual == null){
@@ -69,6 +70,7 @@ public class GestionDanios implements IGestionDanios{
 
     @Override
     public void abrirMenuPrincipal() {
+        descartarReporteActual();
         coordinador.mostrarMenuPrincipal();
     }
 
@@ -101,16 +103,16 @@ public class GestionDanios implements IGestionDanios{
         descartarReporteActual();
         reporteActual = subsistemaReporteDanio.seleccionarUnidad(unidadSeleccionada.getIdUnidad());
         if(reporteActual == null){
-            coordinador.mostrarAviso(Mensaje.RFC_INVALIDO);
+            coordinador.mostrarAviso(Mensaje.REPORTE_NO_ENCONTRADO);
             return;
         }
-        coordinador.mostrarRegistroDetalleDanio();
+        coordinador.mostrarRegistrarReporteDanio(reporteActual);
     }
 
     @Override
     public void registrarDetalleDanio(DetalleDanioDTO detalle) {
         if(detalle == null || detalle.getIdDetalleDannio() == null){
-            coordinador.mostrarAviso(Mensaje.RFC_INVALIDO);
+            coordinador.mostrarAviso(Mensaje.DETALLE_INCOMPLETO);
             return;
         }
         try{
@@ -119,8 +121,7 @@ public class GestionDanios implements IGestionDanios{
             coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
             return;
         }
-        reporteActual = null;
-        coordinador.mostrarMensaje(Mensaje.RFC_INVALIDO);
+        coordinador.mostrarMensaje(Mensaje.DETALLE_REGISTRADO);
         coordinador.mostrarRegistrarReporteDanio(reporteActual);
     }
 

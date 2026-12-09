@@ -21,6 +21,7 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
 
     private final InicioSesionFrame inicioSesionFrame;
     private final MenuPrincipalFrame menuPrincipalFrame;  
+    private final BusquedaEquipoFrame busquedaEquipoFrame;
     private final BusquedaUnidadFrame busquedaUnidadFrame;  
     private final RegistrarReporteDanioFrame reporteDanioFrame;
     private final RegistroDetalleDanioFrame detalleDanio;
@@ -33,7 +34,8 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
         UIManager.put("OptionPane.okButtonText", "Aceptar");
         UIManager.put("OptionPane.cancelButtonText", "Cancelar");
         inicioSesionFrame = ventana(InicioSesionFrame.class);
-        menuPrincipalFrame = ventana(MenuPrincipalFrame.class);    
+        menuPrincipalFrame = ventana(MenuPrincipalFrame.class);  
+        busquedaEquipoFrame = ventana(BusquedaEquipoFrame.class);
         busquedaUnidadFrame = ventana(BusquedaUnidadFrame.class);    
         reporteDanioFrame = ventana(RegistrarReporteDanioFrame.class);
         detalleDanio = ventana(RegistroDetalleDanioFrame.class);
@@ -70,8 +72,7 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
     }  
 
     @Override
-    public void mostrarRegistroDetalleDanio() {
-        
+    public void mostrarRegistroDetalleDanio() {      
         mostrar(detalleDanio);
     }
 
@@ -110,8 +111,10 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
         mostrar(reporteDanioFrame);
     }
 
- 
-    
-
-    
+    @Override
+    public void mostrarBusquedaEquipo(List<EquipoDTO> catalogo) {
+        busquedaEquipoFrame.mostrarEquipos(catalogo);
+        mostrar(busquedaEquipoFrame);
+    }
+   
 }

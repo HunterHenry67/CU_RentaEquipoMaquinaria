@@ -16,6 +16,8 @@ public interface ICoordinadorAplicacion {
     public abstract void mostrarInicioSesion();
 
     public abstract void mostrarMenuPrincipal();
+
+    public abstract void mostrarBusquedaEquipo(List<EquipoDTO> catalogo);
     
     public abstract void mostrarRegistrarReporteDanio(ReporteDanioDTO reporte);
     

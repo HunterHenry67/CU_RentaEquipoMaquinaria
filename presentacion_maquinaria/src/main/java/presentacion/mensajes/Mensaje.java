@@ -90,7 +90,10 @@ public enum Mensaje {
     REPORTE_SIN_DETALLES("Reporte Sin Detalles.", "Favor de añadir al menos 1 detalles en el reporte para registrarlo."),
     REPORTE_REGISTRADO("Reporte Registrado Correctamente", "El Reporte ha sido Registrado Correctamente."),
     ERROR_REGISTRO_REPORTE("Error al Registrar el Reporte", "Ocurrió un error al registrar el reporte."),
-    CANCELAR_REPORTE("Cancelación de Reporte", "¿Realmente desea cancelar el reporte?");
+    CANCELAR_REPORTE("Cancelación de Reporte", "¿Realmente desea cancelar el reporte?"),
+    REPORTE_NO_ENCONTRADO("Reporte No Encontrado", "EL reporte no ha sido encontrado."),
+    DETALLE_INCOMPLETO("Detalle Incimmpleto", "El detalle que a registrar se encuentra incompleto."),
+    DETALLE_REGISTRADO("Detalle Registrado", "El detalle ha sido registrado correctamente.");
     
     private final String titulo;
     private final String texto;
