@@ -109,6 +109,11 @@ public class UnidadFisicaBO implements IUnidadFisicaBO {
         if (unidad == null || estado == null) {
             return false;
         }
+        for (int i = unidad.getOcupaciones().size() - 1; i >= 0; i--) {
+            if ("Mantenimiento por daño".equals(unidad.getOcupaciones().get(i).getMotivoOcupacion())) {
+                unidad.getOcupaciones().remove(i);
+            }
+        }
         unidad.setEstadoUnidad(estado);
         if (estado.startsWith("En mantenimiento")) {
             OcupacionUnidadEntidad m = new OcupacionUnidadEntidad();
