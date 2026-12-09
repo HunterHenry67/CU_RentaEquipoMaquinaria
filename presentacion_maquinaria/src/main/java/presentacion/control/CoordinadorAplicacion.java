@@ -365,11 +365,13 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
 
     @Override
     public void mostrarRegistrarReporteDanio(ReporteDanioDTO reporte) {
+        registrarReporteFrame.mostrarReporte(reporte);
         mostrar(registrarReporteFrame);
     }
 
     @Override
     public void mostrarRegistroDetalleDanio() {
+        registrarDanioFrame.limpiar();
         mostrar(registrarDanioFrame);
     }
 }

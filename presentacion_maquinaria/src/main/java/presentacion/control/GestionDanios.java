@@ -50,7 +50,9 @@ public class GestionDanios implements IGestionDanios{
 
     @Override
     public void abrirBusquedaUnidad() {
-       coordinador.mostrarBusquedaUnidad(subsistemaReporteDanio.buscarEquipoPorFiltro("", "", ""));
+       List<UnidadFisicaDTO> todas = subsistemaReporteDanio.buscarEquipoPorFiltro("", "", "");
+    System.out.println("Unidades encontradas: " + todas.size());
+    coordinador.mostrarBusquedaUnidad(todas);
     }
 
     @Override
@@ -101,7 +103,7 @@ public class GestionDanios implements IGestionDanios{
 
     @Override
     public void registrarReporteDanio(String estado) {
-        if(reporteActual.getDetalles().isEmpty() || !ValidadorPresentacion.textoVacio(estado)){
+        if(reporteActual.getDetalles().isEmpty() || ValidadorPresentacion.textoVacio(estado)){
             coordinador.mostrarAviso(Mensaje.REPORTE_SIN_DETALLES);
             return;
         }
@@ -115,7 +117,6 @@ public class GestionDanios implements IGestionDanios{
             coordinador.mostrarAviso(Mensaje.ERROR_NEGOCIO, ex.getMessage());
             return;
         }
-        reporteActual = null;
         coordinador.mostrarMensaje(Mensaje.REPORTE_REGISTRADO);
         coordinador.mostrarMenuPrincipal();
     }

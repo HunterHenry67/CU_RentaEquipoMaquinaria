@@ -42,7 +42,7 @@ public class GestorReporteDanio {
         if(reporte == null){
             throw new NegocioException("El reporte no existe.");
         }
-        if(validarDetalle(detallDanio)){
+        if(!validarDetalle(detallDanio)){
             throw new NegocioException("El detalle está incompleto.");
         }
         DetalleDanioDTO nuevoDetalle = new DetalleDanioDTO();

@@ -71,7 +71,7 @@ public class GestorUnidades {
     }
 
     private boolean coincideEstado(String dato, String filtro) {
-        return textoVacio(dato) || "todos".equals(sinAcentos(filtro)) || sinAcentos(dato).equals(sinAcentos(filtro));
+        return textoVacio(filtro) || "todos".equals(sinAcentos(filtro)) || sinAcentos(dato).equals(sinAcentos(filtro));
     }
 
 }
