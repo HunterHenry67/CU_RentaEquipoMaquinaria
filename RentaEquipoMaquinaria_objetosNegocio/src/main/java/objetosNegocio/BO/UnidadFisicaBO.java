@@ -24,7 +24,6 @@ public class UnidadFisicaBO implements IUnidadFisicaBO {
         this.almacen = AlmacenTemporal.getInstance();
     }
 
-   
     @Override
     public List<UnidadFisicaDTO> buscarUnidadesDisponibles(Long idEquipo, PeriodoSolicitadoDTO periodo) {
         List<UnidadFisicaDTO> disponibles = new ArrayList<>();
@@ -87,5 +86,11 @@ public class UnidadFisicaBO implements IUnidadFisicaBO {
 
     private boolean cruza(LocalDate inicio, LocalDate fin, LocalDate desde, LocalDate hasta) {
         return inicio != null && fin != null && !inicio.isAfter(hasta) && !fin.isBefore(desde);
+    }
+
+    @Override
+    public List<UnidadFisicaDTO> obtenerUnidadesDeEquipo(Long idEquipo) {
+
+        return UnidadFisicaMapper.aDTOLista(almacen.obtenerUnidadesDeEquipo(idEquipo));
     }
 }
