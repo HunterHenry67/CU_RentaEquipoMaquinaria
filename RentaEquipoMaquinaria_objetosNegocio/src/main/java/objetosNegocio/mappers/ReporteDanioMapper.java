@@ -25,7 +25,7 @@ public class ReporteDanioMapper {
             return null;
         }
         ReporteDanioEntidad entidad = new ReporteDanioEntidad();
-        entidad.setIdRegistroDanio(dto.getUnidad().getIdUnidad());
+        entidad.setIdUnidad(dto.getUnidad().getIdUnidad());
         entidad.setEstado(dto.getEstado());
         entidad.setFechaRegistro(LocalDate.now());
         for(DetalleDanioDTO detalle : dto.getDetalles()){

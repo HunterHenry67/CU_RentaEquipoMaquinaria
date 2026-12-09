@@ -36,6 +36,7 @@ public class GestorUnidades {
         }
         for (UnidadFisicaDTO u : unidades) {
             if (coincide(u.getNumeroEconomico(), unidad) && coincide(u.getModelo(), modelo) && coincideEstado(u.getEstadoUnidad(), estado)) {
+                u.setCantidadReportes(reporteDanioBO.contarPorUnidad(u.getIdUnidad()));
                 filtradas.add(u);
             }
         }
@@ -48,7 +49,7 @@ public class GestorUnidades {
         } 
         for(UnidadFisicaDTO u: unidadBO.obtenerUnidades()){
             if(idUnidad.equals(u.getIdUnidad())){
-                u.setCantidadReportes(reporteDanioBO.contarPorUnidad(idUnidad));
+                u.setCantidadReportes(reporteDanioBO.contarPorUnidad(u.getIdUnidad()));
                 return u;
             }
         }
