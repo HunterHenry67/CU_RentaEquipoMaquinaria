@@ -12,10 +12,18 @@ import objetosNegocio.mappers.DetalleDanioMapper;
  */
 public class DetalleDanioBO implements IDetalleDanioBO {
 
+    private static DetalleDanioBO instance;
     private final IAlmacenTemporal almacen;
 
-    public DetalleDanioBO() {
+    private DetalleDanioBO() {
         this.almacen = AlmacenTemporal.getInstance();
+    }
+
+    public static IDetalleDanioBO getInstance() {
+        if (instance == null) {
+            instance = new DetalleDanioBO();
+        }
+        return instance;
     }
 
     @Override

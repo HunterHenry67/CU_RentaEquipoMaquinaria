@@ -24,7 +24,7 @@ class GestorUnidades {
     private final IEquipoBO equipoBO = EquipoBO.getInstance();
     private final IUnidadFisicaBO unidadFisicaBO = UnidadFisicaBO.getInstance();
     private final IOcupacionUnidadBO ocupacionUnidadBO = OcupacionUnidadBO.getInstance();
-    private final IDetalleDanioBO detalleDanioBO = new DetalleDanioBO();
+    private final IDetalleDanioBO detalleDanioBO = DetalleDanioBO.getInstance();
 
     List<UnidadFisicaDTO> buscarUnidades(String estado, String nombreEquipo) {
         List<EquipoDTO> equipos = equipoBO.buscarEquiposPorNombre(nombreEquipo);

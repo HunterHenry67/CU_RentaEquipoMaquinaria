@@ -28,9 +28,9 @@ class GestorMantenimiento {
     private static final String ATENDIDO = "Atendido";
 
     private final Map<Long, MantenimientoDTO> mantenimientosTemporales = new HashMap<>();
-    private final IMantenimientoBO mantenimientoBO = new MantenimientoBO();
-    private final ITrabajoMantenimientoBO trabajoMantenimientoBO = new TrabajoMantenimientoBO();
-    private final IDetalleDanioBO detalleDanioBO = new DetalleDanioBO();
+    private final IMantenimientoBO mantenimientoBO = MantenimientoBO.getInstance();
+    private final ITrabajoMantenimientoBO trabajoMantenimientoBO = TrabajoMantenimientoBO.getInstance();
+    private final IDetalleDanioBO detalleDanioBO = DetalleDanioBO.getInstance();
     private final IUnidadFisicaBO unidadFisicaBO = UnidadFisicaBO.getInstance();
 
     MantenimientoDTO abrirMantenimiento(MantenimientoDTO mantenimiento) throws NegocioException {

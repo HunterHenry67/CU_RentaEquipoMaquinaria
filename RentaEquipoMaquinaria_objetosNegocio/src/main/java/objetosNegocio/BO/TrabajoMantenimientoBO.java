@@ -10,10 +10,18 @@ import objetosNegocio.mappers.TrabajoMantenimientoMapper;
  */
 public class TrabajoMantenimientoBO implements ITrabajoMantenimientoBO {
 
+    private static TrabajoMantenimientoBO instance;
     private final IAlmacenTemporal almacen;
 
-    public TrabajoMantenimientoBO() {
+    private TrabajoMantenimientoBO() {
         this.almacen = AlmacenTemporal.getInstance();
+    }
+
+    public static ITrabajoMantenimientoBO getInstance() {
+        if (instance == null) {
+            instance = new TrabajoMantenimientoBO();
+        }
+        return instance;
     }
 
     @Override
