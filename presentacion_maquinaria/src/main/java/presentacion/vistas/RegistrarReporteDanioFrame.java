@@ -28,7 +28,7 @@ public class RegistrarReporteDanioFrame extends javax.swing.JFrame {
 
     public void mostrarReporte(ReporteDanioDTO reporte) {
         UnidadFisicaDTO unidad = reporte.getUnidad();
-        lblEquipoSeleccionado.setText(unidad.getModelo());
+        lblEquipoSeleccionado.setText("Unidad Seleccionada: " + unidad.getModelo());
         DefaultTableModel modelo = (DefaultTableModel) jTable1.getModel();
         modelo.setRowCount(0);
         for (DetalleDanioDTO d : reporte.getDetalles()) {
