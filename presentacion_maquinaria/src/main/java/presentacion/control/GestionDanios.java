@@ -10,6 +10,7 @@ import DTO_negocio.UnidadFisicaDTO;
 import DTO_negocio.UsuarioDTO;
 import Excepciones.NegocioException;
 import GestionarReporteDanios.IGestionarReporteDanio;
+import java.util.List;
 import presentacion.mensajes.Mensaje;
 import subsistemaInicioSesion.ISubsistemaInicioSesion;
 
@@ -20,14 +21,14 @@ import subsistemaInicioSesion.ISubsistemaInicioSesion;
 public class GestionDanios implements IGestionDanios{
 
     private final IGestionarReporteDanio subsistemaReporteDanio;
-    private final ISubsistemaInicioSesion susbsistemaInicioSesion;
+    private final ISubsistemaInicioSesion subsistemaInicioSesion;
     private ICoordinadorAplicacion coordinador;
-    private UsuarioDTO usarioActual;
+    private UsuarioDTO usuarioActual;
     private ReporteDanioDTO reporteActual;
     
     public GestionDanios(IGestionarReporteDanio subsistemaReporteDanio, ISubsistemaInicioSesion subsistemaInicioSesion){
         this.subsistemaReporteDanio = subsistemaReporteDanio;
-        this.susbsistemaInicioSesion = subsistemaInicioSesion;
+        this.subsistemaInicioSesion = subsistemaInicioSesion;
     }
     
     public void setCoordinador(ICoordinadorAplicacion coordinador){
@@ -46,14 +47,24 @@ public class GestionDanios implements IGestionDanios{
 
     @Override
     public void abrirIniciarSesion() {
-        usarioActual = null;
+        usuarioActual = null;
         reporteActual = null;
         coordinador.mostrarInicioSesion();
     }
 
     @Override
     public void pasarDatosUsuario(UsuarioDTO usuario) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        String faltantes = ValidadorPresentacion.faltantesUsuario(usuario);
+        if(!faltantes.isEmpty()){
+            coordinador.mostrarAviso(Mensaje.FALTAN_DATOS_SESION, faltantes);
+        }
+        usuarioActual = subsistemaInicioSesion.autenticarUsuario(usuario.getCorreo().trim(), usuario.getContrasenia().trim());
+        if(usuarioActual == null){
+            coordinador.mostrarMensaje(Mensaje.CREDENCIALES_INCORRECTAS);
+            return;
+        }
+        coordinador.mostrarMensaje(Mensaje.SESION_INICIADA);
+        abrirMenuPrincipal();
     }
 
     @Override
@@ -68,7 +79,17 @@ public class GestionDanios implements IGestionDanios{
 
     @Override
     public void buscarUnidades(String filtro, String texto) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        String valor = ValidadorPresentacion.textoVacio(texto) ? "": texto.trim();
+        List<UnidadFisicaDTO> encontradas = switch (filtro == null ? "": filtro){
+            case "Unidad" -> subsistemaReporteDanio.buscarEquipoPorFiltro(valor, "", "");
+            case "Modelo" -> subsistemaReporteDanio.buscarEquipoPorFiltro("", valor, "");
+            case "Estado" -> subsistemaReporteDanio.buscarEquipoPorFiltro("", "", valor);
+            default -> subsistemaReporteDanio.buscarEquipoPorFiltro("", "", "");
+        };
+        coordinador.mostrarBusquedaEquipo(encontradas);
+        if(encontradas.isEmpty()){
+            coordinador.mostrarMensaje(Mensaje.UNIDAD_NO_ENCONTRADA);
+        }
     }
 
     @Override

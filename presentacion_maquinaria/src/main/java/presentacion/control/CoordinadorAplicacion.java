@@ -5,7 +5,9 @@ import java.util.List;
 import javax.swing.JFrame;
 import javax.swing.UIManager;
 import DTO_negocio.EquipoDTO;
+import DTO_negocio.ReporteDanioDTO;
 import DTO_negocio.UnidadFisicaDTO;
+import javax.swing.table.DefaultTableModel;
 import presentacion.mensajes.Mensaje;
 import presentacion.vistas.BusquedaEquipoFrame;
 import presentacion.vistas.InicioSesionFrame;
@@ -108,6 +110,14 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
         }
         return null;
     }
+
+    @Override
+    public void mostrarBusquedaUnidad(List<UnidadFisicaDTO> unidades) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
+ 
+    
 
     
 }

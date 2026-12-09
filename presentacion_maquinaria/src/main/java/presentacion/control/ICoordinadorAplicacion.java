@@ -1,6 +1,5 @@
 package presentacion.control;
 
-import DTO_negocio.DetalleDanioDTO;
 import java.util.List;
 import DTO_negocio.EquipoDTO;
 import DTO_negocio.ReporteDanioDTO;
@@ -31,4 +30,6 @@ public interface ICoordinadorAplicacion {
 
     // Pregunta sí o no sobre la ventana visible; regresa true si el usuario dijo que sí
     public abstract boolean confirmar(Mensaje mensaje);
+    
+    public void mostrarBusquedaUnidad(List<UnidadFisicaDTO> unidades);
 }
