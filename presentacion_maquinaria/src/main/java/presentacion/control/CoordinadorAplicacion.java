@@ -40,14 +40,17 @@ import presentacion.vistas.UnidadOcupadaFrame;
 import presentacion.vistas.VerificacionCondicionFrame;
 import presentacion.vistas.VerificacionInventarioFrame;
 import presentacion.vistas.Ventanas;
+import presentacion.vistas.SeleccionUnidadFrame;
 
 /**
- * Coordinador de Aplicación. Guarda las ventanas (se crean una sola vez, así cada una conserva lo
- * que se capturó cuando se regresa a ella), les pasa los DTO que deben mostrar y deja visible solo
- * la que toca. No valida, no usa el almacén temporal y no conoce al Control de Aplicación.
+ * Coordinador de Aplicación. Guarda las ventanas (se crean una sola vez, así
+ * cada una conserva lo que se capturó cuando se regresa a ella), les pasa los
+ * DTO que deben mostrar y deja visible solo la que toca. No valida, no usa el
+ * almacén temporal y no conoce al Control de Aplicación.
  */
 public class CoordinadorAplicacion implements ICoordinadorAplicacion {
 
+    private final SeleccionUnidadFrame seleccionUnidadFrame;
     private final InicioSesionFrame inicioSesionFrame;
     private final MenuPrincipalFrame menuPrincipalFrame;
     private final IdentificacionClienteFrame identificacionClienteFrame;
@@ -76,8 +79,11 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
     private final JFrame[] ventanas;
 
     /**
-     * Recibe las ventanas ya creadas (las crea Main, cada una con el Control de Aplicación) y solo
-     * guarda sus referencias: el coordinador no conoce al control ni al almacén temporal.
+     * Recibe las ventanas ya creadas (las crea Main, cada una con el Control de
+     * Aplicación) y solo guarda sus referencias: el coordinador no conoce al
+     * control ni al almacén temporal.
+     *
+     * @param ventanas
      */
     public CoordinadorAplicacion(JFrame... ventanas) {
         this.ventanas = ventanas;
@@ -86,6 +92,7 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
         UIManager.put("OptionPane.noButtonText", "No");
         UIManager.put("OptionPane.okButtonText", "Aceptar");
         UIManager.put("OptionPane.cancelButtonText", "Cancelar");
+        seleccionUnidadFrame = ventana(SeleccionUnidadFrame.class);
         inicioSesionFrame = ventana(InicioSesionFrame.class);
         menuPrincipalFrame = ventana(MenuPrincipalFrame.class);
         identificacionClienteFrame = ventana(IdentificacionClienteFrame.class);
@@ -348,8 +355,11 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
     }
 
     @Override
-    public void mostrarSeleccionUnidad() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    public void mostrarSeleccionUnidad(List<EquipoDTO> equipos) {
+
+        seleccionUnidadFrame.cargarEquipos(equipos);
+
+        mostrar(seleccionUnidadFrame);
     }
 
     @Override

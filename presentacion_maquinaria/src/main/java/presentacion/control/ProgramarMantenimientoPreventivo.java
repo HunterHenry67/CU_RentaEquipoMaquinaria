@@ -4,6 +4,9 @@
  */
 package presentacion.control;
 
+import DTO_negocio.EquipoDTO;
+import java.util.List;
+
 /**
  *
  * @author alexg
@@ -26,7 +29,8 @@ public class ProgramarMantenimientoPreventivo implements IProgramarMantenimiento
 
     @Override
     public void abrirSeleccionUnidad() {
-        coordinador.mostrarSeleccionUnidad();
+        List<EquipoDTO> equipos = null;
+        coordinador.mostrarSeleccionUnidad(equipos);
     }
 
     @Override

@@ -37,6 +37,8 @@ import presentacion.vistas.UnidadMantenimientoFrame;
 import presentacion.vistas.UnidadOcupadaFrame;
 import presentacion.vistas.VerificacionCondicionFrame;
 import presentacion.vistas.VerificacionInventarioFrame;
+import presentacion.control.ProgramarMantenimientoPreventivo;
+import presentacion.vistas.SeleccionUnidadFrame;
 
 /**
  *
@@ -48,13 +50,12 @@ public class Main {
      * @param args the command line arguments
      */
     public static void main(String[] args) {
-        java.awt.EventQueue.invokeLater(() -> {     
+        java.awt.EventQueue.invokeLater(() -> {
             prepararAspecto();
             iniciar().abrirIniciarSesion();
         });
     }
 
-   
     public static void prepararAspecto() {
         Locale.setDefault(Locale.forLanguageTag("es-MX"));
         try {
@@ -63,12 +64,14 @@ public class Main {
             System.err.println("No se pudo cambiar el aspecto: " + ex.getMessage());
         }
     }
+
     public static IContratacionRenta iniciar() {
         IAdminContratacionRenta subsistema = new AdminContratacionRenta();
         ContratacionRenta control = new ContratacionRenta(subsistema, new SubsistemaInicioSesion());
+        ProgramarMantenimientoPreventivo controlMantenimiento = new ProgramarMantenimientoPreventivo();
         CoordinadorAplicacion coordinador = new CoordinadorAplicacion(
                 new InicioSesionFrame(control),
-                new MenuPrincipalFrame(control),
+                new MenuPrincipalFrame(control, controlMantenimiento),
                 new IdentificacionClienteFrame(control),
                 new RegistroClienteFrame(control),
                 new BusquedaEquipoFrame(control),
@@ -91,8 +94,10 @@ public class Main {
                 new PropuestaPendienteFrame(control),
                 new MotivoRechazoFrame(control),
                 new VerificacionCondicionFrame(control),
-                new OrdenEntregaFrame(control));
+                new OrdenEntregaFrame(control),
+                new SeleccionUnidadFrame(controlMantenimiento));
         control.setCoordinador(coordinador);
+        controlMantenimiento.setCoordinador(coordinador);
         return control;
     }
 

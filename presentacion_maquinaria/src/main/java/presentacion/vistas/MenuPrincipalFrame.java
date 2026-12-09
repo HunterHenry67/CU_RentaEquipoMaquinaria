@@ -5,6 +5,7 @@
 package presentacion.vistas;
 
 import presentacion.control.IContratacionRenta;
+import presentacion.control.IProgramarMantenimientoPreventivo;
 
 /**
  *
@@ -13,9 +14,11 @@ import presentacion.control.IContratacionRenta;
 public class MenuPrincipalFrame extends javax.swing.JFrame {
 
     private IContratacionRenta contratacionRenta;
+    private IProgramarMantenimientoPreventivo programarMantenimiento;
 
-    public MenuPrincipalFrame(IContratacionRenta contratacionRenta) {
+    public MenuPrincipalFrame(IContratacionRenta contratacionRenta, IProgramarMantenimientoPreventivo programarMantenimiento) {
         this.contratacionRenta = contratacionRenta;
+        this.programarMantenimiento = programarMantenimiento;
         initComponents();
         this.setLocationRelativeTo(null);
     }
@@ -202,7 +205,7 @@ public class MenuPrincipalFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnConsultarFolioActionPerformed
 
     private void btnProgramarMantenimientoPreventivoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProgramarMantenimientoPreventivoActionPerformed
-        javax.swing.JOptionPane.showMessageDialog(this, "Programar mantenimiento preventivo");
+        programarMantenimiento.abrirSeleccionUnidad();
     }//GEN-LAST:event_btnProgramarMantenimientoPreventivoActionPerformed
 
     // El menú siempre abre con el campo del folio vacío

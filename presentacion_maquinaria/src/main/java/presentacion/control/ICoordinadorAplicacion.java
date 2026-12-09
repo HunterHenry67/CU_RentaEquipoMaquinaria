@@ -95,7 +95,7 @@ public interface ICoordinadorAplicacion {
     // Pregunta sí o no sobre la ventana visible; regresa true si el usuario dijo que sí
     public abstract boolean confirmar(Mensaje mensaje);
 
-    void mostrarSeleccionUnidad();
+    void mostrarSeleccionUnidad(List<EquipoDTO> equipos);
 
     void mostrarSeleccionPeriodo();
 
