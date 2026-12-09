@@ -38,7 +38,11 @@ public class GestionarReporteDanios implements IGestionarReporteDanio {
 
     @Override
     public boolean registrarReporteDanio(ReporteDanioDTO reporteDanio) throws NegocioException {
-        return gestorReporteDanios.registrarReporte(reporteDanio);
+        boolean registrado = gestorReporteDanios.registrarReporte(reporteDanio);
+        if(registrado && reporteDanio.getUnidad() != null){
+            gestorUnidades.cambiarEstado(reporteDanio.getUnidad().getIdUnidad(), reporteDanio.getEstado());
+        }
+        return registrado;
     }
 
     @Override

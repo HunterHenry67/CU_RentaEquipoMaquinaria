@@ -102,4 +102,23 @@ public class UnidadFisicaBO implements IUnidadFisicaBO {
         }
         return todas;
     }
+
+    @Override
+    public boolean cambiarEstado(Long idUnidad, String estado) {
+        UnidadFisicaEntidad unidad = almacen.buscarUnidadPorId(idUnidad);
+        if (unidad == null || estado == null) {
+            return false;
+        }
+        unidad.setEstadoUnidad(estado);
+        if (estado.startsWith("En mantenimiento")) {
+            OcupacionUnidadEntidad m = new OcupacionUnidadEntidad();
+            m.setFechaInicio(LocalDate.now());
+            m.setFechaFin(LocalDate.now().plusYears(1));
+            m.setMotivoOcupacion("Mantenimiento por daño");
+            m.setEstadoOcupacion("En curso");
+            unidad.getOcupaciones().add(m);
+        }
+        almacen.actualizarUnidad(unidad);
+        return true;
+    }
 }

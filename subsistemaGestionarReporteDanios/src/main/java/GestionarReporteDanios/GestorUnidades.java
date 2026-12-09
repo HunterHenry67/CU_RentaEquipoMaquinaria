@@ -55,6 +55,11 @@ public class GestorUnidades {
         return null;
     }
 
+    boolean cambiarEstado(Long idUnidad, String estado) {
+        return unidadBO.cambiarEstado(idUnidad, estado);
+    }
+
+    
     private boolean textoVacio(String texto) {
         return texto == null || texto.isBlank();
     }
