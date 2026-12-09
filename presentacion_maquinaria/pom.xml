@@ -28,7 +28,7 @@
         </dependency>
         <dependency>
             <groupId>${project.groupId}</groupId>
-            <artifactId>negocios_subsistemaRegistroMantenimiento</artifactId>
+            <artifactId>subsistemaRegistroMantenimiento</artifactId>
             <version>${project.version}</version>
         </dependency>
     </dependencies>
