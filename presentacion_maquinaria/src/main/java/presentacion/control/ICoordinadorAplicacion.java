@@ -14,9 +14,9 @@ import DTO_negocio.UnidadFisicaDTO;
 import presentacion.mensajes.Mensaje;
 
 /**
- * Coordinador de Aplicación: administra las ventanas. Muestra, oculta y actualiza cada pantalla
- * con los DTO que le da el Control de Aplicación. No valida, no consulta el almacén temporal y
- * no sabe nada del negocio.
+ * Coordinador de Aplicación: administra las ventanas. Muestra, oculta y
+ * actualiza cada pantalla con los DTO que le da el Control de Aplicación. No
+ * valida, no consulta el almacén temporal y no sabe nada del negocio.
  */
 public interface ICoordinadorAplicacion {
 
@@ -94,4 +94,10 @@ public interface ICoordinadorAplicacion {
 
     // Pregunta sí o no sobre la ventana visible; regresa true si el usuario dijo que sí
     public abstract boolean confirmar(Mensaje mensaje);
+
+    void mostrarSeleccionUnidad();
+
+    void mostrarSeleccionPeriodo();
+
+    void mostrarResumenMantenimiento();
 }
