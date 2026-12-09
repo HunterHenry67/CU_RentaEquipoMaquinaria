@@ -4,12 +4,14 @@
  */
 package presentacion;
 
+import GestionarReporteDanios.GestionarReporteDanios;
 import admContratacionRenta.AdminContratacionRenta;
 import admContratacionRenta.IAdminContratacionRenta;
 import java.util.Locale;
 import javax.swing.UIManager;
 import presentacion.control.ContratacionRenta;
 import presentacion.control.CoordinadorAplicacion;
+import presentacion.control.GestionDanios;
 import presentacion.control.IContratacionRenta;
 import subsistemaInicioSesion.SubsistemaInicioSesion;
 import presentacion.vistas.AnalisisRequerimientoFrame;
@@ -66,6 +68,7 @@ public class Main {
     public static IContratacionRenta iniciar() {
         IAdminContratacionRenta subsistema = new AdminContratacionRenta();
         ContratacionRenta control = new ContratacionRenta(subsistema, new SubsistemaInicioSesion());
+        GestionDanios danios = new GestionDanios(new GestionarReporteDanios(), new SubsistemaInicioSesion());
         CoordinadorAplicacion coordinador = new CoordinadorAplicacion(
                 new InicioSesionFrame(control),
                 new MenuPrincipalFrame(control),
@@ -91,9 +94,14 @@ public class Main {
                 new PropuestaPendienteFrame(control),
                 new MotivoRechazoFrame(control),
                 new VerificacionCondicionFrame(control),
-                new OrdenEntregaFrame(control));
-        control.setCoordinador(coordinador);
+                new OrdenEntregaFrame(control)),
+                new BusquedaUnidadFrame(danios),
+                new RegistrarReporteDanioFrame(danios),
+                new RegistroDetalleDanioFrame(danios));
+        control.setCoordinador(coordinador);     
         return control;
     }
+    
+    
 
 }

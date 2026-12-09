@@ -46,29 +46,6 @@ public class GestionDanios implements IGestionDanios{
     }
 
     @Override
-    public void abrirIniciarSesion() {
-        usuarioActual = null;
-        reporteActual = null;
-        coordinador.mostrarInicioSesion();
-    }
-
-    @Override
-    public void pasarDatosUsuario(UsuarioDTO usuario) {
-        String faltantes = ValidadorPresentacion.faltantesUsuario(usuario);
-        if(!faltantes.isEmpty()){
-            coordinador.mostrarAviso(Mensaje.FALTAN_DATOS_SESION, faltantes);
-            return;
-        }
-        usuarioActual = subsistemaInicioSesion.autenticarUsuario(usuario.getCorreo().trim(), usuario.getContrasenia().trim());
-        if(usuarioActual == null){
-            coordinador.mostrarMensaje(Mensaje.CREDENCIALES_INCORRECTAS);
-            return;
-        }
-        coordinador.mostrarMensaje(Mensaje.SESION_INICIADA);
-        abrirMenuPrincipal();
-    }
-
-    @Override
     public void abrirMenuPrincipal() {
         descartarReporteActual();
         coordinador.mostrarMenuPrincipal();

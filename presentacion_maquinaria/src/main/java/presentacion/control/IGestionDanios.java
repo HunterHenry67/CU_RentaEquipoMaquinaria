@@ -15,10 +15,6 @@ import DTO_negocio.UsuarioDTO;
  */
 public interface IGestionDanios {
     
-    public abstract void abrirIniciarSesion();
-    
-    public void pasarDatosUsuario(UsuarioDTO usuario);
-    
     public void abrirMenuPrincipal();
     
     public void abrirBusquedaUnidad();

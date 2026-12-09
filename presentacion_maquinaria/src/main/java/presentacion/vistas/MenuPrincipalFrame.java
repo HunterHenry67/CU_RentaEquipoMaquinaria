@@ -5,6 +5,7 @@
 package presentacion.vistas;
 
 import presentacion.control.IContratacionRenta;
+import presentacion.control.IGestionDanios;
 
 /**
  *
@@ -13,9 +14,11 @@ import presentacion.control.IContratacionRenta;
 public class MenuPrincipalFrame extends javax.swing.JFrame {
 
     private IContratacionRenta contratacionRenta;
+    private IGestionDanios gestionDanios;
     
-    public MenuPrincipalFrame(IContratacionRenta contratacionRenta) {
+    public MenuPrincipalFrame(IContratacionRenta contratacionRenta, IGestionDanios gestionDanios) {
         this.contratacionRenta = contratacionRenta;
+        this.gestionDanios = gestionDanios;
         initComponents();
         this.setLocationRelativeTo(null);
     }
@@ -37,10 +40,11 @@ public class MenuPrincipalFrame extends javax.swing.JFrame {
         jLabel3 = new javax.swing.JLabel();
         txtFieldFolio = new javax.swing.JTextField();
         btnConsultarFolio = new javax.swing.JButton();
+        btnReporteDanio = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setTitle("Menú Principal");
         setResizable(false);
+        setTitle("Menú Principal");
 
         panelFondo.setBackground(new java.awt.Color(217, 217, 217));
 
@@ -49,12 +53,11 @@ public class MenuPrincipalFrame extends javax.swing.JFrame {
         jLabel1.setText("Menú Principal");
 
         btnContratacionEquipo.setBackground(new java.awt.Color(44, 44, 44));
-        btnContratacionEquipo.setBorderPainted(false);
-        btnContratacionEquipo.setFocusPainted(false);
         btnContratacionEquipo.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         btnContratacionEquipo.setForeground(new java.awt.Color(255, 255, 255));
-        btnContratacionEquipo.setOpaque(true);
         btnContratacionEquipo.setText("Contratación Equipo");
+        btnContratacionEquipo.setBorderPainted(false);
+        btnContratacionEquipo.setFocusPainted(false);
         btnContratacionEquipo.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnContratacionEquipoActionPerformed(evt);
@@ -62,12 +65,11 @@ public class MenuPrincipalFrame extends javax.swing.JFrame {
         });
 
         btnCerrarSesion.setBackground(new java.awt.Color(236, 34, 31));
-        btnCerrarSesion.setBorderPainted(false);
-        btnCerrarSesion.setFocusPainted(false);
         btnCerrarSesion.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         btnCerrarSesion.setForeground(new java.awt.Color(255, 255, 255));
-        btnCerrarSesion.setOpaque(true);
         btnCerrarSesion.setText("Cerrar Sesión");
+        btnCerrarSesion.setBorderPainted(false);
+        btnCerrarSesion.setFocusPainted(false);
         btnCerrarSesion.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnCerrarSesionActionPerformed(evt);
@@ -87,15 +89,25 @@ public class MenuPrincipalFrame extends javax.swing.JFrame {
         txtFieldFolio.setForeground(new java.awt.Color(0, 0, 0));
 
         btnConsultarFolio.setBackground(new java.awt.Color(44, 44, 44));
-        btnConsultarFolio.setBorderPainted(false);
-        btnConsultarFolio.setFocusPainted(false);
         btnConsultarFolio.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         btnConsultarFolio.setForeground(new java.awt.Color(255, 255, 255));
-        btnConsultarFolio.setOpaque(true);
         btnConsultarFolio.setText("Consultar");
+        btnConsultarFolio.setBorderPainted(false);
+        btnConsultarFolio.setFocusPainted(false);
         btnConsultarFolio.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnConsultarFolioActionPerformed(evt);
+            }
+        });
+
+        btnReporteDanio.setBackground(new java.awt.Color(51, 51, 51));
+        btnReporteDanio.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        btnReporteDanio.setForeground(new java.awt.Color(255, 255, 255));
+        btnReporteDanio.setText("Reporte Daño");
+        btnReporteDanio.setBorder(null);
+        btnReporteDanio.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnReporteDanioActionPerformed(evt);
             }
         });
 
@@ -105,63 +117,42 @@ public class MenuPrincipalFrame extends javax.swing.JFrame {
             panelFondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelFondoLayout.createSequentialGroup()
                 .addGap(40, 40, 40)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 880, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(panelFondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btnReporteDanio, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 880, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnContratacionEquipo, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnCerrarSesion, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(panelFondoLayout.createSequentialGroup()
+                        .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtFieldFolio, javax.swing.GroupLayout.PREFERRED_SIZE, 190, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(btnConsultarFolio, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 880, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(0, 40, Short.MAX_VALUE))
-            .addGroup(panelFondoLayout.createSequentialGroup()
-                .addGap(40, 40, 40)
-                .addComponent(btnContratacionEquipo, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 680, Short.MAX_VALUE))
-            .addGroup(panelFondoLayout.createSequentialGroup()
-                .addGap(40, 40, 40)
-                .addComponent(btnCerrarSesion, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 780, Short.MAX_VALUE))
-            .addGroup(panelFondoLayout.createSequentialGroup()
-                .addGap(40, 40, 40)
-                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 880, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 40, Short.MAX_VALUE))
-            .addGroup(panelFondoLayout.createSequentialGroup()
-                .addGap(40, 40, 40)
-                .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 870, Short.MAX_VALUE))
-            .addGroup(panelFondoLayout.createSequentialGroup()
-                .addGap(90, 90, 90)
-                .addComponent(txtFieldFolio, javax.swing.GroupLayout.PREFERRED_SIZE, 190, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 680, Short.MAX_VALUE))
-            .addGroup(panelFondoLayout.createSequentialGroup()
-                .addGap(296, 296, 296)
-                .addComponent(btnConsultarFolio, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 534, Short.MAX_VALUE))
         );
         panelFondoLayout.setVerticalGroup(
             panelFondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelFondoLayout.createSequentialGroup()
-                .addGap(22, 22, 22)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 622, Short.MAX_VALUE))
-            .addGroup(panelFondoLayout.createSequentialGroup()
-                .addGap(100, 100, 100)
-                .addComponent(btnContratacionEquipo, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 536, Short.MAX_VALUE))
-            .addGroup(panelFondoLayout.createSequentialGroup()
-                .addGap(604, 604, 604)
+                .addGroup(panelFondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(panelFondoLayout.createSequentialGroup()
+                        .addGap(22, 22, 22)
+                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(panelFondoLayout.createSequentialGroup()
+                        .addGap(100, 100, 100)
+                        .addComponent(btnContratacionEquipo, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGap(18, 18, 18)
+                .addComponent(btnReporteDanio, javax.swing.GroupLayout.PREFERRED_SIZE, 47, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(59, 59, 59)
+                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(panelFondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtFieldFolio, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnConsultarFolio, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(264, 264, 264)
                 .addComponent(btnCerrarSesion, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 32, Short.MAX_VALUE))
-            .addGroup(panelFondoLayout.createSequentialGroup()
-                .addGap(186, 186, 186)
-                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 472, Short.MAX_VALUE))
-            .addGroup(panelFondoLayout.createSequentialGroup()
-                .addGap(224, 224, 224)
-                .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 424, Short.MAX_VALUE))
-            .addGroup(panelFondoLayout.createSequentialGroup()
-                .addGap(224, 224, 224)
-                .addComponent(txtFieldFolio, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 424, Short.MAX_VALUE))
-            .addGroup(panelFondoLayout.createSequentialGroup()
-                .addGap(218, 218, 218)
-                .addComponent(btnConsultarFolio, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 418, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -190,6 +181,10 @@ public class MenuPrincipalFrame extends javax.swing.JFrame {
         contratacionRenta.consultarOrdenPorFolio(txtFieldFolio.getText());
     }//GEN-LAST:event_btnConsultarFolioActionPerformed
 
+    private void btnReporteDanioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReporteDanioActionPerformed
+        gestionDanios.abrirBusquedaUnidad();
+    }//GEN-LAST:event_btnReporteDanioActionPerformed
+
     // El menú siempre abre con el campo del folio vacío
     public void limpiar() {
         txtFieldFolio.setText("");
@@ -201,6 +196,7 @@ public class MenuPrincipalFrame extends javax.swing.JFrame {
     private javax.swing.JButton btnCerrarSesion;
     private javax.swing.JButton btnConsultarFolio;
     private javax.swing.JButton btnContratacionEquipo;
+    private javax.swing.JButton btnReporteDanio;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
