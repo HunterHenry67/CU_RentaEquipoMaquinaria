@@ -18,4 +18,7 @@ public interface IProgramarMantenimientoPreventivo {
 
     void abrirResumenMantenimiento();
 
+    void seleccionarEquipo(Long idEquipo);
+
+    void seleccionarUnidad(Long idUnidad);
 }

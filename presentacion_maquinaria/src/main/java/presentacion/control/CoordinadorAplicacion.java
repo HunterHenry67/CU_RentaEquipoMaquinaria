@@ -11,6 +11,7 @@ import DTO_negocio.CotizacionDTO;
 import DTO_negocio.EquipoDTO;
 import DTO_negocio.EvaluacionTecnicaDTO;
 import DTO_negocio.EquipoSolicitadoDTO;
+import DTO_negocio.MantenimientoPreventivoDTO;
 import DTO_negocio.SolicitudRentaDTO;
 import DTO_negocio.UnidadFisicaDTO;
 import presentacion.mensajes.Mensaje;
@@ -363,6 +364,11 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
     }
 
     @Override
+    public void mostrarUnidades(List<UnidadFisicaDTO> unidades) {
+        seleccionUnidadFrame.cargarUnidades(unidades);
+    }
+
+    @Override
     public void mostrarSeleccionPeriodo() {
         throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
     }
@@ -370,5 +376,11 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
     @Override
     public void mostrarResumenMantenimiento() {
         throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
+    @Override
+    public void mostrarMantenimientoAnterior(MantenimientoPreventivoDTO mantenimiento) {
+
+        seleccionUnidadFrame.mostrarMantenimientoAnterior(mantenimiento);
     }
 }

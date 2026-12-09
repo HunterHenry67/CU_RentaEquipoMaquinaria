@@ -6,6 +6,9 @@ package presentacion.control;
 
 import DTO_negocio.EquipoDTO;
 import java.util.List;
+import admProgramarMantenimientoPreventivo.IAdminProgramarMantenimientoPreventivo;
+import DTO_negocio.UnidadFisicaDTO;
+import DTO_negocio.MantenimientoPreventivoDTO;
 
 /**
  *
@@ -14,8 +17,11 @@ import java.util.List;
 public class ProgramarMantenimientoPreventivo implements IProgramarMantenimientoPreventivo {
 
     private ICoordinadorAplicacion coordinador;
+    private final IAdminProgramarMantenimientoPreventivo subsistema;
 
-    public ProgramarMantenimientoPreventivo() {
+    public ProgramarMantenimientoPreventivo(IAdminProgramarMantenimientoPreventivo subsistema) {
+
+        this.subsistema = subsistema;
     }
 
     public void setCoordinador(ICoordinadorAplicacion coordinador) {
@@ -29,7 +35,8 @@ public class ProgramarMantenimientoPreventivo implements IProgramarMantenimiento
 
     @Override
     public void abrirSeleccionUnidad() {
-        List<EquipoDTO> equipos = null;
+        List<EquipoDTO> equipos = subsistema.consultarEquipos();
+
         coordinador.mostrarSeleccionUnidad(equipos);
     }
 
@@ -41,5 +48,21 @@ public class ProgramarMantenimientoPreventivo implements IProgramarMantenimiento
     @Override
     public void abrirResumenMantenimiento() {
         coordinador.mostrarResumenMantenimiento();
+    }
+
+    @Override
+    public void seleccionarEquipo(Long idEquipo) {
+
+        List<UnidadFisicaDTO> unidades = subsistema.consultarUnidades(idEquipo);
+
+        coordinador.mostrarUnidades(unidades);
+    }
+
+    @Override
+    public void seleccionarUnidad(Long idUnidad) {
+
+        MantenimientoPreventivoDTO mantenimiento = subsistema.consultarMantenimientoAnterior(idUnidad);
+
+        coordinador.mostrarMantenimientoAnterior(mantenimiento);
     }
 }

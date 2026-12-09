@@ -39,6 +39,8 @@ import presentacion.vistas.VerificacionCondicionFrame;
 import presentacion.vistas.VerificacionInventarioFrame;
 import presentacion.control.ProgramarMantenimientoPreventivo;
 import presentacion.vistas.SeleccionUnidadFrame;
+import admProgramarMantenimientoPreventivo.AdminProgramarMantenimientoPreventivo;
+import admProgramarMantenimientoPreventivo.IAdminProgramarMantenimientoPreventivo;
 
 /**
  *
@@ -68,7 +70,8 @@ public class Main {
     public static IContratacionRenta iniciar() {
         IAdminContratacionRenta subsistema = new AdminContratacionRenta();
         ContratacionRenta control = new ContratacionRenta(subsistema, new SubsistemaInicioSesion());
-        ProgramarMantenimientoPreventivo controlMantenimiento = new ProgramarMantenimientoPreventivo();
+        IAdminProgramarMantenimientoPreventivo subsistemaMantenimiento = new AdminProgramarMantenimientoPreventivo();
+        ProgramarMantenimientoPreventivo controlMantenimiento = new ProgramarMantenimientoPreventivo(subsistemaMantenimiento);
         CoordinadorAplicacion coordinador = new CoordinadorAplicacion(
                 new InicioSesionFrame(control),
                 new MenuPrincipalFrame(control, controlMantenimiento),

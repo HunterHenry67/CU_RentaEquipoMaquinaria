@@ -12,6 +12,7 @@ import DTO_negocio.EquipoSolicitadoDTO;
 import DTO_negocio.SolicitudRentaDTO;
 import DTO_negocio.UnidadFisicaDTO;
 import presentacion.mensajes.Mensaje;
+import DTO_negocio.MantenimientoPreventivoDTO;
 
 /**
  * Coordinador de Aplicación: administra las ventanas. Muestra, oculta y
@@ -96,8 +97,12 @@ public interface ICoordinadorAplicacion {
     public abstract boolean confirmar(Mensaje mensaje);
 
     void mostrarSeleccionUnidad(List<EquipoDTO> equipos);
+    
+    void mostrarUnidades(List<UnidadFisicaDTO> unidades);
 
     void mostrarSeleccionPeriodo();
 
     void mostrarResumenMantenimiento();
+    
+    void mostrarMantenimientoAnterior(MantenimientoPreventivoDTO mantenimiento);
 }

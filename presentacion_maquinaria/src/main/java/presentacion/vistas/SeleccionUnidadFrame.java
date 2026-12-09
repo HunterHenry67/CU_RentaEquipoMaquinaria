@@ -11,6 +11,9 @@ import javax.swing.table.DefaultTableModel;
 import presentacion.control.IProgramarMantenimientoPreventivo;
 import DTO_negocio.EquipoDTO;
 import java.util.List;
+import DTO_negocio.UnidadFisicaDTO;
+import DTO_negocio.MantenimientoPreventivoDTO;
+import java.time.format.DateTimeFormatter;
 
 /**
  *
@@ -21,7 +24,7 @@ public class SeleccionUnidadFrame extends JFrame {
     private final IProgramarMantenimientoPreventivo programarMantenimiento;
 
     private List<EquipoDTO> equipos;
-
+    private List<UnidadFisicaDTO> unidades;
     private JPanel panelFondo;
     private JLabel lblTitulo;
     private JLabel lblModelo;
@@ -42,7 +45,7 @@ public class SeleccionUnidadFrame extends JFrame {
         this.programarMantenimiento = programarMantenimiento;
 
         initComponents();
-        cargarDatosPrueba();
+        configurarTabla();
 
         setLocationRelativeTo(null);
     }
@@ -89,11 +92,7 @@ public class SeleccionUnidadFrame extends JFrame {
         panelFondo.add(cmbEquipos);
 
         // Información del mantenimiento anterior
-        lblMantenimientoAnterior = new JLabel(
-                "<html><center>Mantenimiento preventivo anterior"
-                + "<br>de la EXCAVADORA CAT 320 (M-001):"
-                + "</center></html>",
-                SwingConstants.CENTER);
+        lblMantenimientoAnterior = new JLabel("Mantenimiento preventivo anterior", SwingConstants.CENTER);
 
         lblMantenimientoAnterior.setFont(
                 new Font("Dialog", Font.PLAIN, 15));
@@ -104,9 +103,7 @@ public class SeleccionUnidadFrame extends JFrame {
         panelFondo.add(lblMantenimientoAnterior);
 
         // Fechas del mantenimiento anterior
-        lblFechasMantenimiento = new JLabel(
-                "07/05/2026 - 20/05/2026",
-                SwingConstants.CENTER);
+        lblFechasMantenimiento = new JLabel("Seleccione una unidad", SwingConstants.CENTER);
 
         lblFechasMantenimiento.setFont(
                 new Font("Dialog", Font.PLAIN, 15));
@@ -130,6 +127,13 @@ public class SeleccionUnidadFrame extends JFrame {
 
         // Tabla de unidades
         tblUnidades = new JTable();
+
+        tblUnidades.getSelectionModel().addListSelectionListener(e -> {
+
+            if (!e.getValueIsAdjusting()) {
+                actualizarMantenimientoAnterior();
+            }
+        });
 
         tblUnidades.setFont(new Font("Dialog", Font.PLAIN, 14));
         tblUnidades.setRowHeight(35);
@@ -183,27 +187,21 @@ public class SeleccionUnidadFrame extends JFrame {
                 e -> seleccionarUnidad());
 
         panelFondo.add(btnSeleccionarUnidad);
+        cmbEquipos.addActionListener(e -> seleccionarEquipo());
     }
 
-    private void cargarDatosPrueba() {
-
-        cmbEquipos.addItem("EXCAVADORA CAT 320");
+    private void configurarTabla() {
 
         DefaultTableModel modelo = new DefaultTableModel(
-                new Object[]{"Unidad", "Estado"}, 0) {
+                new String[]{"Unidad", "Estado"}, 0) {
 
             @Override
-            public boolean isCellEditable(int fila, int columna) {
+            public boolean isCellEditable(int row, int column) {
                 return false;
             }
         };
 
-        modelo.addRow(new Object[]{"M-001", "Disponible"});
-        modelo.addRow(new Object[]{"M-002", "Ocupada"});
-        modelo.addRow(new Object[]{"M-003", "Mantenimiento"});
-
         tblUnidades.setModel(modelo);
-        tblUnidades.setRowSelectionInterval(0, 0);
     }
 
     private void regresar() {
@@ -216,15 +214,89 @@ public class SeleccionUnidadFrame extends JFrame {
 
     public void cargarEquipos(List<EquipoDTO> equipos) {
 
-        this.equipos = equipos;
+        this.equipos = null;
 
         cmbEquipos.removeAllItems();
 
         for (EquipoDTO equipo : equipos) {
-            cmbEquipos.addItem(
-                    equipo.getMarca() + " " + equipo.getModelo());
+
+            cmbEquipos.addItem(equipo.getMarca() + " " + equipo.getModelo());
         }
 
         cmbEquipos.setSelectedIndex(-1);
+
+        this.equipos = equipos;
+
+        cargarUnidades(java.util.Collections.emptyList());
+    }
+
+    private void seleccionarEquipo() {
+
+        int indice = cmbEquipos.getSelectedIndex();
+
+        if (equipos != null && indice >= 0 && indice < equipos.size()) {
+
+            EquipoDTO equipo = equipos.get(indice);
+
+            programarMantenimiento.seleccionarEquipo(equipo.getIdEquipo());
+        }
+    }
+
+    public void cargarUnidades(List<UnidadFisicaDTO> unidades) {
+
+        tblUnidades.clearSelection();
+
+        this.unidades = unidades;
+
+        DefaultTableModel modelo = (DefaultTableModel) tblUnidades.getModel();
+
+        modelo.setRowCount(0);
+
+        for (UnidadFisicaDTO unidad : unidades) {
+
+            modelo.addRow(new Object[]{unidad.getNumeroEconomico(), unidad.getEstadoUnidad()});
+        }
+    }
+
+    private void actualizarMantenimientoAnterior() {
+
+        int fila = tblUnidades.getSelectedRow();
+        int indiceEquipo = cmbEquipos.getSelectedIndex();
+
+        if (fila < 0 || indiceEquipo < 0 || unidades == null || equipos == null || indiceEquipo >= equipos.size()) {
+
+            lblMantenimientoAnterior.setText("Mantenimiento preventivo anterior");
+
+            lblFechasMantenimiento.setText("Seleccione una unidad");
+
+            return;
+        }
+
+        int indiceUnidad = tblUnidades.convertRowIndexToModel(fila);
+
+        if (indiceUnidad >= unidades.size()) {
+            return;
+        }
+
+        UnidadFisicaDTO unidad = unidades.get(indiceUnidad);
+        EquipoDTO equipo = equipos.get(indiceEquipo);
+
+        lblMantenimientoAnterior.setText("<html><center>Mantenimiento preventivo anterior<br>" + "de " + equipo.getModelo() + " (" + unidad.getNumeroEconomico() + "):" + "</center></html>");
+
+        programarMantenimiento.seleccionarUnidad(unidad.getIdUnidad());
+    }
+
+    public void mostrarMantenimientoAnterior(MantenimientoPreventivoDTO mantenimiento) {
+
+        if (mantenimiento == null) {
+
+            lblFechasMantenimiento.setText("Sin mantenimiento anterior registrado");
+
+        } else {
+
+            DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+            lblFechasMantenimiento.setText(mantenimiento.getFechaInicio().format(formato) + " - " + mantenimiento.getFechaFin().format(formato));
+        }
     }
 }
