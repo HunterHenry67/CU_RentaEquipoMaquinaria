@@ -89,8 +89,8 @@ public enum Mensaje {
     EQUIPO_DANIO_SIN_SELECCIONAR("Equipo sin Seleccinar", "Favor de seleccionar una undiad."),
     REPORTE_SIN_DETALLES("Reporte Sin Detalles.", "Favor de añadir al menos 1 detalles en el reporte para registrarlo."),
     REPORTE_REGISTRADO("Reporte Registrado Correctamente", "El Reporte ha sido Registrado Correctamente."),
-    ERROR_REGISTRO_REPORTE("Error al Registrar el Reporte", "Ocurrió un error al registrar el reporte.");
-    
+    ERROR_REGISTRO_REPORTE("Error al Registrar el Reporte", "Ocurrió un error al registrar el reporte."),
+    CANCELAR_REPORTE("Cancelación de Reporte", "¿Realmente desea cancelar el reporte?");
     
     private final String titulo;
     private final String texto;

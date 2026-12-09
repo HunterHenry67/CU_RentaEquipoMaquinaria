@@ -41,7 +41,7 @@ public class GestionDanios implements IGestionDanios{
 
     @Override
     public void abrirRegistroDetalleDanio() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+       coordinador.mostrarRegistroDetalleDanio();
     }
 
     @Override
@@ -126,7 +126,9 @@ public class GestionDanios implements IGestionDanios{
 
     @Override
     public void cancelarReporte() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        if(coordinador.confirmar(Mensaje.CANCELAR_REPORTE)){
+            abrirMenuPrincipal();
+        }
     }
     
     private void descartarReporteActual() {
