@@ -658,7 +658,7 @@ public class ContratacionRenta implements IContratacionRenta {
             return;
         }
         String estado = unidad.getEstadoUnidad() == null ? "" : unidad.getEstadoUnidad();
-        if (estado.startsWith("En mantenimiento")) {
+        if (estado.startsWith("En Mantenimiento")) {
             coordinador.mostrarUnidadMantenimiento(solicitudActual, unidad);
         } else if (estado.startsWith("Ocupada")) {
             coordinador.mostrarUnidadOcupada(solicitudActual, unidad);
