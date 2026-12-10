@@ -17,6 +17,7 @@ import objetosNegocio.BO.IMantenimientoPreventivoBO;
 import objetosNegocio.BO.MantenimientoPreventivoBO;
 import objetosNegocio.BO.IOcupacionUnidadBO;
 import objetosNegocio.BO.OcupacionUnidadBO;
+import Excepciones_PMP.NegocioException;
 
 /**
  *
@@ -61,13 +62,13 @@ public class AdminProgramarMantenimientoPreventivo implements IAdminProgramarMan
     }
 
     @Override
-    public boolean validarPeriodo(Long idUnidad, LocalDate fechaInicio, LocalDate fechaFin) {
+    public boolean validarPeriodo(Long idUnidad, LocalDate fechaInicio, LocalDate fechaFin) throws NegocioException {
 
         return gestorMantenimiento.validarPeriodo(idUnidad, fechaInicio, fechaFin);
     }
 
     @Override
-    public boolean asignarMantenimiento(MantenimientoPreventivoDTO mantenimiento) {
+    public boolean asignarMantenimiento(MantenimientoPreventivoDTO mantenimiento) throws NegocioException {
 
         return gestorMantenimiento.asignarMantenimiento(mantenimiento);
     }

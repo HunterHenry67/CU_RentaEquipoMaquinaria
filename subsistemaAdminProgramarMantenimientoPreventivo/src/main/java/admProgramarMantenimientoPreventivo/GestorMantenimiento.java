@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.util.List;
 import objetosNegocio.BO.IUnidadFisicaBO;
 import objetosNegocio.BO.IOcupacionUnidadBO;
+import Excepciones_PMP.NegocioException;
 
 /**
  *
@@ -33,30 +34,44 @@ public class GestorMantenimiento {
         return mantenimientoBO.consultarMantenimientoAnterior(idUnidad);
     }
 
-    public boolean validarPeriodo(Long idUnidad, LocalDate fechaInicio, LocalDate fechaFin) {
+    public boolean validarPeriodo(Long idUnidad, LocalDate fechaInicio, LocalDate fechaFin) throws NegocioException {
 
-        if (idUnidad == null || fechaInicio == null || fechaFin == null) {
-
-            return false;
+        if (idUnidad == null) {
+            throw new NegocioException("No se ha seleccionado una unidad física.");
         }
 
-        if (fechaInicio.isBefore(LocalDate.now()) || fechaFin.isBefore(fechaInicio)) {
+        if (fechaInicio == null || fechaFin == null) {
+            throw new NegocioException("Las fechas del mantenimiento son obligatorias.");
+        }
 
-            return false;
+        if (fechaInicio.isBefore(LocalDate.now())) {
+            throw new NegocioException("No se puede programar un mantenimiento en fechas pasadas.");
+        }
+
+        if (fechaFin.isBefore(fechaInicio)) {
+            throw new NegocioException("La fecha final no puede ser anterior a la inicial.");
         }
 
         if (unidadFisicaBO.obtenerEstadoUnidad(idUnidad) == null) {
-            return false;
+            throw new NegocioException("La unidad física no existe.");
         }
 
-        return !ocupacionUnidadBO.existeConflicto(idUnidad, fechaInicio, fechaFin);
+        if (ocupacionUnidadBO.existeConflicto(idUnidad, fechaInicio, fechaFin)) {
+            throw new NegocioException("La unidad no está disponible durante el periodo seleccionado.");
+        }
+
+        return true;
     }
 
-    public boolean asignarMantenimiento(MantenimientoPreventivoDTO mantenimiento) {
+    public boolean asignarMantenimiento(MantenimientoPreventivoDTO mantenimiento) throws NegocioException{
 
-        if (mantenimiento == null || mantenimiento.getMotivo() == null || mantenimiento.getMotivo().isBlank()) {
+        if (mantenimiento == null) {
+            throw new NegocioException("No se proporcionaron los datos del mantenimiento.");
+        }
 
-            return false;
+        if (mantenimiento.getMotivo() == null || mantenimiento.getMotivo().isBlank()) {
+
+            throw new NegocioException("El motivo del mantenimiento es obligatorio.");
         }
 
         Long idUnidad = mantenimiento.getIdUnidad();
@@ -64,25 +79,20 @@ public class GestorMantenimiento {
         LocalDate inicio = mantenimiento.getFechaInicio();
         LocalDate fin = mantenimiento.getFechaFin();
 
-        if (!validarPeriodo(idUnidad, inicio, fin)) {
-
-            return false;
-        }
+        validarPeriodo(idUnidad, inicio, fin);
 
         if (inicio.equals(LocalDate.now())) {
 
             mantenimiento.setEstado("En curso");
 
-
         } else {
 
             mantenimiento.setEstado("Programado");
-
         }
 
         if (!mantenimientoBO.registrarMantenimiento(mantenimiento)) {
 
-            return false;
+            throw new NegocioException("No fue posible registrar el mantenimiento preventivo.");
         }
 
         if (inicio.equals(LocalDate.now())) {
