@@ -41,6 +41,8 @@ import presentacion.control.ProgramarMantenimientoPreventivo;
 import presentacion.vistas.SeleccionUnidadFrame;
 import admProgramarMantenimientoPreventivo.AdminProgramarMantenimientoPreventivo;
 import admProgramarMantenimientoPreventivo.IAdminProgramarMantenimientoPreventivo;
+import presentacion.vistas.SeleccionPeriodoFrame;
+import presentacion.vistas.ResumenMantenimientoFrame;
 
 /**
  *
@@ -98,6 +100,8 @@ public class Main {
                 new MotivoRechazoFrame(control),
                 new VerificacionCondicionFrame(control),
                 new OrdenEntregaFrame(control),
+                new SeleccionPeriodoFrame(controlMantenimiento),
+                new ResumenMantenimientoFrame(controlMantenimiento),
                 new SeleccionUnidadFrame(controlMantenimiento));
         control.setCoordinador(coordinador);
         controlMantenimiento.setCoordinador(coordinador);
