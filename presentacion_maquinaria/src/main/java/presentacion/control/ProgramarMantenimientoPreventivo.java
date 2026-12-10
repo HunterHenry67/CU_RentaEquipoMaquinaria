@@ -9,6 +9,8 @@ import java.util.List;
 import admProgramarMantenimientoPreventivo.IAdminProgramarMantenimientoPreventivo;
 import DTO_negocio.UnidadFisicaDTO;
 import DTO_negocio.MantenimientoPreventivoDTO;
+import presentacion.mensajes.Mensaje;
+import java.time.LocalDate;
 
 /**
  *
@@ -18,6 +20,13 @@ public class ProgramarMantenimientoPreventivo implements IProgramarMantenimiento
 
     private ICoordinadorAplicacion coordinador;
     private final IAdminProgramarMantenimientoPreventivo subsistema;
+    private Long idUnidadSeleccionada;
+    private Long idEquipoSeleccionado;
+    private LocalDate fechaInicio;
+    private LocalDate fechaFin;
+    private String motivo;
+    private EquipoDTO equipoSeleccionado;
+    private UnidadFisicaDTO unidadSeleccionada;
 
     public ProgramarMantenimientoPreventivo(IAdminProgramarMantenimientoPreventivo subsistema) {
 
@@ -42,16 +51,48 @@ public class ProgramarMantenimientoPreventivo implements IProgramarMantenimiento
 
     @Override
     public void abrirSeleccionPeriodo() {
-        coordinador.mostrarSeleccionPeriodo();
+
+        List<EquipoDTO> equipos = subsistema.consultarEquipos();
+
+        List<UnidadFisicaDTO> unidades = subsistema.consultarUnidades(idEquipoSeleccionado);
+
+        this.equipoSeleccionado = null;
+        this.unidadSeleccionada = null;
+
+        for (EquipoDTO equipo : equipos) {
+
+            if (equipo.getIdEquipo().equals(idEquipoSeleccionado)) {
+                equipoSeleccionado = equipo;
+                break;
+            }
+        }
+
+        for (UnidadFisicaDTO unidad : unidades) {
+
+            if (unidad.getIdUnidad().equals(idUnidadSeleccionada)) {
+                unidadSeleccionada = unidad;
+                break;
+            }
+        }
+
+        coordinador.mostrarSeleccionPeriodo(equipoSeleccionado, unidadSeleccionada);
     }
 
     @Override
     public void abrirResumenMantenimiento() {
-        coordinador.mostrarResumenMantenimiento();
+
+        coordinador.mostrarResumenMantenimiento(equipoSeleccionado, unidadSeleccionada, fechaInicio, fechaFin);
     }
 
     @Override
     public void seleccionarEquipo(Long idEquipo) {
+
+        if (!ValidadorPresentacion.seleccionValida(idEquipo)) {
+
+            coordinador.mostrarAviso(Mensaje.MANTENIMIENTO_EQUIPO_SIN_SELECCIONAR);
+
+            return;
+        }
 
         List<UnidadFisicaDTO> unidades = subsistema.consultarUnidades(idEquipo);
 
@@ -64,5 +105,154 @@ public class ProgramarMantenimientoPreventivo implements IProgramarMantenimiento
         MantenimientoPreventivoDTO mantenimiento = subsistema.consultarMantenimientoAnterior(idUnidad);
 
         coordinador.mostrarMantenimientoAnterior(mantenimiento);
+    }
+
+    @Override
+    public void confirmarSeleccionUnidad(Long idEquipo, Long idUnidad) {
+
+        if (!ValidadorPresentacion.seleccionValida(idEquipo)) {
+
+            coordinador.mostrarAviso(Mensaje.MANTENIMIENTO_EQUIPO_SIN_SELECCIONAR);
+
+            return;
+        }
+
+        if (!ValidadorPresentacion.seleccionValida(idUnidad)) {
+
+            coordinador.mostrarAviso(Mensaje.MANTENIMIENTO_UNIDAD_SIN_SELECCIONAR);
+
+            return;
+        }
+
+        List<UnidadFisicaDTO> unidades = subsistema.consultarUnidades(idEquipo);
+
+        UnidadFisicaDTO unidadSeleccionada = null;
+
+        for (UnidadFisicaDTO unidad : unidades) {
+
+            if (unidad.getIdUnidad().equals(idUnidad)) {
+
+                unidadSeleccionada = unidad;
+                break;
+            }
+        }
+
+        if (unidadSeleccionada == null) {
+
+            coordinador.mostrarAviso(Mensaje.MANTENIMIENTO_UNIDAD_NO_DISPONIBLE);
+
+            return;
+        }
+
+        String estado = subsistema.verificarDisponibilidad(idUnidad);
+
+        String numeroEconomico = unidadSeleccionada.getNumeroEconomico();
+
+        if ("Ocupada".equals(estado)) {
+
+            coordinador.mostrarUnidadOcupada(numeroEconomico);
+
+            return;
+        }
+
+        if ("En mantenimiento".equals(estado)) {
+
+            coordinador.mostrarUnidadEnMantenimiento(numeroEconomico);
+
+            return;
+        }
+
+        if (!"Disponible".equals(estado)) {
+
+            coordinador.mostrarAviso(Mensaje.MANTENIMIENTO_UNIDAD_NO_DISPONIBLE);
+
+            return;
+        }
+
+        this.idEquipoSeleccionado = idEquipo;
+        this.idUnidadSeleccionada = idUnidad;
+
+        abrirSeleccionPeriodo();
+    }
+
+    @Override
+    public void seleccionarPeriodo(LocalDate fechaInicio, LocalDate fechaFin, String motivo) {
+
+        if (!ValidadorPresentacion.fechaValida(fechaInicio) || !ValidadorPresentacion.fechaValida(fechaFin)) {
+
+            coordinador.mostrarAviso(Mensaje.MANTENIMIENTO_FALTAN_FECHAS);
+
+            return;
+        }
+
+        if (!ValidadorPresentacion.esPeriodoValido(fechaInicio, fechaFin)) {
+
+            coordinador.mostrarAviso(Mensaje.MANTENIMIENTO_FECHAS_INVALIDAS);
+
+            return;
+        }
+
+        if (fechaInicio.isBefore(LocalDate.now())) {
+
+            coordinador.mostrarAviso(Mensaje.MANTENIMIENTO_FECHA_PASADA);
+
+            return;
+        }
+
+        if (ValidadorPresentacion.textoVacio(motivo)) {
+
+            coordinador.mostrarAviso(Mensaje.MANTENIMIENTO_FALTA_MOTIVO);
+
+            return;
+        }
+
+        if (!subsistema.validarPeriodo(idUnidadSeleccionada, fechaInicio, fechaFin)) {
+
+            coordinador.mostrarAviso(Mensaje.MANTENIMIENTO_PERIODO_NO_DISPONIBLE);
+
+            return;
+        }
+
+        this.fechaInicio = fechaInicio;
+        this.fechaFin = fechaFin;
+        this.motivo = motivo.trim();
+
+        abrirResumenMantenimiento();
+    }
+
+    @Override
+    public void regresarSeleccionUnidad() {
+
+        coordinador.mostrarSeleccionUnidad();
+    }
+
+    @Override
+    public void regresarSeleccionPeriodo() {
+
+        coordinador.mostrarSeleccionPeriodo();
+    }
+
+    @Override
+    public void asignarMantenimiento() {
+
+        MantenimientoPreventivoDTO mantenimiento = new MantenimientoPreventivoDTO();
+
+        mantenimiento.setIdUnidad(idUnidadSeleccionada);
+        mantenimiento.setFechaInicio(fechaInicio);
+        mantenimiento.setFechaFin(fechaFin);
+        mantenimiento.setMotivo(motivo);
+
+        boolean registrado = subsistema.asignarMantenimiento(mantenimiento);
+
+        if (!registrado) {
+
+            coordinador.mostrarAviso(Mensaje.MANTENIMIENTO_ERROR_REGISTRO);
+
+            return;
+        }
+
+        coordinador.mostrarMensaje(Mensaje.MANTENIMIENTO_REGISTRADO);
+
+        abrirMenuPrincipal();
     }
 }
