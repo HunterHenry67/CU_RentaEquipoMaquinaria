@@ -162,7 +162,7 @@ public class ProgramarMantenimientoPreventivo implements IProgramarMantenimiento
             return;
         }
 
-        if (!"Disponible".equals(estado)) {
+        if (!"Disponible".equals(estado) && !"Mantenimiento programado".equals(estado)) {
 
             coordinador.mostrarAviso(Mensaje.MANTENIMIENTO_UNIDAD_NO_DISPONIBLE);
 
