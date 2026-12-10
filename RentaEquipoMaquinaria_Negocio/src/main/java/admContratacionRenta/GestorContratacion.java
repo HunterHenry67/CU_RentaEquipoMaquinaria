@@ -95,7 +95,6 @@ class GestorContratacion {
         DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/uuuu");
         String cuerpo = """
                 Hola, %s:
-
                 Se registró la orden de entrega de la solicitud %s.
                 Equipo: %s, unidad %s.
                 Entrega: %s, %s.

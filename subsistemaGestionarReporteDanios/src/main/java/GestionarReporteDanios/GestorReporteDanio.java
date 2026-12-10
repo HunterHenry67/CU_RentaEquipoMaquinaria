@@ -29,7 +29,7 @@ public class GestorReporteDanio {
     ReporteDanioDTO iniciarReporte(UnidadFisicaDTO unidad){
         numReporte ++;
         ReporteDanioDTO nuevoReporte = new ReporteDanioDTO();
-        nuevoReporte.setIdRepote("RD-" + numReporte);;
+        nuevoReporte.setIdRepote("RD-" + numReporte);
         nuevoReporte.setUnidad(unidad);
         nuevoReporte.setEstado(unidad.getEstadoUnidad());
         nuevoReporte.setDetalles(new ArrayList<>());
