@@ -69,19 +69,15 @@ public class GestorMantenimiento {
             return false;
         }
 
-        String estadoUnidad;
-
         if (inicio.equals(LocalDate.now())) {
 
             mantenimiento.setEstado("En curso");
 
-            estadoUnidad = "En mantenimiento";
 
         } else {
 
             mantenimiento.setEstado("Programado");
 
-            estadoUnidad = "Mantenimiento programado";
         }
 
         if (!mantenimientoBO.registrarMantenimiento(mantenimiento)) {
@@ -89,11 +85,9 @@ public class GestorMantenimiento {
             return false;
         }
 
-        String estadoActual = unidadFisicaBO.obtenerEstadoUnidad(idUnidad);
+        if (inicio.equals(LocalDate.now())) {
 
-        if (inicio.equals(LocalDate.now()) || "Disponible".equals(estadoActual) || "Mantenimiento programado".equals(estadoActual)) {
-
-            unidadFisicaBO.actualizarEstadoUnidad(idUnidad, estadoUnidad);
+            unidadFisicaBO.actualizarEstadoUnidad(idUnidad, "En Mantenimiento");
         }
 
         return true;
