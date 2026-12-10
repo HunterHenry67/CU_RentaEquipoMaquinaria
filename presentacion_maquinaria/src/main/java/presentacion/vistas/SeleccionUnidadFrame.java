@@ -209,7 +209,28 @@ public class SeleccionUnidadFrame extends JFrame {
     }
 
     private void seleccionarUnidad() {
-        programarMantenimiento.abrirSeleccionPeriodo();
+
+        int indiceEquipo = cmbEquipos.getSelectedIndex();
+        int fila = tblUnidades.getSelectedRow();
+
+        Long idEquipo = null;
+        Long idUnidad = null;
+
+        if (equipos != null && indiceEquipo >= 0 && indiceEquipo < equipos.size()) {
+
+            idEquipo = equipos.get(indiceEquipo).getIdEquipo();
+        }
+
+        if (fila >= 0 && unidades != null) {
+
+            int indice = tblUnidades.convertRowIndexToModel(fila);
+
+            if (indice < unidades.size()) {
+                idUnidad = unidades.get(indice).getIdUnidad();
+            }
+        }
+
+        programarMantenimiento.confirmarSeleccionUnidad(idEquipo, idUnidad);
     }
 
     public void cargarEquipos(List<EquipoDTO> equipos) {
@@ -234,12 +255,18 @@ public class SeleccionUnidadFrame extends JFrame {
 
         int indice = cmbEquipos.getSelectedIndex();
 
-        if (equipos != null && indice >= 0 && indice < equipos.size()) {
-
-            EquipoDTO equipo = equipos.get(indice);
-
-            programarMantenimiento.seleccionarEquipo(equipo.getIdEquipo());
+        if (equipos == null) {
+            return;
         }
+
+        Long idEquipo = null;
+
+        if (indice >= 0 && indice < equipos.size()) {
+
+            idEquipo = equipos.get(indice).getIdEquipo();
+        }
+
+        programarMantenimiento.seleccionarEquipo(idEquipo);
     }
 
     public void cargarUnidades(List<UnidadFisicaDTO> unidades) {
@@ -299,4 +326,5 @@ public class SeleccionUnidadFrame extends JFrame {
             lblFechasMantenimiento.setText(mantenimiento.getFechaInicio().format(formato) + " - " + mantenimiento.getFechaFin().format(formato));
         }
     }
+
 }
