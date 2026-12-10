@@ -110,33 +110,33 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     }
 
     // Tres unidades por equipo, como en el escenario: la 1 libre, la 2 en mantenimiento y la 3 rentada del 13 al 15
-private void cargarUnidades() {
+    private void cargarUnidades() {
 
-    String[][] numeros = {
-        {"J-001", "J-002", "J-003"},
-        {"M-001", "M-002", "M-003"},
-        {"N-001", "N-002", "N-003"}
-    };
+        String[][] numeros = {
+            {"J-001", "J-002", "J-003"},
+            {"M-001", "M-002", "M-003"},
+            {"N-001", "N-002", "N-003"}
+        };
 
-    int[][] horasUso = {
-        {1250, 2800, 950},
-        {3200, 4500, 1800},
-        {5600, 2300, 750}
-    };
+        int[][] horasUso = {
+            {1250, 2800, 950},
+            {3200, 4500, 1800},
+            {5600, 2300, 750}
+        };
 
-    long id = 1;
+        long id = 1;
 
-    for (int e = 0; e < numeros.length; e++) {
+        for (int e = 0; e < numeros.length; e++) {
 
-        Long idEquipo = (long) (e + 1);
+            Long idEquipo = (long) (e + 1);
 
-        agregarUnidad(id++, idEquipo, numeros[e][0], "Disponible", horasUso[e][0], null);
+            agregarUnidad(id++, idEquipo, numeros[e][0], "Disponible", horasUso[e][0], null);
 
-        agregarUnidad(id++, idEquipo, numeros[e][1], "En mantenimiento", horasUso[e][1], ocupacion(LocalDate.of(2026, 9, 10), LocalDate.of(2026, 9, 15), "Mantenimiento preventivo", "En curso"));
+            agregarUnidad(id++, idEquipo, numeros[e][1], "En mantenimiento", horasUso[e][1], ocupacion(LocalDate.now().minusDays(2), LocalDate.now().plusDays(3), "Mantenimiento preventivo", "En curso"));
 
-        agregarUnidad(id++, idEquipo, numeros[e][2], "Ocupada", horasUso[e][2], ocupacion(LocalDate.of(2026, 9, 13), LocalDate.of(2026, 9, 15), "Renta", "Confirmada"));
+            agregarUnidad(id++, idEquipo, numeros[e][2], "Ocupada", horasUso[e][2], ocupacion(LocalDate.now().minusDays(1), LocalDate.now().plusDays(4), "Renta", "Confirmada"));
+        }
     }
-}
 
     private OcupacionUnidadEntidad ocupacion(LocalDate inicio, LocalDate fin, String motivo, String estado) {
         OcupacionUnidadEntidad ocupacion = new OcupacionUnidadEntidad();
@@ -147,7 +147,7 @@ private void cargarUnidades() {
         return ocupacion;
     }
 
-    private void agregarUnidad(Long id, Long idEquipo, String numero, String estado, int  horasUso, OcupacionUnidadEntidad ocupacion) {
+    private void agregarUnidad(Long id, Long idEquipo, String numero, String estado, int horasUso, OcupacionUnidadEntidad ocupacion) {
         UnidadFisicaEntidad unidad = new UnidadFisicaEntidad();
         unidad.setIdUnidad(id);
         unidad.setNumeroEconomico(numero);
