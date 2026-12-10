@@ -16,4 +16,6 @@ public interface IMantenimientoPreventivoBO {
     List<MantenimientoPreventivoDTO> consultarMantenimientos(Long idUnidad);
 
     MantenimientoPreventivoDTO consultarMantenimientoAnterior(Long idUnidad);
+    
+    boolean registrarMantenimiento(MantenimientoPreventivoDTO mantenimiento);
 }

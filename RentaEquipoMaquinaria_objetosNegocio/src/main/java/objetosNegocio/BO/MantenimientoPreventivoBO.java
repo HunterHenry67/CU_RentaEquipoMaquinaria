@@ -16,7 +16,7 @@ import objetosNegocio.mappers.MantenimientoPreventivoMapper;
  *
  * @author alexg
  */
-public class MantenimientoPreventivoBO implements IMantenimientoPreventivoBO{
+public class MantenimientoPreventivoBO implements IMantenimientoPreventivoBO {
 
     private final IAlmacenTemporal almacen;
 
@@ -48,5 +48,17 @@ public class MantenimientoPreventivoBO implements IMantenimientoPreventivoBO{
         }
 
         return MantenimientoPreventivoMapper.aDTO(anterior);
+    }
+
+    @Override
+    public boolean registrarMantenimiento(MantenimientoPreventivoDTO mantenimiento) {
+
+        if (mantenimiento == null) {
+            return false;
+        }
+
+        MantenimientoPreventivoEntidad entidad = MantenimientoPreventivoMapper.aEntidad(mantenimiento);
+
+        return almacen.guardarMantenimiento(entidad);
     }
 }

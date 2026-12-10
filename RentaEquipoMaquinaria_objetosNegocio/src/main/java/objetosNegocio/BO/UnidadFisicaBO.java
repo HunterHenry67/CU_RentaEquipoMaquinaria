@@ -93,4 +93,16 @@ public class UnidadFisicaBO implements IUnidadFisicaBO {
 
         return UnidadFisicaMapper.aDTOLista(almacen.obtenerUnidadesDeEquipo(idEquipo));
     }
+
+    @Override
+    public String obtenerEstadoUnidad(Long idUnidad) {
+
+        UnidadFisicaEntidad unidad = almacen.buscarUnidadPorId(idUnidad);
+
+        if (unidad == null) {
+            return null;
+        }
+
+        return unidad.getEstadoUnidad();
+    }
 }
