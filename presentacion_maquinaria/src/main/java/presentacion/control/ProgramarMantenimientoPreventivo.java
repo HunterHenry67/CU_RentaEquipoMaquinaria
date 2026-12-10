@@ -155,7 +155,7 @@ public class ProgramarMantenimientoPreventivo implements IProgramarMantenimiento
             return;
         }
 
-        if ("En mantenimiento".equals(estado)) {
+        if ("En Mantenimiento".equals(estado)) {
 
             coordinador.mostrarUnidadEnMantenimiento(numeroEconomico);
 

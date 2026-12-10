@@ -43,8 +43,7 @@ public class ResumenMantenimientoFrame extends JFrame {
     private JButton btnRegresar;
     private JButton btnAsignarMantenimiento;
 
-    public ResumenMantenimientoFrame(
-            IProgramarMantenimientoPreventivo programarMantenimiento) {
+    public ResumenMantenimientoFrame(IProgramarMantenimientoPreventivo programarMantenimiento) {
 
         this.programarMantenimiento = programarMantenimiento;
 
@@ -76,8 +75,7 @@ public class ResumenMantenimientoFrame extends JFrame {
         panelFondo.add(lblTitulo);
 
         // Descripción
-        lblDescripcion = new JLabel(
-                "Revisa los detalles antes de asignar el mantenimiento.");
+        lblDescripcion = new JLabel("Revisa los detalles antes de asignar el mantenimiento.");
 
         lblDescripcion.setFont(new Font("Dialog", Font.PLAIN, 14));
         lblDescripcion.setForeground(new Color(100, 116, 139));
@@ -127,8 +125,7 @@ public class ResumenMantenimientoFrame extends JFrame {
         panelFondo.add(lblFechaInicio);
 
         lblDatoFechaInicio = new JLabel("—");
-        lblDatoFechaInicio.setFont(
-                new Font("Dialog", Font.BOLD, 20));
+        lblDatoFechaInicio.setFont(new Font("Dialog", Font.BOLD, 20));
 
         lblDatoFechaInicio.setBounds(65, 345, 230, 35);
 
@@ -176,14 +173,11 @@ public class ResumenMantenimientoFrame extends JFrame {
         panelFondo.add(btnRegresar);
 
         // Botón Asignar Mantenimiento
-        btnAsignarMantenimiento = new JButton(
-                "Asignar Mantenimiento");
+        btnAsignarMantenimiento = new JButton("Asignar Mantenimiento");
 
-        btnAsignarMantenimiento.setFont(
-                new Font("Dialog", Font.BOLD, 14));
+        btnAsignarMantenimiento.setFont(new Font("Dialog", Font.BOLD, 14));
 
-        btnAsignarMantenimiento.setBackground(
-                new Color(255, 53, 53));
+        btnAsignarMantenimiento.setBackground(new Color(255, 53, 53));
 
         btnAsignarMantenimiento.setForeground(Color.WHITE);
         btnAsignarMantenimiento.setBorderPainted(false);
@@ -206,7 +200,7 @@ public class ResumenMantenimientoFrame extends JFrame {
 
         DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-        long duracion = ChronoUnit.DAYS.between(fechaInicio, fechaFin);
+        long duracion = ChronoUnit.DAYS.between(fechaInicio, fechaFin) + 1;
 
         lblDatoEquipo.setText(equipo.getModelo());
 
