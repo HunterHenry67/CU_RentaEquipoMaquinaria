@@ -338,7 +338,7 @@ public class AlmacenTemporal implements IAlmacenTemporal {
 
         mantenimientos.add(new MantenimientoPreventivoEntidad(siguienteMantenimiento++, 5L, LocalDate.of(2026, 7, 12), LocalDate.of(2026, 7, 18), "Revision del motor", "Finalizado"));
 
-        mantenimientos.add(new MantenimientoPreventivoEntidad(siguienteMantenimiento++, 7L,  LocalDate.of(2026, 6, 5), LocalDate.of(2026, 6, 12), "Revision de componentes", "Finalizado"));
+        mantenimientos.add(new MantenimientoPreventivoEntidad(siguienteMantenimiento++, 7L, LocalDate.of(2026, 6, 5), LocalDate.of(2026, 6, 12), "Revision de componentes", "Finalizado"));
 
         mantenimientos.add(new MantenimientoPreventivoEntidad(siguienteMantenimiento++, 8L, LocalDate.of(2026, 8, 1), LocalDate.of(2026, 8, 7), "Mantenimiento del sistema hidraulico", "Finalizado"));
     }
@@ -361,14 +361,51 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     @Override
     public boolean guardarMantenimiento(MantenimientoPreventivoEntidad mantenimiento) {
 
-        if (mantenimiento == null || mantenimiento.getIdUnidad() == null || buscarUnidadPorId(mantenimiento.getIdUnidad()) == null) {
+        if (mantenimiento == null || mantenimiento.getIdUnidad() == null || mantenimiento.getFechaInicio() == null || mantenimiento.getFechaFin() == null) {
 
             return false;
         }
 
+        UnidadFisicaEntidad unidad = buscarUnidadPorId(mantenimiento.getIdUnidad());
+
+        if (unidad == null) {
+            return false;
+        }
+
+        LocalDate inicio = mantenimiento.getFechaInicio();
+        LocalDate fin = mantenimiento.getFechaFin();
+
+        if (inicio.isBefore(LocalDate.now()) || fin.isBefore(inicio)) {
+
+            return false;
+        }
+
+        // Comprobar nuevamente que no existan conflictos
+        for (OcupacionUnidadEntidad ocupacion : unidad.getOcupaciones()) {
+
+            if (!ocupacion.getFechaInicio().isAfter(fin) && !ocupacion.getFechaFin().isBefore(inicio)) {
+
+                return false;
+            }
+        }
+
+        // Crear la ocupación correspondiente
+        OcupacionUnidadEntidad ocupacion = new OcupacionUnidadEntidad();
+
+        ocupacion.setFechaInicio(inicio);
+        ocupacion.setFechaFin(fin);
+        ocupacion.setMotivoOcupacion("Mantenimiento preventivo");
+        ocupacion.setEstadoOcupacion("Confirmada");
+
+        // Registrar mantenimiento
         mantenimiento.setIdMantenimientoPreventivo(siguienteMantenimiento++);
 
         mantenimientos.add(mantenimiento);
+
+        // Registrar ocupación
+        unidad.getOcupaciones().add(ocupacion);
+
+        actualizarUnidad(unidad);
 
         return true;
     }
