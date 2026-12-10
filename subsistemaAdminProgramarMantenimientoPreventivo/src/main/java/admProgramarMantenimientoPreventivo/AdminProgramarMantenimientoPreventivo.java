@@ -12,6 +12,7 @@ import objetosNegocio.BO.IEquipoBO;
 import objetosNegocio.BO.UnidadFisicaBO;
 import objetosNegocio.BO.IUnidadFisicaBO;
 import DTO_negocio.MantenimientoPreventivoDTO;
+import java.time.LocalDate;
 import objetosNegocio.BO.IMantenimientoPreventivoBO;
 import objetosNegocio.BO.MantenimientoPreventivoBO;
 
@@ -32,7 +33,7 @@ public class AdminProgramarMantenimientoPreventivo implements IAdminProgramarMan
 
         this.gestorDisponibilidad = new GestorDisponibilidad(equipoBO, unidadFisicaBO);
 
-        this.gestorMantenimiento = new GestorMantenimiento(mantenimientoBO);
+        this.gestorMantenimiento = new GestorMantenimiento(mantenimientoBO, unidadFisicaBO);
     }
 
     @Override
@@ -48,6 +49,24 @@ public class AdminProgramarMantenimientoPreventivo implements IAdminProgramarMan
     @Override
     public MantenimientoPreventivoDTO consultarMantenimientoAnterior(Long idUnidad) {
         return gestorMantenimiento.consultarMantenimientoAnterior(idUnidad);
+    }
+
+    @Override
+    public String verificarDisponibilidad(Long idUnidad) {
+
+        return gestorDisponibilidad.verificarDisponibilidad(idUnidad);
+    }
+
+    @Override
+    public boolean validarPeriodo(Long idUnidad, LocalDate fechaInicio, LocalDate fechaFin) {
+
+        return gestorMantenimiento.validarPeriodo(idUnidad, fechaInicio, fechaFin);
+    }
+
+    @Override
+    public boolean asignarMantenimiento(MantenimientoPreventivoDTO mantenimiento) {
+
+        return gestorMantenimiento.asignarMantenimiento(mantenimiento);
     }
 
 }

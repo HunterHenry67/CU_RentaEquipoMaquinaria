@@ -8,6 +8,7 @@ import DTO_negocio.EquipoDTO;
 import DTO_negocio.UnidadFisicaDTO;
 import java.util.List;
 import DTO_negocio.MantenimientoPreventivoDTO;
+import java.time.LocalDate;
 
 /**
  *
@@ -20,4 +21,10 @@ public interface IAdminProgramarMantenimientoPreventivo {
     List<UnidadFisicaDTO> consultarUnidades(Long idEquipo);
 
     MantenimientoPreventivoDTO consultarMantenimientoAnterior(Long idUnidad);
+    
+    String verificarDisponibilidad(Long idUnidad);
+    
+    boolean validarPeriodo(Long idUnidad, LocalDate fechaInicio, LocalDate fechaFin);
+    
+    boolean asignarMantenimiento(MantenimientoPreventivoDTO mantenimiento);
 }

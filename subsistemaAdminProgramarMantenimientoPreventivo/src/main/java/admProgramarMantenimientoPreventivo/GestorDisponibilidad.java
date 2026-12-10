@@ -32,4 +32,9 @@ public class GestorDisponibilidad {
     public List<UnidadFisicaDTO> consultarUnidades(Long idEquipo) {
         return unidadFisicaBO.obtenerUnidadesDeEquipo(idEquipo);
     }
+
+    public String verificarDisponibilidad(Long idUnidad) {
+
+        return unidadFisicaBO.obtenerEstadoUnidad(idUnidad);
+    }
 }
