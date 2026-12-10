@@ -13,8 +13,6 @@ import java.util.List;
 import objetosNegocio.BO.IEquipoBO;
 import objetosNegocio.BO.IUnidadFisicaBO;
 
-
-
 class GestorDisponibilidad {
 
     private final IEquipoBO equipoBO;
@@ -29,7 +27,6 @@ class GestorDisponibilidad {
         return equipoBO.buscarEquiposPorNombre(nombreEquipo);
     }
 
-    
     List<EquipoDTO> listarAccesorios(EvaluacionTecnicaDTO evaluacion) {
         List<EquipoDTO> equipos = new ArrayList<>();
         for (EquipoDTO equipo : new EquipoDTO[]{evaluacion.getRecomendado(), evaluacion.getAlternativo()}) {
@@ -43,10 +40,13 @@ class GestorDisponibilidad {
     }
 
     List<UnidadFisicaDTO> unidadesLibres(EquipoDTO equipo, PeriodoSolicitadoDTO periodo) {
+
         if (equipo == null || equipo.getIdEquipo() == null) {
+
             return new ArrayList<>();
         }
-        return unidadFisicaBO.buscarUnidadesDisponibles(equipo.getIdEquipo(), periodo);
+
+        return unidadFisicaBO.consultarUnidadesPorPeriodo(equipo.getIdEquipo(), periodo);
     }
 
     boolean unidadDisponible(UnidadFisicaDTO unidad, PeriodoSolicitadoDTO periodo) {
