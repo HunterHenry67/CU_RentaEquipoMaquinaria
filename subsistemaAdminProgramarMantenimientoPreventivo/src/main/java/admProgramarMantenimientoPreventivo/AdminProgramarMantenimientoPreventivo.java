@@ -15,6 +15,8 @@ import DTO_negocio.MantenimientoPreventivoDTO;
 import java.time.LocalDate;
 import objetosNegocio.BO.IMantenimientoPreventivoBO;
 import objetosNegocio.BO.MantenimientoPreventivoBO;
+import objetosNegocio.BO.IOcupacionUnidadBO;
+import objetosNegocio.BO.OcupacionUnidadBO;
 
 /**
  *
@@ -30,10 +32,11 @@ public class AdminProgramarMantenimientoPreventivo implements IAdminProgramarMan
         IEquipoBO equipoBO = new EquipoBO();
         IUnidadFisicaBO unidadFisicaBO = new UnidadFisicaBO();
         IMantenimientoPreventivoBO mantenimientoBO = new MantenimientoPreventivoBO();
+        IOcupacionUnidadBO ocupacionUnidadBO = new OcupacionUnidadBO();
 
         this.gestorDisponibilidad = new GestorDisponibilidad(equipoBO, unidadFisicaBO);
 
-        this.gestorMantenimiento = new GestorMantenimiento(mantenimientoBO, unidadFisicaBO);
+        this.gestorMantenimiento = new GestorMantenimiento(mantenimientoBO, unidadFisicaBO, ocupacionUnidadBO);
     }
 
     @Override

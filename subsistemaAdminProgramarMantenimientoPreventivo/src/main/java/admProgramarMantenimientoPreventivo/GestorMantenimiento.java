@@ -9,6 +9,7 @@ import objetosNegocio.BO.IMantenimientoPreventivoBO;
 import java.time.LocalDate;
 import DTO_negocio.PeriodoSolicitadoDTO;
 import objetosNegocio.BO.IUnidadFisicaBO;
+import objetosNegocio.BO.IOcupacionUnidadBO;
 
 /**
  *
@@ -18,11 +19,13 @@ public class GestorMantenimiento {
 
     private final IMantenimientoPreventivoBO mantenimientoBO;
     private final IUnidadFisicaBO unidadFisicaBO;
+    private final IOcupacionUnidadBO ocupacionUnidadBO;
 
-    public GestorMantenimiento(IMantenimientoPreventivoBO mantenimientoBO, IUnidadFisicaBO unidadFisicaBO) {
+    public GestorMantenimiento(IMantenimientoPreventivoBO mantenimientoBO, IUnidadFisicaBO unidadFisicaBO, IOcupacionUnidadBO ocupacionUnidadBO) {
 
         this.mantenimientoBO = mantenimientoBO;
         this.unidadFisicaBO = unidadFisicaBO;
+        this.ocupacionUnidadBO = ocupacionUnidadBO;
     }
 
     public MantenimientoPreventivoDTO consultarMantenimientoAnterior(Long idUnidad) {
@@ -33,19 +36,20 @@ public class GestorMantenimiento {
     public boolean validarPeriodo(Long idUnidad, LocalDate fechaInicio, LocalDate fechaFin) {
 
         if (idUnidad == null || fechaInicio == null || fechaFin == null) {
+
             return false;
         }
 
         if (fechaInicio.isBefore(LocalDate.now()) || fechaFin.isBefore(fechaInicio)) {
+
             return false;
         }
 
-        PeriodoSolicitadoDTO periodo = new PeriodoSolicitadoDTO();
+        if (unidadFisicaBO.obtenerEstadoUnidad(idUnidad) == null) {
+            return false;
+        }
 
-        periodo.setFechaInicio(fechaInicio);
-        periodo.setFechaFin(fechaFin);
-
-        return unidadFisicaBO.estaDisponible(idUnidad, periodo);
+        return !ocupacionUnidadBO.existeConflicto(idUnidad, fechaInicio, fechaFin);
     }
 
     public boolean asignarMantenimiento(MantenimientoPreventivoDTO mantenimiento) {
@@ -60,7 +64,14 @@ public class GestorMantenimiento {
             return false;
         }
 
-        mantenimiento.setEstado("Programado");
+        if (mantenimiento.getFechaInicio().equals(LocalDate.now())) {
+
+            mantenimiento.setEstado("En curso");
+
+        } else {
+
+            mantenimiento.setEstado("Programado");
+        }
 
         return mantenimientoBO.registrarMantenimiento(mantenimiento);
     }
