@@ -36,12 +36,12 @@ public class ControlRegistroMantenimiento {
     public void iniciarRegistroMantenimiento() {
         idUnidad = null;
         mantenimiento = null;
-        coordinador.mostrarBusquedaUnidad();
+        coordinador.mostrarBusquedaEquipo();
     }
 
     public void buscarUnidades(String estado, String nombreEquipo) {
         List<UnidadFisicaDTO> unidades = subsistema.buscarUnidades(estado, nombreEquipo);
-        coordinador.mostrarUnidadesMantenimiento(unidades);
+        coordinador.mostrarUnidades(unidades);
     }
 
     public void seleccionarUnidad(Long idUnidad) {
@@ -141,11 +141,11 @@ public class ControlRegistroMantenimiento {
     }
 
     public void regresarARegistro() {
-        coordinador.volverARegistroMantenimiento();
+        coordinador.volverARegistro();
     }
 
     public void regresarABusqueda() {
-        coordinador.mostrarBusquedaUnidad();
+        coordinador.mostrarBusquedaEquipo();
     }
 
     public void terminar() {

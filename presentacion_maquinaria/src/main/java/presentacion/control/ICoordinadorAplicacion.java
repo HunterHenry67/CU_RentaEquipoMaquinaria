@@ -101,9 +101,9 @@ public interface ICoordinadorAplicacion {
     public abstract boolean confirmar(Mensaje mensaje);
 
     // Registro de mantenimiento (CU-02)
-    public abstract void mostrarBusquedaUnidad();
+    public abstract void mostrarBusquedaEquipo();
 
-    public abstract void mostrarUnidadesMantenimiento(List<UnidadFisicaDTO> unidades);
+    public abstract void mostrarUnidades(List<UnidadFisicaDTO> unidades);
 
     public abstract void mostrarRegistroMantenimiento(ResultadoSeleccionDTO resultado);
 
@@ -115,5 +115,5 @@ public interface ICoordinadorAplicacion {
 
     public abstract void mostrarMantenimientoRegistrado(MantenimientoDTO mantenimiento);
 
-    public abstract void volverARegistroMantenimiento();
+    public abstract void volverARegistro();
 }

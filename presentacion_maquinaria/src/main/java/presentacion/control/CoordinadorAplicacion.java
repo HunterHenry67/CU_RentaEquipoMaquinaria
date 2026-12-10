@@ -345,13 +345,13 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
 
     // ---------------------------------------------------------------- registro de mantenimiento (CU-02)
     @Override
-    public void mostrarBusquedaUnidad() {
+    public void mostrarBusquedaEquipo() {
         mostrar(busquedaUnidadFrame);
         busquedaUnidadFrame.mostrar();
     }
 
     @Override
-    public void mostrarUnidadesMantenimiento(List<UnidadFisicaDTO> unidades) {
+    public void mostrarUnidades(List<UnidadFisicaDTO> unidades) {
         busquedaUnidadFrame.mostrarUnidades(unidades);
     }
 
@@ -371,7 +371,7 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
     @Override
     public void mostrarTrabajoGuardado(TrabajoMantenimientoDTO trabajo) {
         registroMantenimientoFrame.marcarAtendido(trabajo);
-        volverARegistroMantenimiento();
+        volverARegistro();
     }
 
     @Override
@@ -388,7 +388,7 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
     }
 
     @Override
-    public void volverARegistroMantenimiento() {
+    public void volverARegistro() {
         mostrar(registroMantenimientoFrame);
     }
 
