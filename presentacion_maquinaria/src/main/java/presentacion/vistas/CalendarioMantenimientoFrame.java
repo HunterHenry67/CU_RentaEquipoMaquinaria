@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import presentacion.control.IProgramarMantenimientoPreventivo;
+import DTO_negocio.OcupacionUnidadDTO;
 
 /**
  *
@@ -56,6 +57,10 @@ public class CalendarioMantenimientoFrame extends JFrame {
 
     private final Color COLOR_FINALIZADO = new Color(209, 213, 219);
 
+    private List<OcupacionUnidadDTO> ocupaciones;
+
+    private final Color COLOR_OCUPADA = new Color(254, 202, 202);
+
     private final DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final IProgramarMantenimientoPreventivo programarMantenimiento;
@@ -65,6 +70,8 @@ public class CalendarioMantenimientoFrame extends JFrame {
         this.programarMantenimiento = programarMantenimiento;
 
         mantenimientos = new ArrayList<>();
+
+        ocupaciones = new ArrayList<>();
 
         mesActual = YearMonth.now();
 
@@ -98,11 +105,9 @@ public class CalendarioMantenimientoFrame extends JFrame {
         setContentPane(panelFondo);
 
         // Título
-        JLabel lblTitulo = new JLabel(
-                "Calendario de mantenimientos");
+        JLabel lblTitulo = new JLabel("Calendario de mantenimientos");
 
-        lblTitulo.setFont(
-                new Font("Dialog", Font.BOLD, 28));
+        lblTitulo.setFont(new Font("Dialog", Font.BOLD, 28));
 
         lblTitulo.setBounds(45, 20, 850, 40);
 
@@ -111,8 +116,7 @@ public class CalendarioMantenimientoFrame extends JFrame {
         // Información del equipo
         lblEquipo = new JLabel("Modelo de equipo:");
 
-        lblEquipo.setFont(
-                new Font("Dialog", Font.PLAIN, 16));
+        lblEquipo.setFont(new Font("Dialog", Font.PLAIN, 16));
 
         lblEquipo.setBounds(45, 75, 850, 25);
 
@@ -120,8 +124,7 @@ public class CalendarioMantenimientoFrame extends JFrame {
 
         lblUnidad = new JLabel("Unidad física:");
 
-        lblUnidad.setFont(
-                new Font("Dialog", Font.PLAIN, 16));
+        lblUnidad.setFont(new Font("Dialog", Font.PLAIN, 16));
 
         lblUnidad.setBounds(45, 105, 400, 25);
 
@@ -129,8 +132,7 @@ public class CalendarioMantenimientoFrame extends JFrame {
 
         lblHorasUso = new JLabel("Horas de uso acumuladas:");
 
-        lblHorasUso.setFont(
-                new Font("Dialog", Font.PLAIN, 16));
+        lblHorasUso.setFont(new Font("Dialog", Font.PLAIN, 16));
 
         lblHorasUso.setBounds(480, 105, 420, 25);
 
@@ -157,8 +159,7 @@ public class CalendarioMantenimientoFrame extends JFrame {
 
         lblMes = new JLabel("", SwingConstants.CENTER);
 
-        lblMes.setFont(
-                new Font("Dialog", Font.BOLD, 20));
+        lblMes.setFont(new Font("Dialog", Font.BOLD, 20));
 
         lblMes.setBounds(75, 5, 700, 40);
 
@@ -172,11 +173,9 @@ public class CalendarioMantenimientoFrame extends JFrame {
 
         panelNavegacion.add(btnSiguiente);
 
-        // Calendario
         panelCalendario = new JPanel();
 
-        panelCalendario.setLayout(
-                new GridLayout(7, 7, 4, 4));
+        panelCalendario.setLayout(new GridLayout(7, 7, 4, 4));
 
         panelCalendario.setBackground(Color.WHITE);
 
@@ -184,43 +183,35 @@ public class CalendarioMantenimientoFrame extends JFrame {
 
         panelFondo.add(panelCalendario);
 
-        // Leyenda de colores
-        agregarLeyenda(
-                "Programado", COLOR_PROGRAMADO, 45);
+        agregarLeyenda("Programado", COLOR_PROGRAMADO, 45);
 
-        agregarLeyenda(
-                "En curso", COLOR_EN_CURSO, 255);
+        agregarLeyenda("En curso", COLOR_EN_CURSO, 215);
 
-        agregarLeyenda(
-                "Finalizado", COLOR_FINALIZADO, 465);
+        agregarLeyenda("Finalizado", COLOR_FINALIZADO, 385);
 
-        agregarLeyenda(
-                "Sin mantenimiento", Color.WHITE, 675);
+        agregarLeyenda("Renta", COLOR_OCUPADA, 555);
 
-        // Panel de detalles
+        agregarLeyenda("Sin ocupación", Color.WHITE, 725);
+
         JPanel panelDetalles = new JPanel();
 
         panelDetalles.setLayout(null);
 
-        panelDetalles.setBackground(
-                new Color(238, 238, 238));
+        panelDetalles.setBackground(new Color(238, 238, 238));
 
         panelDetalles.setBounds(45, 525, 850, 125);
 
         panelFondo.add(panelDetalles);
 
-        JLabel lblDetalles = new JLabel(
-                "Detalles del mantenimiento");
+        JLabel lblDetalles = new JLabel("Detalles del periodo");
 
-        lblDetalles.setFont(
-                new Font("Dialog", Font.BOLD, 18));
+        lblDetalles.setFont(new Font("Dialog", Font.BOLD, 18));
 
         lblDetalles.setBounds(15, 5, 800, 25);
 
         panelDetalles.add(lblDetalles);
 
-        lblFechaSeleccionada = new JLabel(
-                "Fecha seleccionada:");
+        lblFechaSeleccionada = new JLabel("Fecha seleccionada:");
 
         lblFechaSeleccionada.setBounds(15, 35, 400, 25);
 
@@ -246,24 +237,19 @@ public class CalendarioMantenimientoFrame extends JFrame {
 
         txtMotivo.setWrapStyleWord(true);
 
-        txtMotivo.setFont(
-                new Font("Dialog", Font.PLAIN, 13));
+        txtMotivo.setFont(new Font("Dialog", Font.PLAIN, 13));
 
-        JScrollPane scrollMotivo
-                = new JScrollPane(txtMotivo);
+        JScrollPane scrollMotivo = new JScrollPane(txtMotivo);
 
         scrollMotivo.setBounds(15, 87, 820, 30);
 
         panelDetalles.add(scrollMotivo);
 
-        // Botón regresar
         btnRegresar = new JButton("Regresar");
 
-        btnRegresar.setFont(
-                new Font("Dialog", Font.BOLD, 15));
+        btnRegresar.setFont(new Font("Dialog", Font.BOLD, 15));
 
-        btnRegresar.setBackground(
-                new Color(255, 53, 53));
+        btnRegresar.setBackground(new Color(255, 53, 53));
 
         btnRegresar.setForeground(Color.WHITE);
 
@@ -301,7 +287,7 @@ public class CalendarioMantenimientoFrame extends JFrame {
 
         etiqueta.setFont(new Font("Dialog", Font.PLAIN, 13));
 
-        etiqueta.setBounds(posicionX + 28, 487, 175, 25);
+        etiqueta.setBounds(posicionX + 28, 487, 140, 25);
 
         panelFondo.add(etiqueta);
     }
@@ -315,6 +301,8 @@ public class CalendarioMantenimientoFrame extends JFrame {
         lblHorasUso.setText("Horas de uso acumuladas: " + (unidad.getHorasUso() == null ? "Sin registro" : unidad.getHorasUso() + " h"));
 
         this.mantenimientos = mantenimientos == null ? new ArrayList<>() : new ArrayList<>(mantenimientos);
+
+        this.ocupaciones = unidad.getOcupaciones() == null ? new ArrayList<>() : new ArrayList<>(unidad.getOcupaciones());
 
         mesActual = YearMonth.now();
 
@@ -348,7 +336,6 @@ public class CalendarioMantenimientoFrame extends JFrame {
 
         String[] diasSemana = {"Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"};
 
-        // Encabezados de los días
         for (String dia : diasSemana) {
 
             JLabel etiqueta = new JLabel(dia, SwingConstants.CENTER);
@@ -360,12 +347,10 @@ public class CalendarioMantenimientoFrame extends JFrame {
 
         LocalDate primerDia = mesActual.atDay(1);
 
-        int espaciosIniciales
-                = primerDia.getDayOfWeek().getValue() - 1;
+        int espaciosIniciales = primerDia.getDayOfWeek().getValue() - 1;
 
         int cantidadDias = mesActual.lengthOfMonth();
 
-        // Crear las 42 posiciones del calendario
         for (int posicion = 0; posicion < 42; posicion++) {
 
             int dia = posicion - espaciosIniciales + 1;
@@ -395,11 +380,9 @@ public class CalendarioMantenimientoFrame extends JFrame {
 
     private JButton crearBotonDia(LocalDate fecha) {
 
-        JButton boton = new JButton(
-                String.valueOf(fecha.getDayOfMonth()));
+        JButton boton = new JButton(String.valueOf(fecha.getDayOfMonth()));
 
-        boton.setFont(
-                new Font("Dialog", Font.BOLD, 14));
+        boton.setFont(new Font("Dialog", Font.BOLD, 14));
 
         boton.setFocusPainted(false);
 
@@ -413,13 +396,11 @@ public class CalendarioMantenimientoFrame extends JFrame {
 
         if (fecha.equals(fechaSeleccionada)) {
 
-            boton.setBorder(
-                    new LineBorder(Color.BLACK, 2));
+            boton.setBorder(new LineBorder(Color.BLACK, 2));
 
         } else {
 
-            boton.setBorder(
-                    new LineBorder(Color.LIGHT_GRAY));
+            boton.setBorder(new LineBorder(Color.LIGHT_GRAY));
         }
 
         boton.addActionListener(e -> {
@@ -452,31 +433,79 @@ public class CalendarioMantenimientoFrame extends JFrame {
         return null;
     }
 
+    private OcupacionUnidadDTO buscarOcupacion(LocalDate fecha) {
+
+        for (OcupacionUnidadDTO ocupacion : ocupaciones) {
+
+            if (ocupacion.getFechaInicio() == null || ocupacion.getFechaFin() == null) {
+
+                continue;
+            }
+
+            if (!fecha.isBefore(ocupacion.getFechaInicio()) && !fecha.isAfter(ocupacion.getFechaFin())) {
+
+                return ocupacion;
+            }
+        }
+
+        return null;
+    }
+
     private Color obtenerColorFecha(LocalDate fecha) {
 
         MantenimientoPreventivoDTO mantenimiento
                 = buscarMantenimiento(fecha);
 
-        if (mantenimiento == null) {
+        if (mantenimiento != null) {
 
-            return Color.WHITE;
+            String estado = mantenimiento.getEstado();
+
+            if ("Programado".equals(estado)) {
+
+                return COLOR_PROGRAMADO;
+            }
+
+            if ("En curso".equals(estado)) {
+
+                return COLOR_EN_CURSO;
+            }
+
+            if ("Finalizado".equals(estado)) {
+
+                return COLOR_FINALIZADO;
+            }
         }
 
-        String estado = mantenimiento.getEstado();
+        OcupacionUnidadDTO ocupacion = buscarOcupacion(fecha);
 
-        if ("Programado".equals(estado)) {
+        if (ocupacion != null) {
 
-            return COLOR_PROGRAMADO;
-        }
+            String motivo = ocupacion.getMotivoOcupacion();
 
-        if ("En curso".equals(estado)) {
+            if ("Renta".equals(motivo)) {
 
-            return COLOR_EN_CURSO;
-        }
+                return COLOR_OCUPADA;
+            }
 
-        if ("Finalizado".equals(estado)) {
+            if ("Mantenimiento preventivo".equals(motivo)) {
 
-            return COLOR_FINALIZADO;
+                String estado = ocupacion.getEstadoOcupacion();
+
+                if ("En curso".equals(estado)) {
+
+                    return COLOR_EN_CURSO;
+                }
+
+                if ("Confirmada".equals(estado) || "Programado".equals(estado)) {
+
+                    return COLOR_PROGRAMADO;
+                }
+
+                if ("Finalizado".equals(estado)) {
+
+                    return COLOR_FINALIZADO;
+                }
+            }
         }
 
         return Color.WHITE;
@@ -484,40 +513,42 @@ public class CalendarioMantenimientoFrame extends JFrame {
 
     private void mostrarDetalles(LocalDate fecha) {
 
-        lblFechaSeleccionada.setText(
-                "Fecha seleccionada: "
-                + fecha.format(formatoFecha));
+        lblFechaSeleccionada.setText("Fecha seleccionada: " + fecha.format(formatoFecha));
 
-        MantenimientoPreventivoDTO mantenimiento
-                = buscarMantenimiento(fecha);
+        MantenimientoPreventivoDTO mantenimiento = buscarMantenimiento(fecha);
 
-        if (mantenimiento == null) {
+        if (mantenimiento != null) {
 
-            lblEstado.setText(
-                    "Estado: Sin mantenimiento");
+            lblEstado.setText("Estado: " + mantenimiento.getEstado());
 
-            lblPeriodo.setText("Periodo: --");
+            lblPeriodo.setText("Periodo: " + mantenimiento.getFechaInicio().format(formatoFecha) + " - " + mantenimiento.getFechaFin().format(formatoFecha));
 
-            txtMotivo.setText(
-                    "No existen mantenimientos registrados.");
-
-        } else {
-
-            lblEstado.setText(
-                    "Estado: " + mantenimiento.getEstado());
-
-            lblPeriodo.setText(
-                    "Periodo: "
-                    + mantenimiento.getFechaInicio()
-                            .format(formatoFecha)
-                    + " - "
-                    + mantenimiento.getFechaFin()
-                            .format(formatoFecha));
-
-            txtMotivo.setText(
-                    "Motivo: " + mantenimiento.getMotivo());
+            txtMotivo.setText("Motivo: " + mantenimiento.getMotivo());
 
             txtMotivo.setCaretPosition(0);
+
+            return;
         }
+
+        OcupacionUnidadDTO ocupacion = buscarOcupacion(fecha);
+
+        if (ocupacion != null) {
+
+            lblEstado.setText("Estado: " + ocupacion.getEstadoOcupacion());
+
+            lblPeriodo.setText("Periodo: " + ocupacion.getFechaInicio().format(formatoFecha) + " - " + ocupacion.getFechaFin().format(formatoFecha));
+
+            txtMotivo.setText("Motivo: " + ocupacion.getMotivoOcupacion());
+
+            txtMotivo.setCaretPosition(0);
+
+            return;
+        }
+
+        lblEstado.setText("Estado: Sin ocupación registrada");
+
+        lblPeriodo.setText("Periodo: --");
+
+        txtMotivo.setText("No existen ocupaciones ni mantenimientos registrados.");
     }
 }
