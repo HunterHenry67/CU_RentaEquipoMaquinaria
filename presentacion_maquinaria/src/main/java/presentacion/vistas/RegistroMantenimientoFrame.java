@@ -43,7 +43,6 @@ public final class RegistroMantenimientoFrame extends JFrame {
     }
 
     private List<DetalleDanioDTO> danos = List.of();
-    private Long idUnidad;
 
     private void conectar(ControlRegistroMantenimiento control) {
         tipo.setModel(new DefaultComboBoxModel<>(new String[]{"Correctivo", "Preventivo"}));
@@ -61,11 +60,9 @@ public final class RegistroMantenimientoFrame extends JFrame {
     public void cargarUnidad(ResultadoSeleccionDTO resultado) {
         var seleccionada = resultado.getUnidad();
         limitarHastaHoy();
-        if (!java.util.Objects.equals(idUnidad, seleccionada.getIdUnidad())) {
-            tipo.setSelectedItem("Correctivo");
-            fecha.clear();
-        }
-        idUnidad = seleccionada.getIdUnidad();
+        // cada vez que se elige una unidad la captura empieza de nuevo, aunque sea la misma unidad de antes
+        tipo.setSelectedItem("Correctivo");
+        fecha.clear();
         unidad.setText("Unidad: " + seleccionada.getNumeroEconomico());
         equipo.setText("Equipo: " + Estilo.nombreEquipo(seleccionada));
         Estilo.estado(estadoActual, "Estado actual: ", seleccionada.getEstadoUnidad());
