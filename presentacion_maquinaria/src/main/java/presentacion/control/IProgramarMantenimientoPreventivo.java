@@ -4,6 +4,7 @@
  */
 package presentacion.control;
 
+import java.time.LocalDate;
 /**
  *
  * @author alexg
@@ -21,4 +22,14 @@ public interface IProgramarMantenimientoPreventivo {
     void seleccionarEquipo(Long idEquipo);
 
     void seleccionarUnidad(Long idUnidad);
+    
+    void confirmarSeleccionUnidad(Long idEquipo, Long idUnidad);
+    
+    void seleccionarPeriodo(LocalDate fechaInicio, LocalDate fechaFin, String motivo);
+    
+    void regresarSeleccionUnidad();
+    
+    void regresarSeleccionPeriodo();
+    
+    void asignarMantenimiento();
 }

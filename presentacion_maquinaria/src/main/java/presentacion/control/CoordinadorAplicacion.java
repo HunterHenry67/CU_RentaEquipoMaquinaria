@@ -42,6 +42,11 @@ import presentacion.vistas.VerificacionCondicionFrame;
 import presentacion.vistas.VerificacionInventarioFrame;
 import presentacion.vistas.Ventanas;
 import presentacion.vistas.SeleccionUnidadFrame;
+import presentacion.vistas.SeleccionPeriodoFrame;
+import presentacion.vistas.UnidadOcupadaDialog;
+import presentacion.vistas.UnidadEnMantenimientoDialog;
+import presentacion.vistas.ResumenMantenimientoFrame;
+import java.time.LocalDate;
 
 /**
  * Coordinador de Aplicación. Guarda las ventanas (se crean una sola vez, así
@@ -78,6 +83,8 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
     private final VerificacionCondicionFrame verificacionCondicionFrame;
     private final OrdenEntregaFrame ordenEntregaFrame;
     private final JFrame[] ventanas;
+    private final SeleccionPeriodoFrame seleccionPeriodoFrame;
+    private final ResumenMantenimientoFrame resumenMantenimientoFrame;
 
     /**
      * Recibe las ventanas ya creadas (las crea Main, cada una con el Control de
@@ -93,6 +100,8 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
         UIManager.put("OptionPane.noButtonText", "No");
         UIManager.put("OptionPane.okButtonText", "Aceptar");
         UIManager.put("OptionPane.cancelButtonText", "Cancelar");
+        seleccionPeriodoFrame = ventana(SeleccionPeriodoFrame.class);
+        resumenMantenimientoFrame = ventana(ResumenMantenimientoFrame.class);
         seleccionUnidadFrame = ventana(SeleccionUnidadFrame.class);
         inicioSesionFrame = ventana(InicioSesionFrame.class);
         menuPrincipalFrame = ventana(MenuPrincipalFrame.class);
@@ -369,18 +378,52 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
     }
 
     @Override
-    public void mostrarSeleccionPeriodo() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    public void mostrarSeleccionPeriodo(EquipoDTO equipo, UnidadFisicaDTO unidad) {
+
+        seleccionPeriodoFrame.cargarDatos(equipo, unidad);
+
+        mostrar(seleccionPeriodoFrame);
     }
 
     @Override
-    public void mostrarResumenMantenimiento() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    public void mostrarResumenMantenimiento(EquipoDTO equipo, UnidadFisicaDTO unidad, LocalDate fechaInicio, LocalDate fechaFin) {
+
+        resumenMantenimientoFrame.cargarDatos(equipo, unidad, fechaInicio, fechaFin);
+
+        mostrar(resumenMantenimientoFrame);
     }
 
     @Override
     public void mostrarMantenimientoAnterior(MantenimientoPreventivoDTO mantenimiento) {
 
         seleccionUnidadFrame.mostrarMantenimientoAnterior(mantenimiento);
+    }
+
+    @Override
+    public void mostrarUnidadOcupada(String numeroEconomico) {
+
+        UnidadOcupadaDialog dialog = new UnidadOcupadaDialog(seleccionUnidadFrame, numeroEconomico);
+
+        dialog.setVisible(true);
+    }
+
+    @Override
+    public void mostrarUnidadEnMantenimiento(String numeroEconomico) {
+
+        UnidadEnMantenimientoDialog dialog = new UnidadEnMantenimientoDialog(seleccionUnidadFrame, numeroEconomico);
+
+        dialog.setVisible(true);
+    }
+
+    @Override
+    public void mostrarSeleccionUnidad() {
+
+        mostrar(seleccionUnidadFrame);
+    }
+
+    @Override
+    public void mostrarSeleccionPeriodo() {
+
+        mostrar(seleccionPeriodoFrame);
     }
 }

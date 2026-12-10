@@ -13,6 +13,7 @@ import DTO_negocio.SolicitudRentaDTO;
 import DTO_negocio.UnidadFisicaDTO;
 import presentacion.mensajes.Mensaje;
 import DTO_negocio.MantenimientoPreventivoDTO;
+import java.time.LocalDate;
 
 /**
  * Coordinador de Aplicación: administra las ventanas. Muestra, oculta y
@@ -97,12 +98,20 @@ public interface ICoordinadorAplicacion {
     public abstract boolean confirmar(Mensaje mensaje);
 
     void mostrarSeleccionUnidad(List<EquipoDTO> equipos);
-    
+
     void mostrarUnidades(List<UnidadFisicaDTO> unidades);
 
-    void mostrarSeleccionPeriodo();
+    void mostrarSeleccionPeriodo(EquipoDTO equipo, UnidadFisicaDTO unidad);
 
-    void mostrarResumenMantenimiento();
-    
+    void mostrarResumenMantenimiento(EquipoDTO equipo, UnidadFisicaDTO unidad, LocalDate fechaInicio, LocalDate fechaFin);
+
     void mostrarMantenimientoAnterior(MantenimientoPreventivoDTO mantenimiento);
+
+    void mostrarUnidadOcupada(String numeroEconomico);
+
+    void mostrarUnidadEnMantenimiento(String numeroEconomico);
+    
+    void mostrarSeleccionUnidad();
+    
+    void mostrarSeleccionPeriodo();
 }
