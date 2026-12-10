@@ -27,4 +27,6 @@ public interface IAdminProgramarMantenimientoPreventivo {
     boolean validarPeriodo(Long idUnidad, LocalDate fechaInicio, LocalDate fechaFin);
     
     boolean asignarMantenimiento(MantenimientoPreventivoDTO mantenimiento);
+    
+    List<MantenimientoPreventivoDTO> consultarMantenimientos(Long idUnidad);
 }

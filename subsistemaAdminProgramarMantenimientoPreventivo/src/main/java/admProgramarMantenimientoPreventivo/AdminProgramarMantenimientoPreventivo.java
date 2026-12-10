@@ -72,4 +72,10 @@ public class AdminProgramarMantenimientoPreventivo implements IAdminProgramarMan
         return gestorMantenimiento.asignarMantenimiento(mantenimiento);
     }
 
+    @Override
+    public List<MantenimientoPreventivoDTO> consultarMantenimientos(Long idUnidad) {
+
+        return gestorMantenimiento.consultarMantenimientos(idUnidad);
+    }
+
 }

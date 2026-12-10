@@ -7,7 +7,7 @@ package admProgramarMantenimientoPreventivo;
 import DTO_negocio.MantenimientoPreventivoDTO;
 import objetosNegocio.BO.IMantenimientoPreventivoBO;
 import java.time.LocalDate;
-import DTO_negocio.PeriodoSolicitadoDTO;
+import java.util.List;
 import objetosNegocio.BO.IUnidadFisicaBO;
 import objetosNegocio.BO.IOcupacionUnidadBO;
 
@@ -59,21 +59,49 @@ public class GestorMantenimiento {
             return false;
         }
 
-        if (!validarPeriodo(mantenimiento.getIdUnidad(), mantenimiento.getFechaInicio(), mantenimiento.getFechaFin())) {
+        Long idUnidad = mantenimiento.getIdUnidad();
+
+        LocalDate inicio = mantenimiento.getFechaInicio();
+        LocalDate fin = mantenimiento.getFechaFin();
+
+        if (!validarPeriodo(idUnidad, inicio, fin)) {
 
             return false;
         }
 
-        if (mantenimiento.getFechaInicio().equals(LocalDate.now())) {
+        String estadoUnidad;
+
+        if (inicio.equals(LocalDate.now())) {
 
             mantenimiento.setEstado("En curso");
+
+            estadoUnidad = "En mantenimiento";
 
         } else {
 
             mantenimiento.setEstado("Programado");
+
+            estadoUnidad = "Mantenimiento programado";
         }
 
-        return mantenimientoBO.registrarMantenimiento(mantenimiento);
+        if (!mantenimientoBO.registrarMantenimiento(mantenimiento)) {
+
+            return false;
+        }
+
+        String estadoActual = unidadFisicaBO.obtenerEstadoUnidad(idUnidad);
+
+        if (inicio.equals(LocalDate.now()) || "Disponible".equals(estadoActual) || "Mantenimiento programado".equals(estadoActual)) {
+
+            unidadFisicaBO.actualizarEstadoUnidad(idUnidad, estadoUnidad);
+        }
+
+        return true;
+    }
+
+    public List<MantenimientoPreventivoDTO> consultarMantenimientos(Long idUnidad) {
+
+        return mantenimientoBO.consultarMantenimientos(idUnidad);
     }
 
 }
