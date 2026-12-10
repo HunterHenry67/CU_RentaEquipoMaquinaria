@@ -114,4 +114,6 @@ public interface ICoordinadorAplicacion {
     void mostrarSeleccionUnidad();
     
     void mostrarSeleccionPeriodo();
+    
+    void mostrarCalendarioMantenimiento(EquipoDTO equipo, UnidadFisicaDTO unidad, List<MantenimientoPreventivoDTO> mantenimientos);
 }

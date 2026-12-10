@@ -255,4 +255,63 @@ public class ProgramarMantenimientoPreventivo implements IProgramarMantenimiento
 
         abrirMenuPrincipal();
     }
+
+    @Override
+    public void abrirCalendarioMantenimiento(Long idEquipo, Long idUnidad) {
+
+        if (!ValidadorPresentacion.seleccionValida(idEquipo)) {
+
+            coordinador.mostrarAviso(Mensaje.MANTENIMIENTO_EQUIPO_SIN_SELECCIONAR);
+
+            return;
+        }
+
+        if (!ValidadorPresentacion.seleccionValida(idUnidad)) {
+
+            coordinador.mostrarAviso(Mensaje.MANTENIMIENTO_UNIDAD_SIN_SELECCIONAR);
+
+            return;
+        }
+
+        EquipoDTO equipo = null;
+
+        UnidadFisicaDTO unidad = null;
+
+        for (EquipoDTO e : subsistema.consultarEquipos()) {
+
+            if (idEquipo.equals(e.getIdEquipo())) {
+
+                equipo = e;
+
+                break;
+            }
+        }
+
+        for (UnidadFisicaDTO u : subsistema.consultarUnidades(idEquipo)) {
+
+            if (idUnidad.equals(u.getIdUnidad())) {
+
+                unidad = u;
+
+                break;
+            }
+        }
+
+        if (equipo == null || unidad == null) {
+
+            coordinador.mostrarAviso(Mensaje.MANTENIMIENTO_UNIDAD_NO_DISPONIBLE);
+
+            return;
+        }
+
+        List<MantenimientoPreventivoDTO> mantenimientos = subsistema.consultarMantenimientos(idUnidad);
+
+        coordinador.mostrarCalendarioMantenimiento(equipo, unidad, mantenimientos);
+    }
+
+    @Override
+    public void regresarCalendarioMantenimiento() {
+
+        coordinador.mostrarSeleccionUnidad();
+    }
 }

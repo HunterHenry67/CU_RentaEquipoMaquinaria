@@ -1,6 +1,5 @@
 package presentacion.control;
 
-import java.util.List;
 import java.util.Map;
 import javax.swing.JFrame;
 import javax.swing.UIManager;
@@ -8,12 +7,9 @@ import DTO_negocio.AccesorioDTO;
 import DTO_negocio.ClienteDTO;
 import DTO_negocio.ContratacionRentaDTO;
 import DTO_negocio.CotizacionDTO;
-import DTO_negocio.EquipoDTO;
 import DTO_negocio.EvaluacionTecnicaDTO;
 import DTO_negocio.EquipoSolicitadoDTO;
-import DTO_negocio.MantenimientoPreventivoDTO;
 import DTO_negocio.SolicitudRentaDTO;
-import DTO_negocio.UnidadFisicaDTO;
 import presentacion.mensajes.Mensaje;
 import presentacion.vistas.AnalisisRequerimientoFrame;
 import presentacion.vistas.BusquedaEquipoFrame;
@@ -47,6 +43,11 @@ import presentacion.vistas.UnidadOcupadaDialog;
 import presentacion.vistas.UnidadEnMantenimientoDialog;
 import presentacion.vistas.ResumenMantenimientoFrame;
 import java.time.LocalDate;
+import presentacion.vistas.CalendarioMantenimientoFrame;
+import DTO_negocio.EquipoDTO;
+import DTO_negocio.UnidadFisicaDTO;
+import DTO_negocio.MantenimientoPreventivoDTO;
+import java.util.List;
 
 /**
  * Coordinador de Aplicación. Guarda las ventanas (se crean una sola vez, así
@@ -85,6 +86,7 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
     private final JFrame[] ventanas;
     private final SeleccionPeriodoFrame seleccionPeriodoFrame;
     private final ResumenMantenimientoFrame resumenMantenimientoFrame;
+    private final CalendarioMantenimientoFrame calendarioMantenimientoFrame;
 
     /**
      * Recibe las ventanas ya creadas (las crea Main, cada una con el Control de
@@ -128,6 +130,7 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
         motivoRechazoFrame = ventana(MotivoRechazoFrame.class);
         verificacionCondicionFrame = ventana(VerificacionCondicionFrame.class);
         ordenEntregaFrame = ventana(OrdenEntregaFrame.class);
+        calendarioMantenimientoFrame = ventana(CalendarioMantenimientoFrame.class);
     }
 
     private <T extends JFrame> T ventana(Class<T> tipo) {
@@ -425,5 +428,12 @@ public class CoordinadorAplicacion implements ICoordinadorAplicacion {
     public void mostrarSeleccionPeriodo() {
 
         mostrar(seleccionPeriodoFrame);
+    }
+
+    public void mostrarCalendarioMantenimiento(EquipoDTO equipo, UnidadFisicaDTO unidad, List<MantenimientoPreventivoDTO> mantenimientos) {
+
+        calendarioMantenimientoFrame.cargarDatos(equipo, unidad, mantenimientos);
+
+        mostrar(calendarioMantenimientoFrame);
     }
 }

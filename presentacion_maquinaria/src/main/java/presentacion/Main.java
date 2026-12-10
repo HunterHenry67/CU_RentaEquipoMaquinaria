@@ -43,6 +43,7 @@ import admProgramarMantenimientoPreventivo.AdminProgramarMantenimientoPreventivo
 import admProgramarMantenimientoPreventivo.IAdminProgramarMantenimientoPreventivo;
 import presentacion.vistas.SeleccionPeriodoFrame;
 import presentacion.vistas.ResumenMantenimientoFrame;
+import presentacion.vistas.CalendarioMantenimientoFrame;
 
 /**
  *
@@ -102,7 +103,9 @@ public class Main {
                 new OrdenEntregaFrame(control),
                 new SeleccionPeriodoFrame(controlMantenimiento),
                 new ResumenMantenimientoFrame(controlMantenimiento),
+                new CalendarioMantenimientoFrame(controlMantenimiento),
                 new SeleccionUnidadFrame(controlMantenimiento));
+
         control.setCoordinador(coordinador);
         controlMantenimiento.setCoordinador(coordinador);
         return control;

@@ -38,6 +38,7 @@ public class SeleccionUnidadFrame extends JFrame {
 
     private JButton btnRegresar;
     private JButton btnSeleccionarUnidad;
+    private JButton btnVerCalendario;
 
     public SeleccionUnidadFrame(
             IProgramarMantenimientoPreventivo programarMantenimiento) {
@@ -188,12 +189,63 @@ public class SeleccionUnidadFrame extends JFrame {
 
         panelFondo.add(btnSeleccionarUnidad);
         cmbEquipos.addActionListener(e -> seleccionarEquipo());
+
+        btnVerCalendario = new JButton("Ver calendario");
+
+        btnVerCalendario.setFont(
+                new Font("Dialog", Font.BOLD, 15));
+
+        btnVerCalendario.setBackground(Color.WHITE);
+
+        btnVerCalendario.setForeground(Color.BLACK);
+
+        btnVerCalendario.setFocusPainted(false);
+
+        btnVerCalendario.setOpaque(true);
+
+        btnVerCalendario.setBounds(370, 550, 200, 45);
+
+        btnVerCalendario.addActionListener(e -> abrirCalendario());
+
+        panelFondo.add(btnVerCalendario);
+
+    }
+    
+    private void abrirCalendario() {
+
+    int indiceEquipo = cmbEquipos.getSelectedIndex();
+
+    int fila = tblUnidades.getSelectedRow();
+
+    Long idEquipo = null;
+
+    Long idUnidad = null;
+
+    if (equipos != null
+            && indiceEquipo >= 0
+            && indiceEquipo < equipos.size()) {
+
+        idEquipo = equipos.get(indiceEquipo).getIdEquipo();
     }
 
-    private void configurarTabla() {
+    if (unidades != null && fila >= 0) {
 
+        int indiceUnidad =
+                tblUnidades.convertRowIndexToModel(fila);
+
+        if (indiceUnidad < unidades.size()) {
+
+            idUnidad = unidades.get(indiceUnidad).getIdUnidad();
+        }
+    }
+
+    programarMantenimiento.abrirCalendarioMantenimiento(
+            idEquipo, idUnidad);
+}
+
+    private void configurarTabla() {
         DefaultTableModel modelo = new DefaultTableModel(
-                new String[]{"Unidad", "Estado"}, 0) {
+                new String[]{"Unidad", "Estado", "Horas de uso"}, 0) {
 
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -281,7 +333,7 @@ public class SeleccionUnidadFrame extends JFrame {
 
         for (UnidadFisicaDTO unidad : unidades) {
 
-            modelo.addRow(new Object[]{unidad.getNumeroEconomico(), unidad.getEstadoUnidad()});
+            modelo.addRow(new Object[]{unidad.getNumeroEconomico(), unidad.getEstadoUnidad(), unidad.getHorasUso() == null ? "Sin registro" : unidad.getHorasUso() + " h"});
         }
     }
 
