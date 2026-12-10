@@ -132,7 +132,7 @@ public class AlmacenTemporal implements IAlmacenTemporal {
 
             agregarUnidad(id++, idEquipo, numeros[e][0], "Disponible", horasUso[e][0], null);
 
-            agregarUnidad(id++, idEquipo, numeros[e][1], "En mantenimiento", horasUso[e][1], ocupacion(LocalDate.now().minusDays(2), LocalDate.now().plusDays(3), "Mantenimiento preventivo", "En curso"));
+            agregarUnidad(id++, idEquipo, numeros[e][1], "En Mantenimiento", horasUso[e][1], ocupacion(LocalDate.now().minusDays(2), LocalDate.now().plusDays(3), "Mantenimiento preventivo", "En curso"));
 
             agregarUnidad(id++, idEquipo, numeros[e][2], "Ocupada", horasUso[e][2], ocupacion(LocalDate.now().minusDays(1), LocalDate.now().plusDays(4), "Renta", "Confirmada"));
         }
