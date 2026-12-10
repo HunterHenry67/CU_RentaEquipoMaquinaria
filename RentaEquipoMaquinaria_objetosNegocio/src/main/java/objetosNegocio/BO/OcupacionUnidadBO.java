@@ -4,7 +4,6 @@ import DAO.AlmacenTemporal;
 import DAO.IAlmacenTemporal;
 import DTO_negocio.OcupacionUnidadDTO;
 import dominio.OcupacionUnidadEntidad;
-import dominio.UnidadFisicaEntidad;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,13 +30,9 @@ public class OcupacionUnidadBO implements IOcupacionUnidadBO {
 
     @Override
     public List<OcupacionUnidadDTO> consultarOcupaciones(Long idUnidad) {
-        UnidadFisicaEntidad unidad = almacen.buscarUnidadPorId(idUnidad);
         List<OcupacionUnidadEntidad> vigentes = new ArrayList<>();
-        if (unidad == null || unidad.getOcupaciones() == null) {
-            return new ArrayList<>();
-        }
         LocalDate hoy = LocalDate.now();
-        for (OcupacionUnidadEntidad ocupacion : unidad.getOcupaciones()) {
+        for (OcupacionUnidadEntidad ocupacion : almacen.consultarOcupaciones(idUnidad)) {
             if (ocupacion.getFechaInicio() != null && ocupacion.getFechaFin() != null
                     && !hoy.isBefore(ocupacion.getFechaInicio()) && !hoy.isAfter(ocupacion.getFechaFin())) {
                 vigentes.add(ocupacion);

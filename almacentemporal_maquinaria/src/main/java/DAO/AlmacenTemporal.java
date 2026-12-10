@@ -257,8 +257,17 @@ public class AlmacenTemporal implements IAlmacenTemporal {
 
     // ---------------------------------------------------------------- mantenimiento (CU-02)
     @Override
-    public List<UnidadFisicaEntidad> obtenerUnidades() {
+    public List<UnidadFisicaEntidad> consultarUnidades() {
         return new ArrayList<>(unidades);
+    }
+
+    @Override
+    public List<OcupacionUnidadEntidad> consultarOcupaciones(Long idUnidad) {
+        UnidadFisicaEntidad unidad = buscarUnidadPorId(idUnidad);
+        if (unidad == null || unidad.getOcupaciones() == null) {
+            return new ArrayList<>();
+        }
+        return new ArrayList<>(unidad.getOcupaciones());
     }
 
     @Override

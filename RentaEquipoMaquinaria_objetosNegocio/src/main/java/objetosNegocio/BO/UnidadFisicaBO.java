@@ -92,7 +92,7 @@ public class UnidadFisicaBO implements IUnidadFisicaBO {
             idsEquipo.add(equipo.getIdEquipo());
         }
         List<UnidadFisicaDTO> encontradas = new ArrayList<>();
-        for (UnidadFisicaEntidad unidad : almacen.obtenerUnidades()) {
+        for (UnidadFisicaEntidad unidad : almacen.consultarUnidades()) {
             boolean delEquipo = idsEquipo.contains(almacen.buscarEquipoDeUnidad(unidad.getIdUnidad()).getIdEquipo());
             boolean delEstado = estado == null || estado.isBlank() || estado.equals(unidad.getEstadoUnidad());
             if (delEquipo && delEstado) {

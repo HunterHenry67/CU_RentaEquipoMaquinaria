@@ -13,6 +13,7 @@ import dominio.DetalleDanioEntidad;
 import dominio.EquipoEntidad;
 import dominio.EvaluacionTecnicaEntidad;
 import dominio.MantenimientoEntidad;
+import dominio.OcupacionUnidadEntidad;
 import dominio.OrdenEntregaEntidad;
 import dominio.RegistroDanioEntidad;
 import dominio.SolicitudRentaEntidad;
@@ -70,7 +71,9 @@ public interface IAlmacenTemporal {
 
     OrdenEntregaEntidad registrarOrdenRechazo(String folio, OrdenEntregaEntidad orden);
 
-    List<UnidadFisicaEntidad> obtenerUnidades();
+    List<UnidadFisicaEntidad> consultarUnidades();
+
+    List<OcupacionUnidadEntidad> consultarOcupaciones(Long idUnidad);
 
     EquipoEntidad buscarEquipoDeUnidad(Long idUnidad);
 
