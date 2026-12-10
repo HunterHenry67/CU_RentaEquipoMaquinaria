@@ -105,4 +105,17 @@ public class UnidadFisicaBO implements IUnidadFisicaBO {
 
         return unidad.getEstadoUnidad();
     }
+
+    @Override
+    public void actualizarEstadoUnidad(Long idUnidad, String estado) {
+
+        UnidadFisicaEntidad unidad = almacen.buscarUnidadPorId(idUnidad);
+
+        if (unidad != null) {
+
+            unidad.setEstadoUnidad(estado);
+
+            almacen.actualizarUnidad(unidad);
+        }
+    }
 }

@@ -17,8 +17,10 @@ public interface IUnidadFisicaBO {
     boolean apartarUnidad(Long idUnidad, PeriodoSolicitadoDTO periodo);
 
     boolean liberarUnidad(Long idUnidad, PeriodoSolicitadoDTO periodo);
-    
+
     List<UnidadFisicaDTO> obtenerUnidadesDeEquipo(Long idEquipo);
-    
+
     String obtenerEstadoUnidad(Long idUnidad);
+
+    void actualizarEstadoUnidad(Long idUnidad, String estado);
 }
