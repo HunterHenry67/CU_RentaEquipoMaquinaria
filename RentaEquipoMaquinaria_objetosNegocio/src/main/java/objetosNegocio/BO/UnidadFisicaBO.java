@@ -146,9 +146,9 @@ public class UnidadFisicaBO implements IUnidadFisicaBO {
 
                     if ("Mantenimiento preventivo".equals(ocupacion.getMotivoOcupacion())) {
 
-                        estado = "En mantenimiento";
+                        estado = "En Mantenimiento";
 
-                    } else if (!"En mantenimiento".equals(estado)) {
+                    } else if (!"En Mantenimiento".equals(estado)) {
 
                         estado = "Ocupada";
                     }
