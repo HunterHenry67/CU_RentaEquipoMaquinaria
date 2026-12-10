@@ -11,6 +11,7 @@ import DTO_negocio.UnidadFisicaDTO;
 import DTO_negocio.MantenimientoPreventivoDTO;
 import presentacion.mensajes.Mensaje;
 import java.time.LocalDate;
+import Excepciones_PMP.NegocioException;
 
 /**
  *
@@ -206,18 +207,20 @@ public class ProgramarMantenimientoPreventivo implements IProgramarMantenimiento
             return;
         }
 
-        if (!subsistema.validarPeriodo(idUnidadSeleccionada, fechaInicio, fechaFin)) {
+        try {
 
-            coordinador.mostrarAviso(Mensaje.MANTENIMIENTO_PERIODO_NO_DISPONIBLE);
+            subsistema.validarPeriodo(idUnidadSeleccionada, fechaInicio, fechaFin);
 
-            return;
+            this.fechaInicio = fechaInicio;
+            this.fechaFin = fechaFin;
+            this.motivo = motivo.trim();
+
+            abrirResumenMantenimiento();
+
+        } catch (NegocioException ex) {
+
+            coordinador.mostrarAviso(Mensaje.ERROR_ProgramarMantenimientoPreventivo_Negocio, ex.getMessage());
         }
-
-        this.fechaInicio = fechaInicio;
-        this.fechaFin = fechaFin;
-        this.motivo = motivo.trim();
-
-        abrirResumenMantenimiento();
     }
 
     @Override
@@ -242,18 +245,18 @@ public class ProgramarMantenimientoPreventivo implements IProgramarMantenimiento
         mantenimiento.setFechaFin(fechaFin);
         mantenimiento.setMotivo(motivo);
 
-        boolean registrado = subsistema.asignarMantenimiento(mantenimiento);
+        try {
 
-        if (!registrado) {
+            subsistema.asignarMantenimiento(mantenimiento);
 
-            coordinador.mostrarAviso(Mensaje.MANTENIMIENTO_ERROR_REGISTRO);
+            coordinador.mostrarMensaje(Mensaje.MANTENIMIENTO_REGISTRADO);
 
-            return;
+            abrirMenuPrincipal();
+
+        } catch (NegocioException ex) {
+
+            coordinador.mostrarAviso(Mensaje.ERROR_ProgramarMantenimientoPreventivo_Negocio, ex.getMessage());
         }
-
-        coordinador.mostrarMensaje(Mensaje.MANTENIMIENTO_REGISTRADO);
-
-        abrirMenuPrincipal();
     }
 
     @Override

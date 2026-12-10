@@ -88,7 +88,9 @@ public enum Mensaje {
     MANTENIMIENTO_FALTA_MOTIVO("Programar mantenimiento preventivo", "Favor de ingresar el motivo del mantenimiento."),
     // Mantenimiento preventivo (Resumen Mantenimeinto)
     MANTENIMIENTO_REGISTRADO("Programar mantenimiento preventivo", "El mantenimiento preventivo se ha programado correctamente."),
-    MANTENIMIENTO_ERROR_REGISTRO("Programar mantenimiento preventivo", "No fue posible programar el mantenimiento preventivo.");
+    MANTENIMIENTO_ERROR_REGISTRO("Programar mantenimiento preventivo", "No fue posible programar el mantenimiento preventivo."),
+    // Mantenimiento preventivo (Excepciones)
+    ERROR_ProgramarMantenimientoPreventivo_Negocio("Error", "%s");
 
     private final String titulo;
     private final String texto;
