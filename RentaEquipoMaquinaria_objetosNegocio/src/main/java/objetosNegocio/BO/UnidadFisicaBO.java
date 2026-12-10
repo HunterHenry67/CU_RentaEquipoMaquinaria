@@ -14,6 +14,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import objetosNegocio.mappers.OcupacionMapper;
 import objetosNegocio.mappers.UnidadFisicaMapper;
 
 public class UnidadFisicaBO implements IUnidadFisicaBO {
@@ -117,5 +118,50 @@ public class UnidadFisicaBO implements IUnidadFisicaBO {
 
             almacen.actualizarUnidad(unidad);
         }
+    }
+
+    @Override
+    public List<UnidadFisicaDTO> consultarUnidadesPorPeriodo(Long idEquipo, PeriodoSolicitadoDTO periodo) {
+
+        List<UnidadFisicaDTO> unidades = new ArrayList<>();
+
+        if (periodo == null || periodo.getFechaInicio() == null || periodo.getFechaFin() == null || periodo.getFechaFin().isBefore(periodo.getFechaInicio())) {
+
+            return unidades;
+        }
+
+        for (UnidadFisicaEntidad unidad : almacen.obtenerUnidadesDeEquipo(idEquipo)) {
+
+            UnidadFisicaDTO dto = UnidadFisicaMapper.aDTO(unidad);
+
+            List<OcupacionUnidadEntidad> conflictos = new ArrayList<>();
+
+            String estado = "Disponible";
+
+            for (OcupacionUnidadEntidad ocupacion : unidad.getOcupaciones()) {
+
+                if (cruza(ocupacion.getFechaInicio(), ocupacion.getFechaFin(), periodo.getFechaInicio(), periodo.getFechaFin())) {
+
+                    conflictos.add(ocupacion);
+
+                    if ("Mantenimiento preventivo".equals(ocupacion.getMotivoOcupacion())) {
+
+                        estado = "En mantenimiento";
+
+                    } else if (!"En mantenimiento".equals(estado)) {
+
+                        estado = "Ocupada";
+                    }
+                }
+            }
+
+            dto.setEstadoUnidad(estado);
+
+            dto.setOcupaciones(OcupacionMapper.aDTOLista(conflictos));
+
+            unidades.add(dto);
+        }
+
+        return unidades;
     }
 }

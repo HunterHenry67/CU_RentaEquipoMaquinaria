@@ -23,4 +23,6 @@ public interface IUnidadFisicaBO {
     String obtenerEstadoUnidad(Long idUnidad);
 
     void actualizarEstadoUnidad(Long idUnidad, String estado);
+
+    List<UnidadFisicaDTO> consultarUnidadesPorPeriodo(Long idEquipo, PeriodoSolicitadoDTO periodo);
 }
