@@ -45,7 +45,7 @@ public class ControlRegistroMantenimiento {
     }
 
     public void seleccionarUnidad(Long idUnidad) {
-        if (!ValidadorPresentacion.seleccionValida(idUnidad)) {
+        if (!ValidadorPresentacion.validarSeleccion(idUnidad)) {
             coordinador.mostrarAviso(Mensaje.UNIDAD_SIN_ELEGIR);
             return;
         }
@@ -65,7 +65,7 @@ public class ControlRegistroMantenimiento {
         if (idUnidad == null) {
             return;
         }
-        if (!ValidadorPresentacion.datosMantenimientoValidos(tipoMantenimiento, fechaRealizacion)) {
+        if (!ValidadorPresentacion.validarDatosMantenimiento(tipoMantenimiento, fechaRealizacion)) {
             coordinador.mostrarAviso(Mensaje.FALTAN_DATOS_MANTENIMIENTO);
             return;
         }
@@ -86,7 +86,7 @@ public class ControlRegistroMantenimiento {
         if (idUnidad == null || mantenimiento == null) {
             return;
         }
-        if (!ValidadorPresentacion.datosTrabajoValidos(idDano, trabajoRealizado, resultado)) {
+        if (!ValidadorPresentacion.validarDatosTrabajo(idDano, trabajoRealizado, resultado)) {
             coordinador.mostrarAviso(Mensaje.FALTAN_DATOS_TRABAJO);
             return;
         }
@@ -104,7 +104,7 @@ public class ControlRegistroMantenimiento {
         if (idUnidad == null) {
             return;
         }
-        if (!ValidadorPresentacion.datosMantenimientoValidos(tipoMantenimiento, fechaRealizacion)) {
+        if (!ValidadorPresentacion.validarDatosMantenimiento(tipoMantenimiento, fechaRealizacion)) {
             coordinador.mostrarAviso(Mensaje.FALTAN_DATOS_MANTENIMIENTO);
             return;
         }
@@ -125,7 +125,7 @@ public class ControlRegistroMantenimiento {
         if (idUnidad == null || mantenimiento == null) {
             return;
         }
-        if (!ValidadorPresentacion.estadoUnidadValido(nuevoEstado)) {
+        if (!ValidadorPresentacion.validarNuevoEstado(nuevoEstado)) {
             coordinador.mostrarAviso(Mensaje.FALTA_NUEVO_ESTADO);
             return;
         }

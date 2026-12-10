@@ -106,16 +106,20 @@ public class ValidadorPresentacion {
     }
 
     // Registro de mantenimiento (CU-02)
-    public static boolean datosMantenimientoValidos(String tipoMantenimiento, LocalDate fechaRealizacion) {
+    public static Boolean validarSeleccion(Long idUnidad) {
+        return seleccionValida(idUnidad);
+    }
+
+    public static Boolean validarDatosMantenimiento(String tipoMantenimiento, LocalDate fechaRealizacion) {
         return !textoVacio(tipoMantenimiento) && fechaValida(fechaRealizacion);
     }
 
-    public static boolean datosTrabajoValidos(Long idDano, String trabajoRealizado, String resultado) {
+    public static Boolean validarDatosTrabajo(Long idDano, String trabajoRealizado, String resultado) {
         return idDano != null && !textoVacio(trabajoRealizado) && List.of("Atendido", "Pendiente").contains(resultado);
     }
 
-    public static boolean estadoUnidadValido(String estado) {
-        return List.of("Disponible", "En mantenimiento", "Fuera de servicio").contains(estado);
+    public static Boolean validarNuevoEstado(String nuevoEstado) {
+        return List.of("Disponible", "En mantenimiento", "Fuera de servicio").contains(nuevoEstado);
     }
 
     /**
