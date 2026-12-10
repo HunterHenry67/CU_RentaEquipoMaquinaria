@@ -372,40 +372,14 @@ public class AlmacenTemporal implements IAlmacenTemporal {
             return false;
         }
 
-        LocalDate inicio = mantenimiento.getFechaInicio();
-        LocalDate fin = mantenimiento.getFechaFin();
-
-        if (inicio.isBefore(LocalDate.now()) || fin.isBefore(inicio)) {
+        if (mantenimiento.getFechaInicio().isBefore(LocalDate.now()) || mantenimiento.getFechaFin().isBefore(mantenimiento.getFechaInicio())) {
 
             return false;
         }
 
-        // Comprobar nuevamente que no existan conflictos
-        for (OcupacionUnidadEntidad ocupacion : unidad.getOcupaciones()) {
-
-            if (!ocupacion.getFechaInicio().isAfter(fin) && !ocupacion.getFechaFin().isBefore(inicio)) {
-
-                return false;
-            }
-        }
-
-        // Crear la ocupación correspondiente
-        OcupacionUnidadEntidad ocupacion = new OcupacionUnidadEntidad();
-
-        ocupacion.setFechaInicio(inicio);
-        ocupacion.setFechaFin(fin);
-        ocupacion.setMotivoOcupacion("Mantenimiento preventivo");
-        ocupacion.setEstadoOcupacion("Confirmada");
-
-        // Registrar mantenimiento
         mantenimiento.setIdMantenimientoPreventivo(siguienteMantenimiento++);
 
         mantenimientos.add(mantenimiento);
-
-        // Registrar ocupación
-        unidad.getOcupaciones().add(ocupacion);
-
-        actualizarUnidad(unidad);
 
         return true;
     }
