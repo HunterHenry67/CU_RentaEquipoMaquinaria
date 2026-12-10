@@ -14,6 +14,7 @@ import dominio.EquipoEntidad;
 import dominio.EvaluacionTecnicaEntidad;
 import dominio.MantenimientoEntidad;
 import dominio.OrdenEntregaEntidad;
+import dominio.RegistroDanioEntidad;
 import dominio.SolicitudRentaEntidad;
 import dominio.TrabajoMantenimientoEntidad;
 import dominio.UnidadFisicaEntidad;
@@ -73,7 +74,11 @@ public interface IAlmacenTemporal {
 
     EquipoEntidad buscarEquipoDeUnidad(Long idUnidad);
 
-    List<DetalleDanioEntidad> consultarDanos(Long idUnidad);
+    RegistroDanioEntidad consultarReporte(Long idUnidad);
+
+    RegistroDanioEntidad actualizarReporte(RegistroDanioEntidad reporte);
+
+    List<DetalleDanioEntidad> consultarDanos(Long idRegistroDanio);
 
     DetalleDanioEntidad buscarDano(Long idDano);
 

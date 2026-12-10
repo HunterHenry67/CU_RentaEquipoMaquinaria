@@ -4,14 +4,17 @@ import Excepciones.NegocioException;
 import objetosNegocio.BO.DetalleDanioBO;
 import objetosNegocio.BO.IDetalleDanioBO;
 import objetosNegocio.BO.IMantenimientoBO;
+import objetosNegocio.BO.IRegistroDanioBO;
 import objetosNegocio.BO.ITrabajoMantenimientoBO;
 import objetosNegocio.BO.IUnidadFisicaBO;
 import objetosNegocio.BO.MantenimientoBO;
+import objetosNegocio.BO.RegistroDanioBO;
 import objetosNegocio.BO.TrabajoMantenimientoBO;
 import objetosNegocio.BO.UnidadFisicaBO;
 import DTO_negocio.CondicionOperativaDTO;
 import DTO_negocio.DetalleDanioDTO;
 import DTO_negocio.MantenimientoDTO;
+import DTO_negocio.RegistroDanioDTO;
 import DTO_negocio.TrabajoMantenimientoDTO;
 import DTO_negocio.UnidadFisicaDTO;
 import java.time.LocalDate;
@@ -27,11 +30,13 @@ import java.util.Map;
 class GestorMantenimiento {
 
     private static final String ATENDIDO = "Atendido";
+    private static final String REPORTE_ATENDIDO = "Atendido";
 
     private final Map<Long, MantenimientoDTO> mantenimientosTemporales = new HashMap<>();
     private final IMantenimientoBO mantenimientoBO = MantenimientoBO.getInstance();
     private final ITrabajoMantenimientoBO trabajoMantenimientoBO = TrabajoMantenimientoBO.getInstance();
     private final IDetalleDanioBO detalleDanioBO = DetalleDanioBO.getInstance();
+    private final IRegistroDanioBO registroDanioBO = RegistroDanioBO.getInstance();
     private final IUnidadFisicaBO unidadFisicaBO = UnidadFisicaBO.getInstance();
 
     MantenimientoDTO abrirMantenimiento(MantenimientoDTO mantenimiento) throws NegocioException {
@@ -84,6 +89,11 @@ class GestorMantenimiento {
         UnidadFisicaDTO unidad = unidadFisicaBO.actualizarEstado(idUnidad, nuevoEstado);
         quitarTemporal(idUnidad);
         List<DetalleDanioDTO> danos = detalleDanioBO.consultarDanos(idUnidad);
+        if (todosAtendidos(danos)) {
+            // ya no le quedan daños pendientes: el reporte de daños de la unidad queda atendido
+            RegistroDanioDTO reporte = registroDanioBO.consultarReporte(idUnidad);
+            registroDanioBO.actualizarEstado(reporte.getIdRegistroDanio(), REPORTE_ATENDIDO);
+        }
         guardado.setTrabajos(trabajosGuardados);
         guardado.setDanosAtendidos(contarDanosAtendidos(danos));
         return completarResumen(guardado, unidad, danos);
@@ -163,6 +173,18 @@ class GestorMantenimiento {
             }
         }
         return atendidos;
+    }
+
+    private Boolean todosAtendidos(List<DetalleDanioDTO> danos) {
+        if (danos.isEmpty()) {
+            return false;
+        }
+        for (DetalleDanioDTO dano : danos) {
+            if (!dano.getAtendido()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private MantenimientoDTO completarResumen(MantenimientoDTO mantenimiento, UnidadFisicaDTO unidad,

@@ -1,12 +1,12 @@
 package dominio;
 
 /**
- * Daño del reporte de la unidad (el DetalleDanioEntidad del CU-06).
+ * Daño del reporte de daños de la unidad (el DetalleDanio del CU-06).
  */
 public class DetalleDanioEntidad {
 
     private Long idDano;
-    private Long idUnidad;
+    private Long idRegistroDanio;
     private String descripcion;
     private String gravedad;
     private Boolean atendido;
@@ -14,9 +14,9 @@ public class DetalleDanioEntidad {
     public DetalleDanioEntidad() {
     }
 
-    public DetalleDanioEntidad(Long idDano, Long idUnidad, String descripcion, String gravedad, Boolean atendido) {
+    public DetalleDanioEntidad(Long idDano, Long idRegistroDanio, String descripcion, String gravedad, Boolean atendido) {
         this.idDano = idDano;
-        this.idUnidad = idUnidad;
+        this.idRegistroDanio = idRegistroDanio;
         this.descripcion = descripcion;
         this.gravedad = gravedad;
         this.atendido = atendido;
@@ -30,12 +30,12 @@ public class DetalleDanioEntidad {
         this.idDano = idDano;
     }
 
-    public Long getIdUnidad() {
-        return idUnidad;
+    public Long getIdRegistroDanio() {
+        return idRegistroDanio;
     }
 
-    public void setIdUnidad(Long idUnidad) {
-        this.idUnidad = idUnidad;
+    public void setIdRegistroDanio(Long idRegistroDanio) {
+        this.idRegistroDanio = idRegistroDanio;
     }
 
     public String getDescripcion() {

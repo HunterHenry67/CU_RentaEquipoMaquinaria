@@ -13,8 +13,9 @@ public final class DetalleDanioMapper {
         return new DetalleDanioDTO(dano.getIdDano(), dano.getDescripcion(), dano.getGravedad(), dano.getAtendido());
     }
 
-    public static DetalleDanioEntidad aEntidad(DetalleDanioDTO dto, Long idUnidad) {
-        return new DetalleDanioEntidad(dto.getIdDano(), idUnidad, dto.getDescripcion(), dto.getGravedad(), dto.getAtendido());
+    public static DetalleDanioEntidad aEntidad(DetalleDanioDTO dto, Long idRegistroDanio) {
+        return new DetalleDanioEntidad(dto.getIdDano(), idRegistroDanio, dto.getDescripcion(), dto.getGravedad(),
+                dto.getAtendido());
     }
 
     public static List<DetalleDanioDTO> aDTOLista(List<DetalleDanioEntidad> danos) {

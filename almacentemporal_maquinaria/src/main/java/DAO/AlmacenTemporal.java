@@ -17,6 +17,7 @@ import dominio.EvaluacionTecnicaEntidad;
 import dominio.MantenimientoEntidad;
 import dominio.OcupacionUnidadEntidad;
 import dominio.OrdenEntregaEntidad;
+import dominio.RegistroDanioEntidad;
 import dominio.SolicitudRentaEntidad;
 import dominio.TrabajoMantenimientoEntidad;
 import dominio.UnidadFisicaEntidad;
@@ -53,6 +54,7 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     private final Map<String, DecisionClienteEntidad> decisiones = new LinkedHashMap<>();
     private final Map<Long, ContratacionRentaEntidad> contrataciones = new LinkedHashMap<>();
     private final Map<String, OrdenEntregaEntidad> rechazos = new LinkedHashMap<>();
+    private final Map<Long, RegistroDanioEntidad> reportes = new LinkedHashMap<>();
     private final Map<Long, DetalleDanioEntidad> danos = new LinkedHashMap<>();
     private final Map<Long, MantenimientoEntidad> mantenimientos = new LinkedHashMap<>();
     private final Map<Long, TrabajoMantenimientoEntidad> trabajos = new LinkedHashMap<>();
@@ -130,6 +132,7 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     private void cargarDanos() {
         UnidadFisicaEntidad m001 = buscarUnidadPorId(4L);
         m001.setEstadoUnidad("Fuera de servicio");
+        reportes.put(1L, new RegistroDanioEntidad(1L, m001.getIdUnidad(), "Pendiente"));
         agregarDano(1L, "Fuga en cilindro hidráulico", "Alto");
         agregarDano(2L, "Desgaste de dientes del cucharón", "Intermedio");
         agregarDano(3L, "Fisura en el brazo", "Alto");
@@ -140,7 +143,7 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     }
 
     private void agregarDano(Long id, String descripcion, String gravedad) {
-        danos.put(id, new DetalleDanioEntidad(id, 4L, descripcion, gravedad, false));
+        danos.put(id, new DetalleDanioEntidad(id, 1L, descripcion, gravedad, false));
     }
 
     private OcupacionUnidadEntidad ocupacion(LocalDate inicio, LocalDate fin, String motivo, String estado) {
@@ -264,14 +267,38 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     }
 
     @Override
-    public List<DetalleDanioEntidad> consultarDanos(Long idUnidad) {
-        List<DetalleDanioEntidad> deLaUnidad = new ArrayList<>();
-        for (DetalleDanioEntidad dano : danos.values()) {
-            if (Objects.equals(dano.getIdUnidad(), idUnidad)) {
-                deLaUnidad.add(dano);
+    public RegistroDanioEntidad consultarReporte(Long idUnidad) {
+        RegistroDanioEntidad ultimo = null;
+        for (RegistroDanioEntidad reporte : reportes.values()) {
+            if (Objects.equals(reporte.getIdUnidad(), idUnidad)) {
+                ultimo = reporte;
             }
         }
-        return deLaUnidad;
+        return ultimo;
+    }
+
+    @Override
+    public RegistroDanioEntidad actualizarReporte(RegistroDanioEntidad reporte) {
+        RegistroDanioEntidad guardado = reportes.get(reporte.getIdRegistroDanio());
+        if (guardado == null) {
+            throw new IllegalArgumentException("No existe el reporte " + reporte.getIdRegistroDanio() + ".");
+        }
+        if (reporte.getIdUnidad() != null) {
+            guardado.setIdUnidad(reporte.getIdUnidad());
+        }
+        guardado.setEstado(reporte.getEstado());
+        return guardado;
+    }
+
+    @Override
+    public List<DetalleDanioEntidad> consultarDanos(Long idRegistroDanio) {
+        List<DetalleDanioEntidad> delReporte = new ArrayList<>();
+        for (DetalleDanioEntidad dano : danos.values()) {
+            if (Objects.equals(dano.getIdRegistroDanio(), idRegistroDanio)) {
+                delReporte.add(dano);
+            }
+        }
+        return delReporte;
     }
 
     @Override

@@ -4,11 +4,13 @@ import DAO.AlmacenTemporal;
 import DAO.IAlmacenTemporal;
 import DTO_negocio.DetalleDanioDTO;
 import dominio.DetalleDanioEntidad;
+import dominio.RegistroDanioEntidad;
+import java.util.ArrayList;
 import java.util.List;
 import objetosNegocio.mappers.DetalleDanioMapper;
 
 /**
- * Daños reportados de una unidad y su atención.
+ * Daños del reporte de daños de una unidad y su atención.
  */
 public class DetalleDanioBO implements IDetalleDanioBO {
 
@@ -28,7 +30,11 @@ public class DetalleDanioBO implements IDetalleDanioBO {
 
     @Override
     public List<DetalleDanioDTO> consultarDanos(Long idUnidad) {
-        return DetalleDanioMapper.aDTOLista(almacen.consultarDanos(idUnidad));
+        RegistroDanioEntidad reporte = almacen.consultarReporte(idUnidad);
+        if (reporte == null) {
+            return new ArrayList<>();
+        }
+        return DetalleDanioMapper.aDTOLista(almacen.consultarDanos(reporte.getIdRegistroDanio()));
     }
 
     @Override
