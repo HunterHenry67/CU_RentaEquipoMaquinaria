@@ -6,17 +6,24 @@ package DAO;
 
 import dominio.AccesorioEntidad;
 import dominio.CancelacionEntidad;
+import dominio.CargosAdicionalesEntidad;
 import dominio.ClienteEmpresaEntidad;
 import dominio.ClienteEntidad;
+import dominio.CondicionesEquipoEntidad;
 import dominio.ContratacionRentaEntidad;
 import dominio.CotizacionEntidad;
+import dominio.DañoEntidad;
 import dominio.DecisionClienteEntidad;
+import dominio.DetalleCargosAdicionalesEntidad;
+import dominio.DevolucionEntidad;
 import dominio.EquipoEntidad;
 import dominio.EvaluacionTecnicaEntidad;
 import dominio.OcupacionUnidadEntidad;
 import dominio.OrdenEntregaEntidad;
+import dominio.RevisionAccesorioEntidad;
 import dominio.SolicitudRentaEntidad;
 import dominio.UnidadFisicaEntidad;
+import dominio.UnidadRentadaEntidad;
 import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -36,6 +43,7 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     private static final double PROFUNDIDAD_CASO_BASE = 3.50;
     private static final double TARIFA_EXCAVADORA = 1500.0;
     private static final double DEPOSITO_EXCAVADORA = 3200.0;
+    private static final int CANTIDAD_INICIAL_ACCESORIOS = 5;
 
     private static AlmacenTemporal instancia;
 
@@ -50,15 +58,26 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     private final Map<String, DecisionClienteEntidad> decisiones = new LinkedHashMap<>();
     private final Map<Long, ContratacionRentaEntidad> contrataciones = new LinkedHashMap<>();
     private final Map<String, OrdenEntregaEntidad> rechazos = new LinkedHashMap<>();
+    private final List<AccesorioEntidad> inventarioAccesorios = new ArrayList<>();
+    private final Map<String, DevolucionEntidad> devoluciones = new LinkedHashMap<>();
+    private final Map<String, List<CondicionesEquipoEntidad>> condiciones = new LinkedHashMap<>();
+    private final Map<String, CargosAdicionalesEntidad> cargos = new LinkedHashMap<>();
     private long siguienteSolicitud = 1;
     private long siguienteCotizacion = 1;
     private long siguienteContratacion = 1;
     private long siguienteOrden = 1;
+    private long siguienteDevolucion = 1;
+    private long siguienteCondiciones = 1;
+    private long siguienteDaño = 1;
+    private long siguienteRevisionAccesorio = 1;
+    private long siguienteCargos = 1;
+    private long siguienteDetalleCargos = 1;
 
     private AlmacenTemporal() {
         cargarClientes();
         cargarCatalogo();
         cargarUnidades();
+        cargarRentas();
     }
 
     public static synchronized AlmacenTemporal getInstance() {
@@ -99,10 +118,14 @@ public class AlmacenTemporal implements IAlmacenTemporal {
     }
 
     private List<AccesorioEntidad> accesoriosExcavadora() {
-        List<AccesorioEntidad> accesorios = new ArrayList<>();
-        accesorios.add(new AccesorioEntidad(1L, "Kit de señalización", "Indispensable", 300.0, true));
-        accesorios.add(new AccesorioEntidad(2L, "Cucharón adicional 1.20 m", "Opcional", 200.0, false));
-        return accesorios;
+        if (inventarioAccesorios.isEmpty()) {
+            inventarioAccesorios.add(new AccesorioEntidad(1L, "Kit de señalización", "Indispensable", 300.0, true));
+            inventarioAccesorios.add(new AccesorioEntidad(2L, "Cucharón adicional 1.20 m", "Opcional", 200.0, false));
+            for (AccesorioEntidad accesorio : inventarioAccesorios) {
+                accesorio.setCantidadDisponible(CANTIDAD_INICIAL_ACCESORIOS);
+            }
+        }
+        return new ArrayList<>(inventarioAccesorios);
     }
 
     // Tres unidades por equipo, como en el escenario: la 1 libre, la 2 en mantenimiento y la 3 rentada del 13 al 15
@@ -139,6 +162,40 @@ public class AlmacenTemporal implements IAlmacenTemporal {
         }
         unidades.add(unidad);
         equipoDeUnidad.put(id, idEquipo);
+    }
+
+    private void cargarRentas() {
+        LocalDate hoy = LocalDate.now();
+        agregarUnidad(10L, 2L, "M-004", "Ocupada", ocupacion(hoy.minusDays(8), hoy.minusDays(3), "Renta", "Confirmada"));
+        agregarUnidad(11L, 3L, "N-004", "Ocupada", ocupacion(hoy.minusDays(8), hoy.minusDays(3), "Renta", "Confirmada"));
+        agregarRenta("FOL-80001", hoy.minusDays(5), hoy, 6L, 9L);
+        agregarRenta("FOL-80002", hoy.minusDays(8), hoy.minusDays(3), 10L, 11L);
+    }
+
+    private void agregarRenta(String folio, LocalDate inicio, LocalDate fin, Long... idsUnidades) {
+        ContratacionRentaEntidad renta = new ContratacionRentaEntidad();
+        renta.setIdContratacion(siguienteContratacion++);
+        renta.setFolioSolicitud(folio);
+        renta.setFechaFormalizacion(inicio.minusDays(1));
+        renta.setFechaInicio(inicio);
+        renta.setFechaFin(fin);
+        renta.setEstado("FORMALIZADA");
+        renta.setCondicionesAcordadas("Renta de excavadoras con accesorios");
+        renta.setCliente(clientes.get(0));
+        double tarifa = 0;
+        double deposito = 0;
+        for (Long idUnidad : idsUnidades) {
+            EquipoEntidad equipo = buscarEquipoPorId(equipoDeUnidad.get(idUnidad));
+            renta.getUnidadesRentadas().add(new UnidadRentadaEntidad(buscarUnidadPorId(idUnidad), equipo.getModelo(),
+                    new ArrayList<>(equipo.getAccesorios())));
+            renta.getAccesorios().addAll(equipo.getAccesorios());
+            tarifa += equipo.getCostoDiario();
+            deposito += equipo.getDepositoGarantia();
+        }
+        renta.setUnidad(renta.getUnidadesRentadas().get(0).getUnidad());
+        renta.setTarifaAcordada(tarifa);
+        renta.setDepositoGarantia(deposito);
+        contrataciones.put(renta.getIdContratacion(), renta);
     }
 
     // ---------------------------------------------------------------- clientes
@@ -315,6 +372,92 @@ public class AlmacenTemporal implements IAlmacenTemporal {
         orden.setFolioSolicitud(folio);
         rechazos.put(folio, orden);
         return orden;
+    }
+
+    @Override
+    public List<ContratacionRentaEntidad> consultarContrataciones() {
+        return new ArrayList<>(contrataciones.values());
+    }
+
+    @Override
+    public boolean actualizarEstadoContratacion(Long idContratacion, String estado) {
+        ContratacionRentaEntidad contratacion = contrataciones.get(idContratacion);
+        if (contratacion == null) {
+            return false;
+        }
+        contratacion.setEstado(estado);
+        return true;
+    }
+
+    @Override
+    public boolean actualizarEstadoUnidad(Long idUnidad, String estado) {
+        UnidadFisicaEntidad unidad = buscarUnidadPorId(idUnidad);
+        if (unidad == null) {
+            return false;
+        }
+        unidad.setEstadoUnidad(estado);
+        return true;
+    }
+
+    @Override
+    public boolean reintegrarAccesorios(List<AccesorioEntidad> accesorios) {
+        if (accesorios == null) {
+            return false;
+        }
+        boolean todos = true;
+        for (AccesorioEntidad devuelto : accesorios) {
+            AccesorioEntidad enInventario = null;
+            for (AccesorioEntidad accesorio : inventarioAccesorios) {
+                if (Objects.equals(accesorio.getIdAccesorio(), devuelto.getIdAccesorio())) {
+                    enInventario = accesorio;
+                }
+            }
+            if (enInventario == null) {
+                todos = false;
+            } else {
+                enInventario.setCantidadDisponible(enInventario.getCantidadDisponible() + 1);
+            }
+        }
+        return todos;
+    }
+
+    @Override
+    public DevolucionEntidad guardarDevolucion(DevolucionEntidad devolucion) {
+        if (devolucion == null) {
+            return null;
+        }
+        devolucion.setIdDevolucion(siguienteDevolucion++);
+        devoluciones.put(devolucion.getFolio(), devolucion);
+        return devolucion;
+    }
+
+    @Override
+    public CondicionesEquipoEntidad guardarCondiciones(String folio, CondicionesEquipoEntidad condicionesEquipo) {
+        if (condicionesEquipo == null) {
+            return null;
+        }
+        condicionesEquipo.setIdCondiciones(siguienteCondiciones++);
+        for (DañoEntidad daño : condicionesEquipo.getDaños()) {
+            daño.setIdDaño(siguienteDaño++);
+        }
+        for (RevisionAccesorioEntidad revision : condicionesEquipo.getRevisionesAccesorios()) {
+            revision.setIdRevisionAccesorio(siguienteRevisionAccesorio++);
+        }
+        condiciones.computeIfAbsent(folio, f -> new ArrayList<>()).add(condicionesEquipo);
+        return condicionesEquipo;
+    }
+
+    @Override
+    public CargosAdicionalesEntidad guardarCargos(String folio, CargosAdicionalesEntidad cargosAdicionales) {
+        if (cargosAdicionales == null) {
+            return null;
+        }
+        cargosAdicionales.setIdCargosAdicionales(siguienteCargos++);
+        for (DetalleCargosAdicionalesEntidad detalle : cargosAdicionales.getDetalles()) {
+            detalle.setIdDetalleCargosAdicionales(siguienteDetalleCargos++);
+        }
+        cargos.put(folio, cargosAdicionales);
+        return cargosAdicionales;
     }
 
     private String sinAcentos(String texto) {

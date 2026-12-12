@@ -4,11 +4,15 @@
  */
 package DAO;
 
+import dominio.AccesorioEntidad;
 import dominio.CancelacionEntidad;
+import dominio.CargosAdicionalesEntidad;
 import dominio.ClienteEntidad;
+import dominio.CondicionesEquipoEntidad;
 import dominio.ContratacionRentaEntidad;
 import dominio.CotizacionEntidad;
 import dominio.DecisionClienteEntidad;
+import dominio.DevolucionEntidad;
 import dominio.EquipoEntidad;
 import dominio.EvaluacionTecnicaEntidad;
 import dominio.OrdenEntregaEntidad;
@@ -65,4 +69,18 @@ public interface IAlmacenTemporal {
     OrdenEntregaEntidad registrarOrden(Long idContratacion, OrdenEntregaEntidad orden);
 
     OrdenEntregaEntidad registrarOrdenRechazo(String folio, OrdenEntregaEntidad orden);
+
+    List<ContratacionRentaEntidad> consultarContrataciones();
+
+    boolean actualizarEstadoContratacion(Long idContratacion, String estado);
+
+    boolean actualizarEstadoUnidad(Long idUnidad, String estado);
+
+    boolean reintegrarAccesorios(List<AccesorioEntidad> accesorios);
+
+    DevolucionEntidad guardarDevolucion(DevolucionEntidad devolucion);
+
+    CondicionesEquipoEntidad guardarCondiciones(String folio, CondicionesEquipoEntidad condicionesEquipo);
+
+    CargosAdicionalesEntidad guardarCargos(String folio, CargosAdicionalesEntidad cargosAdicionales);
 }
