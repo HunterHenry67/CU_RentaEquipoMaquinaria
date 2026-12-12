@@ -94,9 +94,10 @@ public class UnidadFisicaBO implements IUnidadFisicaBO {
         List<UnidadFisicaDTO> encontradas = new ArrayList<>();
         for (UnidadFisicaEntidad unidad : almacen.consultarUnidades()) {
             boolean delEquipo = idsEquipo.contains(almacen.buscarEquipoDeUnidad(unidad.getIdUnidad()).getIdEquipo());
-            boolean delEstado = estado == null || estado.isBlank() || estado.equals(unidad.getEstadoUnidad());
+            UnidadFisicaDTO dto = conEstadoDeHoy(unidad);
+            boolean delEstado = estado == null || estado.isBlank() || estado.equals(dto.getEstadoUnidad());
             if (delEquipo && delEstado) {
-                encontradas.add(conEquipo(unidad));
+                encontradas.add(dto);
             }
         }
         return encontradas;
@@ -108,7 +109,7 @@ public class UnidadFisicaBO implements IUnidadFisicaBO {
         if (unidad == null) {
             throw new IllegalArgumentException("No existe la unidad " + idUnidad + ".");
         }
-        return conEquipo(unidad);
+        return conEstadoDeHoy(unidad);
     }
 
     @Override
@@ -126,6 +127,24 @@ public class UnidadFisicaBO implements IUnidadFisicaBO {
     private UnidadFisicaDTO conEquipo(UnidadFisicaEntidad unidad) {
         UnidadFisicaDTO dto = UnidadFisicaMapper.aDTO(unidad);
         dto.setEquipo(EquipoMapper.aDTO(almacen.buscarEquipoDeUnidad(unidad.getIdUnidad())));
+        return dto;
+    }
+
+    // Ocupada solo si hoy tiene una ocupación; una renta que ya terminó no la deja ocupada
+    private UnidadFisicaDTO conEstadoDeHoy(UnidadFisicaEntidad unidad) {
+        UnidadFisicaDTO dto = conEquipo(unidad);
+        LocalDate hoy = LocalDate.now();
+        boolean ocupadaHoy = false;
+        for (OcupacionUnidadEntidad ocupacion : unidad.getOcupaciones()) {
+            if (cruza(ocupacion.getFechaInicio(), ocupacion.getFechaFin(), hoy, hoy)) {
+                ocupadaHoy = true;
+            }
+        }
+        if (ocupadaHoy) {
+            dto.setEstadoUnidad("Ocupada");
+        } else if ("Ocupada".equals(unidad.getEstadoUnidad())) {
+            dto.setEstadoUnidad("Disponible");
+        }
         return dto;
     }
 
