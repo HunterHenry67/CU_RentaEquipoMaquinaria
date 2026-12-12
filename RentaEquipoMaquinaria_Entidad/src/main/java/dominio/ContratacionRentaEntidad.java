@@ -25,6 +25,7 @@ public class ContratacionRentaEntidad {
     private ClienteEntidad cliente;
     private UnidadFisicaEntidad unidad;
     private List<AccesorioEntidad> accesorios = new ArrayList<>();
+    private List<UnidadRentadaEntidad> unidadesRentadas = new ArrayList<>();
     private OrdenEntregaEntidad ordenEntrega;
 
     public ContratacionRentaEntidad() {
@@ -136,4 +137,12 @@ public class ContratacionRentaEntidad {
     
     
     
+
+    public List<UnidadRentadaEntidad> getUnidadesRentadas() {
+        return unidadesRentadas;
+    }
+
+    public void setUnidadesRentadas(List<UnidadRentadaEntidad> unidadesRentadas) {
+        this.unidadesRentadas = unidadesRentadas;
+    }
 }

@@ -22,6 +22,7 @@ public class ContratacionRentaDTO implements java.io.Serializable {
     private ClienteDTO cliente;
     private UnidadFisicaDTO unidad;
     private List<AccesorioDTO> accesorios = new ArrayList<>();
+    private List<UnidadRentadaDTO> unidadesRentadas = new ArrayList<>();
     private OrdenEntregaDTO ordenEntrega;
 
     public ContratacionRentaDTO() {
@@ -144,5 +145,13 @@ public class ContratacionRentaDTO implements java.io.Serializable {
 
     public void setFolio(String folio) {
         this.folio = folio;
+    }
+
+    public List<UnidadRentadaDTO> getUnidadesRentadas() {
+        return unidadesRentadas;
+    }
+
+    public void setUnidadesRentadas(List<UnidadRentadaDTO> unidadesRentadas) {
+        this.unidadesRentadas = unidadesRentadas;
     }
 }
