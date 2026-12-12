@@ -5,7 +5,11 @@
 package objetosNegocio.mappers;
 
 import DTO_negocio.ContratacionRentaDTO;
+import DTO_negocio.UnidadRentadaDTO;
 import dominio.ContratacionRentaEntidad;
+import dominio.UnidadRentadaEntidad;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ContratacionRentaMapper {
 
@@ -30,6 +34,14 @@ public class ContratacionRentaMapper {
         entidad.setUnidad(UnidadFisicaMapper.aEntidad(dto.getUnidad()));
         entidad.setAccesorios(AccesorioMapper.aEntidadLista(dto.getAccesorios()));
         entidad.setOrdenEntrega(OrdenEntregaMapper.aEntidad(dto.getOrdenEntrega()));
+        List<UnidadRentadaEntidad> unidadesRentadas = new ArrayList<>();
+        if (dto.getUnidadesRentadas() != null) {
+            for (UnidadRentadaDTO rentada : dto.getUnidadesRentadas()) {
+                unidadesRentadas.add(new UnidadRentadaEntidad(UnidadFisicaMapper.aEntidad(rentada.getUnidad()),
+                        rentada.getNombreEquipo(), AccesorioMapper.aEntidadLista(rentada.getAccesorios())));
+            }
+        }
+        entidad.setUnidadesRentadas(unidadesRentadas);
         return entidad;
     }
 
@@ -37,10 +49,20 @@ public class ContratacionRentaMapper {
         if (entidad == null) {
             return null;
         }
-        return new ContratacionRentaDTO(entidad.getIdContratacion(), entidad.getFechaFormalizacion(), entidad.getFechaInicio(),
+        ContratacionRentaDTO dto = new ContratacionRentaDTO(entidad.getIdContratacion(), entidad.getFechaFormalizacion(), entidad.getFechaInicio(),
                 entidad.getFechaFin(), entidad.getTarifaAcordada(), entidad.getDepositoGarantia(), entidad.getEstado(),
                 entidad.getCondicionesAcordadas(), ClienteMapper.aDTO(entidad.getCliente()),
                 UnidadFisicaMapper.aDTO(entidad.getUnidad()), AccesorioMapper.aDTOLista(entidad.getAccesorios()),
                 OrdenEntregaMapper.aDTO(entidad.getOrdenEntrega()));
+        dto.setFolio(entidad.getFolioSolicitud());
+        List<UnidadRentadaDTO> unidadesRentadas = new ArrayList<>();
+        if (entidad.getUnidadesRentadas() != null) {
+            for (UnidadRentadaEntidad rentada : entidad.getUnidadesRentadas()) {
+                unidadesRentadas.add(new UnidadRentadaDTO(UnidadFisicaMapper.aDTO(rentada.getUnidad()),
+                        rentada.getNombreEquipo(), AccesorioMapper.aDTOLista(rentada.getAccesorios())));
+            }
+        }
+        dto.setUnidadesRentadas(unidadesRentadas);
+        return dto;
     }
 }

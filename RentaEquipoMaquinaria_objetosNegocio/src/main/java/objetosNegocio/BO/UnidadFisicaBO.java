@@ -73,6 +73,11 @@ public class UnidadFisicaBO implements IUnidadFisicaBO {
         return quitada;
     }
 
+    @Override
+    public boolean actualizarEstado(Long idUnidad, String estado) {
+        return almacen.actualizarEstadoUnidad(idUnidad, estado);
+    }
+
     private boolean libre(UnidadFisicaEntidad unidad, PeriodoSolicitadoDTO periodo) {
         if (periodo == null || periodo.getFechaInicio() == null || periodo.getFechaFin() == null) {
             return false;

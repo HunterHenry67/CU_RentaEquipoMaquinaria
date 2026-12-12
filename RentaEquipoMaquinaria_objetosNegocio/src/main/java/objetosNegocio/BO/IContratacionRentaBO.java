@@ -5,10 +5,17 @@
 package objetosNegocio.BO;
 
 import DTO_negocio.ContratacionRentaDTO;
+import java.util.List;
 
 public interface IContratacionRentaBO {
 
     ContratacionRentaDTO registrarContratacion(ContratacionRentaDTO contratacion);
 
     boolean cancelarContratacion(Long idContratacion);
+
+    List<ContratacionRentaDTO> buscarRentasActivas(String folio, String nombre);
+
+    ContratacionRentaDTO obtenerPorFolio(String folio);
+
+    boolean actualizarEstado(Long idContratacion, String estado);
 }

@@ -15,4 +15,6 @@ public interface IEquipoBO {
     List<AccesorioDTO> buscarAccesoriosPorEquipo(Long idEquipo);
 
     List<EquipoDTO> buscarEquiposPorNombre(String nombreEquipo);
+
+    boolean reintegrarAccesorios(List<AccesorioDTO> accesorios);
 }

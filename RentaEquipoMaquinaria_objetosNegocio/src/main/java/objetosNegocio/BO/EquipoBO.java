@@ -37,4 +37,9 @@ public class EquipoBO implements IEquipoBO {
     public List<EquipoDTO> buscarEquiposPorNombre(String nombreEquipo) {
         return EquipoMapper.aDTOLista(almacen.buscarEquipos(nombreEquipo == null ? "" : nombreEquipo));
     }
+
+    @Override
+    public boolean reintegrarAccesorios(List<AccesorioDTO> accesorios) {
+        return almacen.reintegrarAccesorios(AccesorioMapper.aEntidadLista(accesorios));
+    }
 }
