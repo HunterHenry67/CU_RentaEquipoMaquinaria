@@ -16,6 +16,7 @@ public class AccesorioEntidad {
     private Double costoRenta;
     private Boolean esObligatorio;
     private Integer cantidadDisponible;
+    private Double costoReposicion;
 
     public AccesorioEntidad() {
     }
@@ -76,5 +77,13 @@ public class AccesorioEntidad {
 
     public void setCantidadDisponible(Integer cantidadDisponible) {
         this.cantidadDisponible = cantidadDisponible;
+    }
+
+    public Double getCostoReposicion() {
+        return costoReposicion;
+    }
+
+    public void setCostoReposicion(Double costoReposicion) {
+        this.costoReposicion = costoReposicion;
     }
 }

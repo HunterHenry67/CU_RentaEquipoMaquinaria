@@ -25,6 +25,7 @@ public class AccesorioMapper {
         entidad.setCostoRenta(dto.getCostoRenta());
         entidad.setEsObligatorio(dto.getEsObligatorio());
         entidad.setCantidadDisponible(dto.getCantidadDisponible());
+        entidad.setCostoReposicion(dto.getCostoReposicion());
         return entidad;
     }
 
@@ -39,6 +40,7 @@ public class AccesorioMapper {
         dto.setCostoRenta(entidad.getCostoRenta());
         dto.setEsObligatorio(entidad.getEsObligatorio());
         dto.setCantidadDisponible(entidad.getCantidadDisponible());
+        dto.setCostoReposicion(entidad.getCostoReposicion());
         return dto;
     }
 

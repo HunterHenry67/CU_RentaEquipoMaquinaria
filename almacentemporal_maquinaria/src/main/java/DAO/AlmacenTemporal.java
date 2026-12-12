@@ -121,6 +121,8 @@ public class AlmacenTemporal implements IAlmacenTemporal {
         if (inventarioAccesorios.isEmpty()) {
             inventarioAccesorios.add(new AccesorioEntidad(1L, "Kit de señalización", "Indispensable", 300.0, true));
             inventarioAccesorios.add(new AccesorioEntidad(2L, "Cucharón adicional 1.20 m", "Opcional", 200.0, false));
+            inventarioAccesorios.get(0).setCostoReposicion(2500.0);
+            inventarioAccesorios.get(1).setCostoReposicion(8000.0);
             for (AccesorioEntidad accesorio : inventarioAccesorios) {
                 accesorio.setCantidadDisponible(CANTIDAD_INICIAL_ACCESORIOS);
             }
