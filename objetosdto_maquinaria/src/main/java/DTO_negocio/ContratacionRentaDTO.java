@@ -11,6 +11,7 @@ import java.util.List;
 public class ContratacionRentaDTO implements java.io.Serializable {
 
     private Long idContratacion;
+    private String folio;
     private LocalDate fechaFormalizacion;
     private LocalDate fechaInicio;
     private LocalDate fechaFin;
@@ -135,5 +136,13 @@ public class ContratacionRentaDTO implements java.io.Serializable {
 
     public void setOrdenEntrega(OrdenEntregaDTO ordenEntrega) {
         this.ordenEntrega = ordenEntrega;
+    }
+
+    public String getFolio() {
+        return folio;
+    }
+
+    public void setFolio(String folio) {
+        this.folio = folio;
     }
 }

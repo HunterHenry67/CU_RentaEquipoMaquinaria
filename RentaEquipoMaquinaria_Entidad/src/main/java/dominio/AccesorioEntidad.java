@@ -15,6 +15,7 @@ public class AccesorioEntidad {
     private String tipo;
     private Double costoRenta;
     private Boolean esObligatorio;
+    private Integer cantidadDisponible;
 
     public AccesorioEntidad() {
     }
@@ -68,4 +69,12 @@ public class AccesorioEntidad {
     }
     
     
+
+    public Integer getCantidadDisponible() {
+        return cantidadDisponible;
+    }
+
+    public void setCantidadDisponible(Integer cantidadDisponible) {
+        this.cantidadDisponible = cantidadDisponible;
+    }
 }

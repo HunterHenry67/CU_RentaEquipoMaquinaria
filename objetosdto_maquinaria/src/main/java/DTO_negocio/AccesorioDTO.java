@@ -15,6 +15,7 @@ public class AccesorioDTO implements java.io.Serializable {
     private String tipo;
     private Double costoRenta;
     private Boolean esObligatorio;
+    private Integer cantidadDisponible;
 
     public AccesorioDTO() {
     }
@@ -67,4 +68,11 @@ public class AccesorioDTO implements java.io.Serializable {
         this.esObligatorio = esObligatorio;
     }
 
+    public Integer getCantidadDisponible() {
+        return cantidadDisponible;
+    }
+
+    public void setCantidadDisponible(Integer cantidadDisponible) {
+        this.cantidadDisponible = cantidadDisponible;
+    }
 }
